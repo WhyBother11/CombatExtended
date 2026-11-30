@@ -1,4 +1,4 @@
-using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Effects;
 using Microsoft.Xna.Framework;
 using StardewValley;
 

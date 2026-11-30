@@ -2,11 +2,13 @@ using System.Reflection.Emit;
 using System.Text;
 using CombatExtended.Framework.Core.Weapons;
 using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Damage;
 using CombatExtended.Framework.Util;
 using HarmonyLib;
 using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
 using StardewValley.Menus;
+using StardewValley.TokenizableStrings;
 using StardewValley.Tools;
 
 namespace CombatExtended.Framework.UI.Vanilla;
@@ -77,10 +79,19 @@ public static class WeaponDisplayPatch
         var extraDamageTypeColors = DamageTypeDataAsset.DamageTypeColors;
         foreach (var data in extraDamageTypeData)
         {
-            var text = $"+ {data.MinDamage}-{data.MaxDamage} {data.Type}";
+            var displayName = TokenParser.ParseText(DamageTypeDataAsset.Data[data.Type].DisplayName);
+            var text = $"{data.MinDamage}-{data.MaxDamage} {displayName}";
+            var height = spriteFont.MeasureString(text).Y;
+            var iconSize = Math.Max(height, 40f);
             var co = extraDamageTypeColors[data.Type];
-            SUtility.drawTextWithShadow(spriteBatch, text, spriteFont, new Vector2(x + 16 + 42, y + 16 + 12), co * 0.9f * alpha, 0.9f);
-            y += (int)Math.Max(spriteFont.MeasureString("TT").Y, 32f);
+            var texture = DamageTypeDataAsset.Textures[data.Type];
+            SUtility.drawWithShadow(spriteBatch, texture, new Vector2(x + 16, y + 16 + 4),
+                Game1.getSourceRectForStandardTileSheet(texture, DamageTypeDataAsset.Data[data.Type].SpriteIndex, 10, 10),
+                Color.White, 0, Vector2.Zero, flipped: false, layerDepth: 1f, scale: 4f
+            );
+            SUtility.drawTextWithShadow(spriteBatch, text, spriteFont, new Vector2(x + 16 + 12 + iconSize, y + 16 + 12), 
+                co * 0.9f * alpha);
+            y += (int)Math.Max(spriteFont.MeasureString("TT").Y, 48f);
         }
     }
 
@@ -143,7 +154,7 @@ public static class WeaponDisplayPatch
         if (hoverItem is not MeleeWeapon weapon) return height;
         var extraDamageTypeData = WeaponStateEnabler.GetExtraDamageTypesWithState(weapon.ItemId);
         if (!extraDamageTypeData.Any()) return height;
-        var extraHeightPerDamageType = (int)Math.Max(spriteFont.MeasureString("TT").Y, 32f);
+        var extraHeightPerDamageType = (int)Math.Max(spriteFont.MeasureString("TT").Y, 48f);
         return height + extraHeightPerDamageType * extraDamageTypeData.Count;
     }
     
@@ -158,7 +169,7 @@ public static class WeaponDisplayPatch
         if (hoverItem is not MeleeWeapon weapon) return y;
         var extraDamageTypeData = WeaponStateEnabler.GetExtraDamageTypesWithState(weapon.ItemId);
         if (!extraDamageTypeData.Any()) return y;
-        var extraHeightPerDamageType = (int)Math.Max(spriteFont.MeasureString("TT").Y, 32f);
+        var extraHeightPerDamageType = (int)Math.Max(spriteFont.MeasureString("TT").Y, 48f);
         return y - extraHeightPerDamageType * extraDamageTypeData.Count;
     }
 }

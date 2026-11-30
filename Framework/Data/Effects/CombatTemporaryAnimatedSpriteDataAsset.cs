@@ -1,8 +1,7 @@
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Content;
-using StardewModdingAPI;
 
-namespace CombatExtended.Framework.Data;
+namespace CombatExtended.Framework.Data.Effects;
 
 #pragma warning disable CS8618
 public class CombatTemporaryAnimatedSpriteData
@@ -62,9 +61,9 @@ public class CombatTemporaryAnimatedSpriteDataAsset : DataAsset<CombatTemporaryA
 {
     private CombatTemporaryAnimatedSpriteDataAsset(string path) : base(path) {}
     
-    public static void RegisterAsset(IModHelper helper, string path)
+    public static void RegisterAsset(string path)
     {
         _instance = new CombatTemporaryAnimatedSpriteDataAsset(path);
-        DataAsset<CombatTemporaryAnimatedSpriteData>.RegisterAsset(helper);
+        DataAsset<CombatTemporaryAnimatedSpriteData>.RegisterAsset();
     }
 }

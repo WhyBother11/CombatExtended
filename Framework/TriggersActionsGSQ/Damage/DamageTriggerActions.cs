@@ -1,7 +1,7 @@
 using CombatExtended.Framework.Core.Damage;
 using static CombatExtended.Framework.TriggersActionsGSQ.Util.TriggerActionGSQUtils;
 using CombatExtended.Framework.Core.Monsters;
-using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Damage;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using CombatExtended.Framework.Util;
 using StardewValley;

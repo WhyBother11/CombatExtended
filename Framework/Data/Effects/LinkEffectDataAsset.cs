@@ -1,8 +1,7 @@
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Content;
-using StardewModdingAPI;
 
-namespace CombatExtended.Framework.Data;
+namespace CombatExtended.Framework.Data.Effects;
 
 public class LinkEffectData
 {
@@ -41,9 +40,9 @@ public class LinkEffectDataAsset : DataAsset<LinkEffectData>
 {
     private LinkEffectDataAsset(string path) : base(path) { }
     
-    public static void RegisterAsset(IModHelper helper, string path)
+    public static void RegisterAsset(string path)
     {
         _instance = new LinkEffectDataAsset(path);
-        DataAsset<LinkEffectData>.RegisterAsset(helper);
+        DataAsset<LinkEffectData>.RegisterAsset();
     }
 }

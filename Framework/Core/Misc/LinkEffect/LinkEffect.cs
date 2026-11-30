@@ -1,4 +1,4 @@
-using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Effects;
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
@@ -18,15 +18,15 @@ public abstract class LinkEffect
     
     public string Id { get; set; }
     
-    protected LinkType Type { get; init; }
+    public LinkType Type { get; init; }
     
-    protected Texture2D Texture { get; init; }
+    public Texture2D Texture { get; init; }
     
-    protected List<int> Frames { get; init; }
+    public List<int> Frames { get; init; }
     
-    protected float Scale { get; init; }
+    public float Scale { get; init; }
     
-    protected Rectangle Size { get; init; }
+    public Rectangle Size { get; init; }
 
     protected int Cursor = -1;
     
@@ -47,7 +47,7 @@ public abstract class LinkEffect
             Type = type;
         else
         {
-            Log.Error($"Unknown link effect type: {data.Type}, defaulting to 'StaticType'");
+            Log.Error($"Unknown link effect type: {data.Type}, defaulting to 'Static'");
             Type = LinkType.Static;
         }
         Texture = Helper.GameContent.Load<Texture2D>(data.Texture);

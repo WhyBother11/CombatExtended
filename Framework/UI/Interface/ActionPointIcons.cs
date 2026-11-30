@@ -32,13 +32,13 @@ public class ActionPointIcons : IClickableMenu
         UpdatePosition();
     }
     
-    public static void Register(IModHelper helper)
+    public static void Register()
     {
-        helper.Events.Display.RenderedHud += EventHandlers.OnRenderedHud_Draw;
-        helper.Events.Display.WindowResized += EventHandlers.OnWindowResized_UpdatePosition;
-        helper.Events.Input.CursorMoved += EventHandlers.OnCursorMoved_HandleCursorHover;
-        helper.Events.GameLoop.ReturnedToTitle += (_, _) => { _icons = null; };
-        helper.Events.GameLoop.DayEnding += (_, _) => { _icons = null; };
+        Helper.Events.Display.RenderedHud += EventHandlers.OnRenderedHud_Draw;
+        Helper.Events.Display.WindowResized += EventHandlers.OnWindowResized_UpdatePosition;
+        Helper.Events.Input.CursorMoved += EventHandlers.OnCursorMoved_HandleCursorHover;
+        Helper.Events.GameLoop.ReturnedToTitle += (_, _) => { _icons = null; };
+        Helper.Events.GameLoop.DayEnding += (_, _) => { _icons = null; };
     }
 
     private void UpdatePosition()

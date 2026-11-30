@@ -1,5 +1,6 @@
 using CombatExtended.Framework.Core.Areas.Ranges;
 using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using CombatExtended.Framework.Util;
 using StardewValley;

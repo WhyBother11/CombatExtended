@@ -1,8 +1,7 @@
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Content;
-using StardewModdingAPI;
 
-namespace CombatExtended.Framework.Data;
+namespace CombatExtended.Framework.Data.Player;
 
 public class RangeTileData
 {
@@ -106,10 +105,10 @@ public class RangeDataAsset : DataAsset<RangeData>
 {
     private RangeDataAsset(string path) : base(path) {}
     
-    public static void RegisterAsset(IModHelper helper, string path)
+    public static void RegisterAsset(string path)
     {
         _instance = new RangeDataAsset(path);
-        DataAsset<RangeData>.RegisterAsset(helper);
+        DataAsset<RangeData>.RegisterAsset();
     }
     
     public static bool Exists(string rangeId)

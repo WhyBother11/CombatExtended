@@ -1,5 +1,6 @@
 using CombatExtended.Framework.Core.Projectiles;
 using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Player;
 using Microsoft.Xna.Framework;
 using StardewModdingAPI.Events;
 using StardewValley;

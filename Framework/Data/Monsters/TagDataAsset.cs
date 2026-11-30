@@ -1,9 +1,8 @@
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Content;
-using StardewModdingAPI;
 using StardewModdingAPI.Events;
 
-namespace CombatExtended.Framework.Data;
+namespace CombatExtended.Framework.Data.Monsters;
 
 public class ResistanceData
 {
@@ -26,7 +25,7 @@ public class TagData
     #nullable restore
 
     [ContentSerializer(Optional = true)] 
-    public List<ResistanceData>? ResistanceData;
+    public List<ResistanceData>? Resistances;
 
     [ContentSerializer(Optional = true)] 
     public string? Condition = null;
@@ -37,10 +36,10 @@ public class TagDataAsset : DataAsset<TagData>
 {
     private TagDataAsset(string path) : base(path) {}
     
-    public static void RegisterAsset(IModHelper helper, string path)
+    public static void RegisterAsset(string path)
     {
         _instance = new TagDataAsset(path);
-        DataAsset<TagData>.RegisterAsset(helper);
+        DataAsset<TagData>.RegisterAsset();
     }
 
     protected override void Load(AssetRequestedEventArgs e)

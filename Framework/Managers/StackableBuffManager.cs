@@ -1,4 +1,5 @@
 using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.UI.Vanilla;
 using CombatExtended.Framework.Util;
 using StardewModdingAPI;
@@ -24,15 +25,15 @@ public class StackableBuffManager
     
     private readonly Dictionary<string, LinkedList<int>> _buffTimers = new ();
 
-    public static void Register(IModHelper helper)
+    public static void Register()
     {
         PerScreenInstance.Value = new StackableBuffManager();
-        helper.Events.GameLoop.UpdateTicked += PerScreenInstance.Value.OnUpdateTicked_HandleIndependentBuffStacks;
+        Helper.Events.GameLoop.UpdateTicked += PerScreenInstance.Value.OnUpdateTicked_HandleIndependentBuffStacks;
     }
     
-    public static void Unregister(IModHelper helper)
+    public static void Unregister()
     {
-        helper.Events.GameLoop.UpdateTicked -= PerScreenInstance.Value.OnUpdateTicked_HandleIndependentBuffStacks;
+        Helper.Events.GameLoop.UpdateTicked -= PerScreenInstance.Value.OnUpdateTicked_HandleIndependentBuffStacks;
     }
 
     /// <summary>

@@ -7,5 +7,27 @@
     "config.option.use-ability-key": "Use Ability Keys",
     "config.option.use-ability-key.toolptip": "Button(s) to use abilities.",
     // strings //
-    "string.buff.armour-class.description": "+{0} Armour Class"
+    "string.buff.armour-class.description": "+{0} Armour Class",
+    /// monster info menu ///
+    "string.mi-menu.stats.hp": "HP: {0}",
+    "string.mi-menu.stats.max-hp": "Max HP: {0}",
+    "string.mi-menu.stats.resilience": "Defense: {0}",
+    "string.mi-menu.stats.miss-chance": "Dodge chance: {0}",
+    "string.mi-menu.stats.weight": "Weight: {0}",
+    "string.mi-menu.stats.hit-miss-rate": "Hit miss rate: {0}",
+    "string.mi-menu.stats.speed": "Speed: {0}",
+    /// damage types ///
+    "string.damage-type.physical": "Physical",
+    "string.damage-type.ice": "Ice",
+    "string.damage-type.fire": "Fire",
+    "string.damage-type.lightning": "Lightning",
+    "string.damage-type.radiant": "Radiant",
+    "string.damage-type.poison": "Poison",
+    /// resistances ///
+    "string.resistance.immune": "Immune",
+    "string.resistance.resistant": "Resistant",
+    "string.resistance.enduring": "Enduring",
+    "string.resistance.normal": "Normal",
+    "string.resistance.weak": "Weak",
+    "string.resistance.vulnerable": "Vulnerable"
 }

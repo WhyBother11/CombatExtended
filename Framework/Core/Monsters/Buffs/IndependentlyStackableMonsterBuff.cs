@@ -1,4 +1,4 @@
-using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Monsters;
 using StardewValley;
 using StardewValley.Monsters;
 

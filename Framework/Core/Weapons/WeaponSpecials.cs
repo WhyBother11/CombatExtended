@@ -1,4 +1,4 @@
-using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Player.Items;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using HarmonyLib;
 using StardewValley;

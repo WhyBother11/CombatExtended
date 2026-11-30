@@ -19,7 +19,8 @@ public class HostMonsterBuffManager : IMonsterBuffManager
     /// <summary>
     /// How often should be buff dictionary updated.
     /// </summary>
-    private const int BaseTicks = 10;
+    public const int BaseTicks = 10;
+    
     /// <summary>
     /// How often should be buff list replaced with copy without expired buffs or removed if there are no active buffs.
     /// </summary>
@@ -39,16 +40,16 @@ public class HostMonsterBuffManager : IMonsterBuffManager
     /// </summary>
     private readonly Dictionary<string, int> _doAnimationAdjustedTicks = new();
 
-    public void Register(IModHelper helper)
+    public void Register()
     {
-        helper.Events.GameLoop.UpdateTicked += OnUpdateTicked_UpdateBuffDictionary;
-        helper.Events.Multiplayer.ModMessageReceived += OnMessageReceived_CheckBuffRequest;
+        Helper.Events.GameLoop.UpdateTicked += OnUpdateTicked_UpdateBuffDictionary;
+        Helper.Events.Multiplayer.ModMessageReceived += OnMessageReceived_CheckBuffRequest;
     }
 
-    public void Unregister(IModHelper helper)
+    public void Unregister()
     {
-        helper.Events.GameLoop.UpdateTicked -= OnUpdateTicked_UpdateBuffDictionary;
-        helper.Events.Multiplayer.ModMessageReceived -= OnMessageReceived_CheckBuffRequest;
+        Helper.Events.GameLoop.UpdateTicked -= OnUpdateTicked_UpdateBuffDictionary;
+        Helper.Events.Multiplayer.ModMessageReceived -= OnMessageReceived_CheckBuffRequest;
     }
 
     [HarmonyPatch]

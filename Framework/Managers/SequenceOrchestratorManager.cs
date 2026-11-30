@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using CombatExtended.Framework.TriggersActionsGSQ.Sequence;
-using StardewModdingAPI;
 using StardewModdingAPI.Utilities;
 using StardewValley.Delegates;
 
@@ -25,7 +24,7 @@ public class SequenceOrchestratorManager
     private readonly Dictionary<int, SequenceOrchestrator> _sequenceOrchestrators = new();
     public ImmutableDictionary<int, SequenceOrchestrator> SequenceOrchestrators => _sequenceOrchestrators.ToImmutableDictionary();
 
-    public static void Register(IModHelper helper)
+    public static void Register()
     {
         PerScreenInstance.Value = new SequenceOrchestratorManager();
     }

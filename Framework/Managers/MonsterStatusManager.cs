@@ -14,12 +14,12 @@ public class MonsterStatusManager
     /// <summary>
     /// How often should monsters status dictionary be updated.
     /// </summary>
-    private const int BaseTicks = 10;
+    public const int BaseTicks = 10;
     
     /// <summary>
     /// How often should status conditions be checked.
     /// </summary>
-    private const int ConditionCheckTicks = 30;
+    public const int ConditionCheckTicks = 30;
     
     /// <summary>
     /// Single source of truth for all monster buffs.
@@ -31,14 +31,14 @@ public class MonsterStatusManager
     /// </summary>
     private readonly Dictionary<string, int> _doEffectAdjustedTicks = new();
     
-    public void Register(IModHelper helper)
+    public void Register()
     {
-        helper.Events.GameLoop.UpdateTicked += OnUpdateTicked_CheckStatuses;
+        Helper.Events.GameLoop.UpdateTicked += OnUpdateTicked_CheckStatuses;
     }
     
-    public void Unregister(IModHelper helper)
+    public void Unregister()
     {
-        helper.Events.GameLoop.UpdateTicked -= OnUpdateTicked_CheckStatuses;
+        Helper.Events.GameLoop.UpdateTicked -= OnUpdateTicked_CheckStatuses;
     }
 
     private void OnUpdateTicked_CheckStatuses(object? sender, UpdateTickedEventArgs e)

@@ -1,8 +1,7 @@
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Content;
-using StardewModdingAPI;
 
-namespace CombatExtended.Framework.Data;
+namespace CombatExtended.Framework.Data.Player;
 
 // todo: doEffect on projectiles
 #pragma warning disable CS8618
@@ -60,10 +59,10 @@ public class ProjectileDataAsset : DataAsset<ProjectileData>
 {
     private ProjectileDataAsset(string path) : base(path) {}
     
-    public static void RegisterAsset(IModHelper helper, string path)
+    public static void RegisterAsset(string path)
     {
         _instance = new ProjectileDataAsset(path);
-        DataAsset<ProjectileData>.RegisterAsset(helper);
+        DataAsset<ProjectileData>.RegisterAsset();
     }
     
     public static bool Exists(string projectileId)

@@ -12,6 +12,9 @@ public class Trigger : Attribute { }
 [AttributeUsage(AttributeTargets.Method)]
 public class TriggerAction : Attribute { }
 
+[AttributeUsage(AttributeTargets.Method)]
+public class TokenizableString : Attribute { }
+
 [AttributeUsage(AttributeTargets.Class)]
 public class DataAsset : Attribute
 {

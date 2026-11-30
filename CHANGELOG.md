@@ -11,6 +11,9 @@ in `LinkEffectData`.
 - `SpecialExtensionData` data model and `SpecialExtension` field to `WeaponExtensionData` for weapon's special attack.
 - `SpecialUsed` and `Parried` triggers raised when weapon special attack is used and sword parry special is successfully
 performed, respectively.
+- `UnlinkMonster` trigger action to remove link effect between player and monster.
+- `MonsterInfoMenu` for UI element with detailed info on monster stats, including added by the mod, its resistances and tags.
+- `RingExtensionData` data asset to extend rings, as well as `HAS_EQUIPPED` game state query to check player's equipped items.
 
 ### Changed
 
@@ -20,10 +23,12 @@ scarecrow ranges).
 - `StunTime` field in `MonsterBuffAttributesData` to be time in seconds.
 - Renamed following triggers: `MonsterBuffContinuousEffect` to `MonsterBuffEffectTriggered`, `ProjectileMonsterHit` to 
 `ProjectileHitMonster`.
+- `LinkEffectId` argument in `LinkMonster` trigger action no longer accepts `_none` value to remove link.
 
 ### Fixed
 
 - Stackable monster buffs behaving very incorrectly.
+- Resistances not applied to monsters.
 
 ## 0.8.0
 

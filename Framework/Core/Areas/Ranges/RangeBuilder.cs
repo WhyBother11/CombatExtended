@@ -1,6 +1,5 @@
 using CombatExtended.Framework.Core.Areas.Ranges.Impl;
-using CombatExtended.Framework.Data;
-using StardewValley.Extensions;
+using CombatExtended.Framework.Data.Player;
 
 namespace CombatExtended.Framework.Core.Areas.Ranges;
 
@@ -58,24 +57,18 @@ public static class RangeBuilder
                 Log.Error($"Ignored unknown relative to value: {rangeTileData.RelativeTo}.");
                 continue;
             }
-            HandleRangeType(rangeTileData, CircleRangeBuilder.Build(relativeTo, rangeTileData.Circles));
-            HandleRangeType(rangeTileData, RectangleRangeBuilder.Build(relativeTo, rangeTileData.Rectangles));
-            HandleRangeType(rangeTileData, LineRangeBuilder.Build(relativeTo, rangeTileData.Lines));
-            HandleRangeType(rangeTileData, CursorLineRangeBuilder.Build(relativeTo, rangeTileData.CursorLines));
+            if (!Enum.TryParse<BuilderType>(rangeTileData.Type, out var builderType))
+            {
+                Log.Error($"Ignored unknown builder type value: {rangeTileData.Type}.");
+                continue;
+            }
+            builderType.BuildUpon(result, CircleRangeBuilder.Build(relativeTo, rangeTileData.Circles));
+            builderType.BuildUpon(result, RectangleRangeBuilder.Build(relativeTo, rangeTileData.Rectangles));
+            builderType.BuildUpon(result, LineRangeBuilder.Build(relativeTo, rangeTileData.Lines));
+            builderType.BuildUpon(result, CursorLineRangeBuilder.Build(relativeTo, rangeTileData.CursorLines));
         }
         if (!RangeDataAsset.NonStaticRange(rangeId))
             CachedParsedTiles[rangeId] = result;
         return result;
-
-        void HandleRangeType(RangeTileData data, IEnumerable<ParsedVector> parsedVectors)
-        {
-            if (data.Type is "Add")
-                result.AddRange(parsedVectors);
-            else if (data.Type is "Remove") 
-                result.RemoveWhere(tile => parsedVectors.Any(r => 
-                    r.Tile.X.Equals(tile.Tile.X) && r.Tile.Y.Equals(tile.Tile.Y)));
-            else 
-                Log.Error($"Ignored unknown range action type: {data.Type}.");
-        }
     }
 }

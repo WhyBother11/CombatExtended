@@ -1,4 +1,4 @@
-using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Monsters;
 
 namespace CombatExtended.Framework.Core.Monsters.Buffs;
 

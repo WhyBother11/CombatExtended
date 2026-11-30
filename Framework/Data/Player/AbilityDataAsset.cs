@@ -1,8 +1,7 @@
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Content;
-using StardewModdingAPI;
 
-namespace CombatExtended.Framework.Data;
+namespace CombatExtended.Framework.Data.Player;
 
 #pragma warning disable CS8618
 public class AbilityData
@@ -85,10 +84,10 @@ public class AbilityDataAsset : DataAsset<AbilityData>
 {
     private AbilityDataAsset(string path) : base(path) {}
 
-    public static void RegisterAsset(IModHelper helper, string path)
+    public static void RegisterAsset(string path)
     {
         _instance = new AbilityDataAsset(path);
-        DataAsset<AbilityData>.RegisterAsset(helper);
+        DataAsset<AbilityData>.RegisterAsset();
     }
     
     private Dictionary<string, List<string>>? _contextTags;

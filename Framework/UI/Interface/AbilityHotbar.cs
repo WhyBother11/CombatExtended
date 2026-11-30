@@ -5,6 +5,7 @@ using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
 using StardewValley.Menus;
+using StardewValley.Objects;
 
 namespace CombatExtended.Framework.UI.Interface;
 
@@ -143,17 +144,17 @@ public class AbilityHotbar : IClickableMenu
         b.Draw(Game1.staminaRect, rect, color * 0.5f);
     }
 
-    public static void Register(IModHelper helper)
+    public static void Register()
     {
-        helper.Events.Display.RenderedHud += EventHandlers.OnRenderedHud_Draw;
-        helper.Events.Display.WindowResized += EventHandlers.OnWindowResized_UpdatePosition;
-        helper.Events.Input.ButtonPressed += EventHandlers.OnButtonPressed;
-        helper.Events.Input.ButtonsChanged += EventHandlers.OnButtonReleased_ClearHighlighting;
-        helper.Events.Input.CursorMoved += EventHandlers.OnCursorMoved;
-        helper.Events.Input.MouseWheelScrolled += EventHandlers.OnMouseWheelScrolled;
-        helper.Events.GameLoop.UpdateTicked += EventHandlers.OnUpdateTicked_RecalculateHighlightedTiles;
-        helper.Events.GameLoop.ReturnedToTitle += (_, _) => { _hotbar = null; };
-        helper.Events.GameLoop.DayEnding += (_, _) => { _hotbar = null; };
+        Helper.Events.Display.RenderedHud += EventHandlers.OnRenderedHud_Draw;
+        Helper.Events.Display.WindowResized += EventHandlers.OnWindowResized_UpdatePosition;
+        Helper.Events.Input.ButtonPressed += EventHandlers.OnButtonPressed;
+        Helper.Events.Input.ButtonsChanged += EventHandlers.OnButtonReleased_ClearHighlighting;
+        Helper.Events.Input.CursorMoved += EventHandlers.OnCursorMoved;
+        Helper.Events.Input.MouseWheelScrolled += EventHandlers.OnMouseWheelScrolled;
+        Helper.Events.GameLoop.UpdateTicked += EventHandlers.OnUpdateTicked_RecalculateHighlightedTiles;
+        Helper.Events.GameLoop.ReturnedToTitle += (_, _) => { _hotbar = null; };
+        Helper.Events.GameLoop.DayEnding += (_, _) => { _hotbar = null; };
     }
 
     private static float GetCooldownPartToFill(Ability ability)
@@ -209,7 +210,7 @@ public class AbilityHotbar : IClickableMenu
                 {
                     Log.Trace("Registered click on ability hotbar.");
                     hotbar.receiveLeftClick(x, y);
-                    AbilityManager.ClearHighlightedTiles();
+                    TileHighlighting.ClearHighlightedTiles();
                     // set false to recalculate highlighted abilities if corresponding keys are pressed
                     _hotbarKeyHeld = false;
                     if (e.Button == SButton.MouseLeft) 
@@ -223,13 +224,13 @@ public class AbilityHotbar : IClickableMenu
                 Log.Trace("Registered hotbar key holding with ability selected.");
                 _hotbarKeyHeld = true;
                 var ability = hotbar.Current;
-                AbilityManager.HighlightAbility(ability);
+                TileHighlighting.HighlightAbility(ability);
             }
 
             if (Config.HotbarKey.IsDown() && Config.HotbarNextKey.IsDown() && hotbar.IsSelected())
             {
                 hotbar.Next();
-                AbilityManager.HighlightAbility(hotbar.Current);
+                TileHighlighting.HighlightAbility(hotbar.Current);
             }
 
             if (Config.UseAbilityKey.IsDown() && hotbar.IsSelected())
@@ -253,7 +254,7 @@ public class AbilityHotbar : IClickableMenu
             if (Config.HotbarKey.AnyEquals(released))
             {
                 _hotbarKeyHeld = false;
-                AbilityManager.ClearHighlightedTiles();
+                TileHighlighting.ClearHighlightedTiles();
             }
         }
 
@@ -271,7 +272,7 @@ public class AbilityHotbar : IClickableMenu
             hotbar.performHoverAction(x, y);
             if (!Context.IsPlayerFree) return;
             if (ShouldHighlight) 
-                AbilityManager.HighlightAbility(hotbar.Current);
+                TileHighlighting.HighlightAbility(hotbar.Current);
         }
 
         public static void OnMouseWheelScrolled(object? sender, MouseWheelScrolledEventArgs e)
@@ -288,7 +289,7 @@ public class AbilityHotbar : IClickableMenu
                 hotbar.Previous();
             if (_mouseWheelPlusDelta >= 64 || _mouseWheelMinusDelta <= -64)
             {
-                AbilityManager.HighlightAbility(hotbar.Current);
+                TileHighlighting.HighlightAbility(hotbar.Current);
                 _mouseWheelPlusDelta = 0;
                 _mouseWheelMinusDelta = 0;
             }
@@ -309,7 +310,7 @@ public class AbilityHotbar : IClickableMenu
             {
                 _prevTileX = playerTileX;
                 _prevTileY = playerTileY;
-                AbilityManager.HighlightAbility(Hotbar().Current);
+                TileHighlighting.HighlightAbility(Hotbar().Current);
             }
         }
 

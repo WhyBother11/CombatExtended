@@ -1,4 +1,3 @@
-using StardewModdingAPI;
 using StardewModdingAPI.Events;
 
 namespace CombatExtended.Framework.Data;
@@ -17,11 +16,11 @@ public class DataAsset<TD>
     
     protected DataAsset(string path) => _path = path;
 
-    protected static void RegisterAsset(IModHelper helper)
+    protected static void RegisterAsset()
     {
-        helper.Events.Content.AssetRequested += _instance.OnAssetRequested;
-        helper.Events.Content.AssetReady += _instance.OnAssetReady;
-        helper.Events.Content.AssetsInvalidated += _instance.OnAssetInvalidated;
+        Helper.Events.Content.AssetRequested += _instance.OnAssetRequested;
+        Helper.Events.Content.AssetReady += _instance.OnAssetReady;
+        Helper.Events.Content.AssetsInvalidated += _instance.OnAssetInvalidated;
     }
     
     /// <summary>

@@ -1,8 +1,7 @@
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Content;
-using StardewModdingAPI;
 
-namespace CombatExtended.Framework.Data;
+namespace CombatExtended.Framework.Data.Damage;
 
 #pragma warning disable CS8618
 public class DamageModifiersData
@@ -40,9 +39,9 @@ public class DamageModifiersDataAsset : DataAsset<DamageModifiersData>
     
     private DamageModifiersDataAsset(string path) : base(path) {}
     
-    public static void RegisterAsset(IModHelper helper, string path)
+    public static void RegisterAsset(string path)
     {
         _instance = new DamageModifiersDataAsset(path);
-        DataAsset<DamageModifiersData>.RegisterAsset(helper);
+        DataAsset<DamageModifiersData>.RegisterAsset();
     }
 }

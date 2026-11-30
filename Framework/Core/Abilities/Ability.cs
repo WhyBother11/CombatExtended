@@ -1,6 +1,6 @@
 using CombatExtended.Framework.Core.Abilities.Impl;
 using CombatExtended.Framework.Core.Areas.Ranges;
-using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Graphics;
 using StardewValley;

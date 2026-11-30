@@ -1,7 +1,7 @@
 # Weapon extensions
 
 Weapon extension data is located in `Mods/WhyBother11.CombatExtended/WeaponExtensionData`. This is a dictionary with key
-being existing *unqualified* weapon ID and value being data model described below. They are used to extend vanilla weapons.
+being existing *unqualified* weapon ID and value being data model described below. They are used to extend weapons.
 
 ## WeaponExtensionData
 
@@ -11,8 +11,8 @@ being existing *unqualified* weapon ID and value being data model described belo
 | `DamageTypes`      | `List<DamageTypeWeaponExtensionData>` | *(Optional)* The list of data models for extra unconditional damage (with specified damage type) added to weapon's minimum and maximum damage when dealing damage to enemies. Damage added here is subject to the damage formula. The data model used is described below. |
 | `States`           | `Dictionary<string, WeaponStateData>` | *(Optional)* The dictionary of data models for weapon states. The key is weapon state ID and value is data model described below.                                                                                                                                         |
 | `ActionPoints`     | `string`                              | *(Optional)* The space delimited string of action point IDs that should be available when this weapon is equipped.                                                                                                                                                        |
-| `ActionsOnEquip`   | `List<string>`                        | *(Optional)* The list of actions that should be triggered when the weapon is equipped.                                                                                                                                                                                    |
-| `ActionsOnUnequip` | `List<string>`                        | *(Optional)* The list of actions that should be triggered when the weapon is unequipped.                                                                                                                                                                                  |
+| `ActionsOnEquip`   | `List<string>`                        | *(Optional)* The list of actions that should be triggered when this weapon is equipped.                                                                                                                                                                                   |
+| `ActionsOnUnequip` | `List<string>`                        | *(Optional)* The list of actions that should be triggered when this weapon is unequipped.                                                                                                                                                                                 |
 | `SpecialExtension` | `SpecialExtensionData`                | *(Optional)* If set, used to extend weapon's special attacks.                                                                                                                                                                                                             |
 
 ### DamageTypeWeaponExtensionData
@@ -94,7 +94,7 @@ Example:
                         }
                     },
                     "ActionsOnEquip": [
-                        "AddBuff <BuffId>"
+                        "AddBuff 23"
                     ]
                 }
             }
@@ -136,9 +136,10 @@ it should be present at least one time. `int` type arguments are prefixed with `
 
 Format: `WhyBother11.CombatExtended_SetWeaponState <WeaponId> <StateId>`
 
-Used to change current weapon state. `WeaponId` corresponds to weapon whose state should be changed. If `StateId` is `_default`, 
-the weapon is reverted to default state, as defined in `Data/Weapons`. Otherwise, if `StateId` is present in this weapon's entry 
-in `Mods/WhyBother11.CombatExtended/WeaponExtensionData`, this state is applied to the weapon.
+Used to change current weapon state. `WeaponId` corresponds to *unqualified* ID of weapon whose state should be changed. 
+If `StateId` is `_default`, the weapon is reverted to default state, as defined in `Data/Weapons`. Otherwise, if `StateId` 
+is present in [weapon extensions](https://github.com/WhyBother11/CombatExtended/blob/master/docs/weapon-extensions.md), 
+this state is applied to the weapon.
 
 ## Weapon game state queries
 
@@ -150,8 +151,8 @@ it should be present at least one time. `int` type arguments are prefixed with `
 
 Format: `WhyBother11.CombatExtended_CURRENT_WEAPON <WeaponId>+`
 
-Used to check player's current weapon. `WeaponId` corresponds to multiple possible weapon IDs to check against. Query returns
-`true` if any `WeaponId` is equal to ID of currently held weapon, `false` otherwise.
+Used to check player's current weapon. `WeaponId` corresponds to multiple possible *unqualified* weapon IDs to check against. 
+Query returns `true` if any `WeaponId` is equal to ID of currently held weapon, `false` otherwise.
 
 ### `WhyBother11.CombatExtended_CURRENT_WEAPON_TYPE`
 

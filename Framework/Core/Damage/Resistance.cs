@@ -1,5 +1,5 @@
 using CombatExtended.Framework.Core.Monsters.Tags;
-using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Monsters;
 using CombatExtended.Framework.Util;
 
 namespace CombatExtended.Framework.Core.Damage;
@@ -28,7 +28,7 @@ public enum Resistance
     /// <summary>
     /// Takes 1.5x of normal damage.
     /// </summary>
-    Sensitive = -1,
+    Weak = -1,
     /// <summary>
     /// Takes 2x of normal damage.
     /// </summary>
@@ -51,7 +51,7 @@ public static class ResistanceExtensions
             >= Resistance.Resistant => 0.5,
             Resistance.Enduring => 0.75,
             Resistance.Normal => 1.0,
-            Resistance.Sensitive => 1.5,
+            Resistance.Weak => 1.5,
             <= Resistance.Vulnerable => 2.0,
         };
     }
@@ -63,8 +63,8 @@ public static class ResistanceExtensions
             Resistance.Immune => Resistance.Immune,
             Resistance.Resistant => Resistance.Enduring,
             Resistance.Enduring => Resistance.Normal,
-            Resistance.Normal => Resistance.Sensitive,
-            Resistance.Sensitive or <= Resistance.Vulnerable => Resistance.Vulnerable,
+            Resistance.Normal => Resistance.Weak,
+            Resistance.Weak or <= Resistance.Vulnerable => Resistance.Vulnerable,
             > Resistance.Resistant => Resistance.Resistant,
         };
     }
@@ -76,8 +76,8 @@ public static class ResistanceExtensions
             Resistance.Immune => Resistance.Immune,
             Resistance.Enduring or >= Resistance.Resistant => Resistance.Resistant,
             Resistance.Normal => Resistance.Enduring,
-            Resistance.Sensitive => Resistance.Normal,
-            Resistance.Vulnerable => Resistance.Sensitive,
+            Resistance.Weak => Resistance.Normal,
+            Resistance.Vulnerable => Resistance.Weak,
             < Resistance.Vulnerable => Resistance.Vulnerable
         };
     }
@@ -88,7 +88,7 @@ public static class ResistanceExtensions
         {
             999 => Resistance.Immune,
             <= -2 => Resistance.Vulnerable,
-            -1 => Resistance.Sensitive,
+            -1 => Resistance.Weak,
             0 => Resistance.Normal,
             1 => Resistance.Enduring,
             >= 2 => Resistance.Resistant
@@ -101,19 +101,22 @@ public static class ResistanceExtensions
         {
             Resistance.Immune => 999,
             <= Resistance.Vulnerable => -2,
-            Resistance.Sensitive => -1,
+            Resistance.Weak => -1,
             Resistance.Normal => 0,
             Resistance.Enduring => 1,
             >= Resistance.Resistant => 2,
         };
     }
-    
+
+    public static string GetDisplayName(this Resistance resistance) =>
+        Helper.Translation.Get($"string.resistance.{resistance.ToString().ToLower()}");
+
 }
 
 public class CombinedResistance
 {
     
-    private Dictionary<string, int> Resistances { get; }
+    public Dictionary<string, int> Resistances { get; }
 
     public CombinedResistance()
     {
@@ -193,7 +196,7 @@ public class CombinedResistance
     public static CombinedResistance FromTag(TagData tagData)
     {
         var resistances = new Dictionary<string, Resistance>();
-        tagData.ResistanceData?.ForEach(rData =>
+        tagData.Resistances?.ForEach(rData =>
         {
             Utility.TryWithWarning<ArgumentException>(Log, () =>
                 {

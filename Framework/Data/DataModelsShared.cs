@@ -1,4 +1,5 @@
 using Microsoft.Xna.Framework.Content;
+using StardewValley.GameData.Buffs;
 
 namespace CombatExtended.Framework.Data;
 
@@ -62,4 +63,16 @@ public class MonsterAttributesData
         [ContentSerializer(Optional = true)] 
         public float? MaxDamage;
     }
+}
+
+public class WearableExtensionData
+{
+    [ContentSerializer(Optional = true)] 
+    public List<string> ActionsOnEquip = new ();
+    
+    [ContentSerializer(Optional = true)] 
+    public List<string> ActionsOnUnequip = new ();
+
+    [ContentSerializer(Optional = true)] 
+    public BuffAttributesData? BuffAttributes;
 }

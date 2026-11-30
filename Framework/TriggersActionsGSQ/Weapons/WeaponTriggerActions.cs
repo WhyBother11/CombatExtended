@@ -1,10 +1,9 @@
 using CombatExtended.Framework.Core.Weapons;
-using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Player.Items;
 using CombatExtended.Framework.Util;
 using StardewValley;
 using StardewValley.Delegates;
 using StardewValley.Tools;
-using Utility = CombatExtended.Framework.Util.Utility;
 
 namespace CombatExtended.Framework.TriggersActionsGSQ.Weapons;
 

@@ -7,6 +7,7 @@ using CombatExtended.Framework.Core.Monsters.Buffs;
 using CombatExtended.Framework.Core.Monsters.Statuses;
 using CombatExtended.Framework.Core.Projectiles;
 using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.TriggersActionsGSQ.Abilities;
 using CombatExtended.Framework.TriggersActionsGSQ.Monsters;
 using CombatExtended.Framework.TriggersActionsGSQ.Projectiles;

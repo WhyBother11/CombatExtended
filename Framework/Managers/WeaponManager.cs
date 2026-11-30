@@ -19,15 +19,15 @@ public class WeaponManager
 
     private MeleeWeapon? _weapon;
     
-    public static void Register(IModHelper helper)
+    public static void Register()
     {
         PerScreenInstance.Value = new WeaponManager();
-        helper.Events.GameLoop.UpdateTicked += PerScreenInstance.Value.OnUpdateTicked_HandleCurrentWeapon;
+        Helper.Events.GameLoop.UpdateTicked += PerScreenInstance.Value.OnUpdateTicked_HandleCurrentWeapon;
     }
     
-    public static void Unregister(IModHelper helper)
+    public static void Unregister()
     {
-        helper.Events.GameLoop.UpdateTicked -= PerScreenInstance.Value.OnUpdateTicked_HandleCurrentWeapon;
+        Helper.Events.GameLoop.UpdateTicked -= PerScreenInstance.Value.OnUpdateTicked_HandleCurrentWeapon;
     }
 
     /// <summary>

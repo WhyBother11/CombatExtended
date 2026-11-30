@@ -1,6 +1,5 @@
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Graphics;
-using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
 using StardewValley.Menus;
@@ -13,20 +12,16 @@ namespace CombatExtended.Framework.UI.Vanilla;
 [Registrable]
 public static class BuffStackDisplay
 {
-    #nullable disable
-    private static IModHelper _helper;
-    #nullable restore
     
     private static readonly Dictionary<string, Func<int>> TrackedBuffs = new ();
 
     private const int StackMarginLeft = 8;
     private const int StackMarginTop = 8;
 
-    public static void Register(IModHelper helper)
+    public static void Register()
     {
-        _helper = helper;
-        helper.Events.Display.RenderedHud += OnRenderedHud_DrawStacks;
-        helper.Events.GameLoop.DayEnding += OnDayEnding_StopTrackingAllBuffs;
+        Helper.Events.Display.RenderedHud += OnRenderedHud_DrawStacks;
+        Helper.Events.GameLoop.DayEnding += OnDayEnding_StopTrackingAllBuffs;
     }
 
     /// <summary>
@@ -56,7 +51,7 @@ public static class BuffStackDisplay
     private static void OnRenderedHud_DrawStacks(object? sender, RenderedHudEventArgs e)
     {
         if (TrackedBuffs.Count == 0) return;
-        var buffDictionary = _helper.Reflection.GetField<Dictionary<ClickableTextureComponent, Buff>>(
+        var buffDictionary = Helper.Reflection.GetField<Dictionary<ClickableTextureComponent, Buff>>(
             Game1.buffsDisplay, "buffs").GetValue();
         var buffDisplay = buffDictionary
             .Where(entry => TrackedBuffs.ContainsKey(entry.Value.id))

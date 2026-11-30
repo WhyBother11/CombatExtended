@@ -12,6 +12,7 @@ using StardewModdingAPI.Events;
 using StardewValley;
 using StardewValley.Delegates;
 using StardewValley.Monsters;
+using StardewValley.TokenizableStrings;
 using StardewValley.Triggers;
 using AbilityManager = CombatExtended.Framework.Managers.AbilityManager;
 using ActionPointManager = CombatExtended.Framework.Managers.ActionPointManager;
@@ -59,10 +60,10 @@ public class ModEntry : Mod
             .Where(t => t.IsDefined(typeof(Registrable)));
         Register(registrableClasses);
         
-        AbilityHotbar.Register(helper);
-        ActionPointIcons.Register(helper);
+        AbilityHotbar.Register();
+        ActionPointIcons.Register();
         
-        SequenceOrchestratorManager.Register(helper);
+        SequenceOrchestratorManager.Register();
         
         helper.Events.GameLoop.DayStarted += OnDayStarted_RegisterManagers;
         helper.Events.GameLoop.DayEnding += (_, _) => { UnregisterManagers(); };
@@ -76,7 +77,7 @@ public class ModEntry : Mod
         {
             var registerMethod = type.GetMethods(BindingFlags.Public | BindingFlags.Static)
                 .First(m => m.Name == "Register");
-            registerMethod.Invoke(null, new object[]{ ModBindings.Helper });
+            registerMethod.Invoke(null, Array.Empty<object>());
         }
     }
     
@@ -88,7 +89,7 @@ public class ModEntry : Mod
                 .First(m => m.Name == "RegisterAsset");
             registerMethod.Invoke(null, new object[]
             {
-                ModBindings.Helper, type.GetCustomAttribute<DataAsset>()!.Name.Prepend($"Mods/{Id}/")
+                type.GetCustomAttribute<DataAsset>()!.Name.Prepend($"Mods/{Id}/")
             });
         }
     }
@@ -102,6 +103,7 @@ public class ModEntry : Mod
                 case var _ when method.IsDefined(typeof(GSQ)): RegisterGameStateQuery(method); break;
                 case var _ when method.IsDefined(typeof(Trigger)): RegisterTrigger(method); break;
                 case var _ when method.IsDefined(typeof(TriggerAction)): RegisterTriggerAction(method); break;
+                case var _ when method.IsDefined(typeof(TokenizableString)): RegisterTokenizableString(method); break;
             }
         }
     }
@@ -165,9 +167,7 @@ public class ModEntry : Mod
                         arguments.Add(orchestrator);
                         break;
                     case "monster":
-                        var monster = ctx.TriggerArgs.Length == 1 && ctx.TriggerArgs[0] is Monster argMonster
-                            ? argMonster
-                            : null;
+                        var monster = ctx.TriggerArgs.FirstOrDefault(obj => obj is Monster);
                         arguments.Add(monster);
                         break;
                 }
@@ -177,45 +177,50 @@ public class ModEntry : Mod
             return res;
         }
     }
+
+    private static void RegisterTokenizableString(MethodInfo method)
+    {
+        TokenParser.RegisterParser(method.Name.PrependId(), method.CreateDelegate<TokenParserDelegate>());
+    }
     
     private void OnDayStarted_RegisterManagers(object? sender, DayStartedEventArgs e)
     {
         if (Context.IsMainPlayer)
         {
             MonsterBuffManager = new HostMonsterBuffManager();
-            MonsterBuffManager.Register(Helper);
+            MonsterBuffManager.Register();
         } 
         else if (!Context.IsOnHostComputer)
         {
             MonsterBuffManager = new FarmhandMonsterBuffManager();
-            MonsterBuffManager.Register(Helper);
+            MonsterBuffManager.Register();
         }
 
         if (Context.IsMainPlayer)
         {
             MonsterStatusManager = new MonsterStatusManager();
-            MonsterStatusManager.Register(Helper);
+            MonsterStatusManager.Register();
         }
         
-        WeaponManager.Register(Helper);
-        CooldownManager.Register(Helper);
-        AbilityManager.Register(Helper);
-        StackableBuffManager.Register(Helper);
-        ActionPointManager.Register(Helper);
-        LinkEffectManager.Register(Helper);
+        WeaponManager.Register();
+        CooldownManager.Register();
+        AbilityManager.Register();
+        StackableBuffManager.Register();
+        ActionPointManager.Register();
+        LinkEffectManager.Register();
     }
 
     private void UnregisterManagers()
     {
-        MonsterBuffManager.Unregister(Helper);
+        MonsterBuffManager.Unregister();
         if (Context.IsMainPlayer)
-            MonsterStatusManager.Unregister(Helper);
-        WeaponManager.Unregister(Helper);
-        CooldownManager.Unregister(Helper);
-        AbilityManager.Unregister(Helper);
-        StackableBuffManager.Unregister(Helper);
-        ActionPointManager.Unregister(Helper);
-        LinkEffectManager.Unregister(Helper);
+            MonsterStatusManager.Unregister();
+        WeaponManager.Unregister();
+        CooldownManager.Unregister();
+        AbilityManager.Unregister();
+        StackableBuffManager.Unregister();
+        ActionPointManager.Unregister();
+        LinkEffectManager.Unregister();
     }
     
     private void OnGameLaunched_AddGmcmIntegration(object? sender, GameLaunchedEventArgs e)

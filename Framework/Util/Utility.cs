@@ -4,6 +4,8 @@ using CombatExtended.Framework.Core.Buffs;
 using CombatExtended.Framework.Core.Monsters;
 using CombatExtended.Framework.Core.Monsters.Buffs;
 using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Monsters;
+using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using CombatExtended.Framework.UI.Vanilla;
 using HarmonyLib;
@@ -90,12 +92,25 @@ public static class Utility
     }
 
     /// <summary>
-    /// Check if any button combination in <paramref name="keybinds"/> equals given <paramref name="buttons"/>, ignoring order of pressed buttons.
+    /// Check if any button combination in <paramref name="keybinds"/> equals given <paramref name="buttons"/>, ignoring
+    /// order of pressed buttons.
     /// </summary>
     /// <param name="keybinds">The keybinds.</param>
     /// <param name="buttons">The pressed buttons.</param>
     /// <returns>Whether <paramref name="buttons"/> are included in <paramref name="keybinds"/>.</returns>
     public static bool AnyEquals(this KeybindList keybinds, List<SButton> buttons)
+    {
+        return keybinds.AnyEquals(buttons.ToArray());
+    }
+    
+    /// <summary>
+    /// Check if any button combination in <paramref name="keybinds"/> equals given <paramref name="buttons"/>, ignoring
+    /// order of pressed buttons.
+    /// </summary>
+    /// <param name="keybinds">The keybinds.</param>
+    /// <param name="buttons">The pressed buttons.</param>
+    /// <returns>Whether <paramref name="buttons"/> are included in <paramref name="keybinds"/>.</returns>
+    public static bool AnyEquals(this KeybindList keybinds, params SButton[] buttons)
     {
         foreach (var keybind in keybinds.Keybinds)
         {
@@ -365,5 +380,13 @@ public static class Utility
     public static int CheckIfIndefiniteAndModify<T>(this T value, Func<T, int> modify)
     {
         return value is -2 ? int.MaxValue : modify(value);
+    }
+
+    public static bool DoesOccupyTile(this Monster monster, Vector2 tile)
+    {
+        var monsterTile = monster.Tile;
+        return monsterTile.Y >= tile.Y && 
+               Math.Abs(monsterTile.X - tile.X) <= monster.Sprite.SpriteWidth / 16f &&
+               Math.Abs(monsterTile.Y - tile.Y) <= monster.Sprite.SpriteHeight / 16f;
     }
 }

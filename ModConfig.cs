@@ -13,5 +13,7 @@ public class ModConfig
     
     public KeybindList UseAbilityKey { get; set; } = KeybindList.Parse("U");
     
+    public KeybindList ShowMonsterInfoMenuKey { get; set; } = KeybindList.Parse("F11");
+    
     public float UpdateRate { get; set; } = 1f;
 }

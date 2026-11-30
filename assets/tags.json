@@ -287,5 +287,15 @@
     "Pirate": {
         "Id": "Pirate",
         "Priority": "1000"
+    },
+    "MetalHead": {
+        "Id": "MetalHead",
+        "Priority": 9999,
+        "Resistances": [
+            {
+                "Type": "Physical",
+                "Value": "Enduring"
+            }
+        ]
     }
 }

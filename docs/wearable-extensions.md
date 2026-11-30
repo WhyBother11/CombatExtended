@@ -1,0 +1,109 @@
+# Wearables (rings, hats, boots and so on)
+
+This doc contains general info on the wearables that may now have effects.
+
+## WearableExtensionData
+
+This is not a separate data model per se, but a generic set of fields. Whatever data model it is applicable for, it will
+be mentioned in that data model's fields.
+
+| Field              | Type                 | Description                                                                                                                                                                            |
+|--------------------|----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `BuffAttributes`   | `BuffAttributesData` | *(Optional)* Used to apply buff attrbiutes when wearing this ring. This data model is vanilla and is described [here](https://stardewvalleywiki.com/Modding:Buffs) as field `Effects`. |
+| `ActionsOnEquip`   | `List<string>`       | *(Optional)* The list of actions that should be triggered when this ring is equipped.                                                                                                  |
+| `ActionsOnUnequip` | `List<string>`       | *(Optional)* The list of actions that should be triggered when this ring is unequipped.                                                                                                |
+
+# Rings
+
+## RingExtensionData
+
+Ring extension data is located in `Mods/WhyBother11.CombatExtended/RingExtensionData`. This is a dictionary with key being 
+existing *unqualified* ring ID and value being data model described below. They are used to extend rings. This data model
+extends `WearableExtensionData` and thus contains all of its values.
+
+| Field           | Type      | Description                                                                                                                                                                                                                       |
+|-----------------|-----------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `CopyFrom`      | `string`  | *(Optional)* The space delimited string of *unqualified* IDs of rings (as defined in `Data/Objects`. This ring will receive all special effects of rings in this field (that is, not buff stats, use `BuffAttributes` for those). |
+| *common fields* | *various* | *(Optional)* See `WearableExtensionData` data model for generic fields supported by this data model.                                                                                                                              |
+
+Example:
+
+```json
+{
+    "Changes": [
+        {
+            "Action": "EditData",
+            "Target": "Mods/WhyBother11.CombatExtended/RingExtensionData",
+            "Entries": {
+                "{{ModID}}_YourRing": {
+                    "CopyFrom": "520 523 524",
+                    "ActionsOnEquip": [
+                        "AddBuff 23"
+                    ],
+                    "ActionsOnUnequip": [
+                        "RemoveBuff 23"
+                    ],
+                    "BuffAttributes": {
+                        "Speed": 5
+                    }
+                }
+            }
+        }
+    ]
+}
+```
+
+# Hats, boots, shirts, pants
+
+## HatExtensionData
+
+Hat extension data is located in `Mods/WhyBother11.CombatExtended/HatExtensionData`. This is a dictionary with key being
+existing *unqualified* hat ID and value being data model described below. They are used to extend hats. This data model
+extends `WearableExtensionData` and thus contains all of its values.
+
+| Field           | Type      | Description                                                                                          |
+|-----------------|-----------|------------------------------------------------------------------------------------------------------|
+| *common fields* | *various* | *(Optional)* See `WearableExtensionData` data model for generic fields supported by this data model. |
+
+## BootsExtensionData
+
+Boots extension data is located in `Mods/WhyBother11.CombatExtended/BootsExtensionData`. This is a dictionary with key being
+existing *unqualified* boots ID and value being data model described below. They are used to extend boots. This data model
+extends `WearableExtensionData` and thus contains all of its values.
+
+| Field           | Type      | Description                                                                                          |
+|-----------------|-----------|------------------------------------------------------------------------------------------------------|
+| *common fields* | *various* | *(Optional)* See `WearableExtensionData` data model for generic fields supported by this data model. |
+
+## ShirtExtensionData
+
+Shirt extension data is located in `Mods/WhyBother11.CombatExtended/ShirtExtensionData`. This is a dictionary with key being
+existing *unqualified* shirt ID and value being data model described below. They are used to extend shirts. This data model
+extends `WearableExtensionData` and thus contains all of its values.
+
+| Field           | Type      | Description                                                                                          |
+|-----------------|-----------|------------------------------------------------------------------------------------------------------|
+| *common fields* | *various* | *(Optional)* See `WearableExtensionData` data model for generic fields supported by this data model. |
+
+## PantsExtensionData
+
+Pants extension data is located in `Mods/WhyBother11.CombatExtended/PantsExtensionData`. This is a dictionary with key being
+existing *unqualified* pants ID and value being data model described below. They are used to extend pants. This data model
+extends `WearableExtensionData` and thus contains all of its values.
+
+| Field           | Type      | Description                                                                                          |
+|-----------------|-----------|------------------------------------------------------------------------------------------------------|
+| *common fields* | *various* | *(Optional)* See `WearableExtensionData` data model for generic fields supported by this data model. |
+
+
+# Triggers, trigger actions, GSQs stuff
+
+## Game state queries
+
+### `WhyBother11.CombatExtended_HAS_EQUIPPED`
+
+Format: `WhyBother11.CombatExtended_HAS_EQUIPPED <ItemId>+`
+
+Used to check if player has currently equipped items. Those items include equipped tools, hats, shirts, boots and rings.
+`ItemId` corresponds to multiple possible *qualified* item IDs to check against. Query returns `true` if player has any
+equipped item with qualified ID equal to one of `ItemId`, `false` otherwise.

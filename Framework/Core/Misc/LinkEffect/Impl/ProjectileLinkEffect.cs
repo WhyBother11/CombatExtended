@@ -1,5 +1,5 @@
 using CombatExtended.Framework.Core.Projectiles;
-using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Effects;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
@@ -11,7 +11,7 @@ public class ProjectileLinkEffect : LinkEffect
     
     private CustomProjectile Projectile { get; set; }
 
-    public ProjectileLinkEffect(CustomProjectile projectile, string id, LinkEffectData data) : base(id, data)
+    public ProjectileLinkEffect(string id, LinkEffectData data, CustomProjectile projectile) : base(id, data)
     {
         Projectile = projectile;
     }

@@ -1,6 +1,7 @@
 using CombatExtended.Framework.Core.Abilities;
 using CombatExtended.Framework.Core.Weapons;
 using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.Events.Args;
 using CombatExtended.Framework.TriggersActionsGSQ.Abilities;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
@@ -24,7 +25,7 @@ public class AbilityManager
     /// <summary>
     /// Used to determine how often should ability list be updated.
     /// </summary>
-    private const int BaseTicks = 10;
+    public const int BaseTicks = 10;
 
     /// <summary>
     /// Used to store abilities tied to current weapon.
@@ -39,11 +40,6 @@ public class AbilityManager
     public Dictionary<string, Ability> FarmerAbilities = new();
     
     /// <summary>
-    /// List of tiles that should currently be highlighted.
-    /// </summary>
-    private readonly List<Vector2> _tilesToHighlight = new();
-    
-    /// <summary>
     /// Current weapon, if any.
     /// </summary>
     private MeleeWeapon? _weapon;
@@ -56,22 +52,18 @@ public class AbilityManager
     /// </summary>
     private readonly Dictionary<string, int> _doContinuousEffectAdjustedTicks = new();
     
-    public static void Register(IModHelper helper)
+    public static void Register()
     {
         PerScreenInstance.Value = new AbilityManager();
-        helper.Events.GameLoop.UpdateTicked += PerScreenInstance.Value.OnUpdateTicked_UpdateAbilities;
-        helper.Events.Display.RenderedWorld += PerScreenInstance.Value.OnRenderedWorld_DrawHighlightedTiles;
-        helper.Events.Player.Warped += PerScreenInstance.Value.OnWarped_ClearHighlightedTiles;
+        Helper.Events.GameLoop.UpdateTicked += PerScreenInstance.Value.OnUpdateTicked_UpdateAbilities;
         Event.OnWeaponSwitched += PerScreenInstance.Value.OnWeaponSwitched;
         Event.OnWeaponEquipped += PerScreenInstance.Value.OnWeaponEquipped;
         Event.OnWeaponUnequipped += PerScreenInstance.Value.OnWeaponUnequipped;
     }
 
-    public static void Unregister(IModHelper helper)
+    public static void Unregister()
     {
-        helper.Events.GameLoop.UpdateTicked -= PerScreenInstance.Value.OnUpdateTicked_UpdateAbilities;
-        helper.Events.Display.RenderedWorld -= PerScreenInstance.Value.OnRenderedWorld_DrawHighlightedTiles;
-        helper.Events.Player.Warped -= PerScreenInstance.Value.OnWarped_ClearHighlightedTiles;
+        Helper.Events.GameLoop.UpdateTicked -= PerScreenInstance.Value.OnUpdateTicked_UpdateAbilities;
         Event.OnWeaponSwitched -= PerScreenInstance.Value.OnWeaponSwitched;
         Event.OnWeaponEquipped -= PerScreenInstance.Value.OnWeaponEquipped;
         Event.OnWeaponUnequipped -= PerScreenInstance.Value.OnWeaponUnequipped;
@@ -178,31 +170,6 @@ public class AbilityManager
         HandleNativeAbilityActions(Triggers.AbilityTriggered, ability, player);
     }
 
-    /// <summary>
-    /// Initiate highlighting <paramref name="ability"/>'s tiles from its <see cref="Ability.GetHighlightedTiles"/>
-    /// </summary>
-    /// <param name="ability">The ability to highlight.</param>
-    public void HighlightAbility(Ability ability)
-    {
-        var player = Game1.player;
-        var cursorTile = Helper.Input.GetCursorPosition().Tile;
-        var tiles = ability.GetHighlightedTiles(
-            player,
-            player.currentLocation,
-            cursorTile,
-            player.Tile);
-        ClearHighlightedTiles();
-        _tilesToHighlight.AddRange(tiles);
-    }
-
-    /// <summary>
-    /// Clear list of tiles that should be highlighted.
-    /// </summary>
-    public void ClearHighlightedTiles()
-    {
-        _tilesToHighlight.Clear();
-    }
-
     private void OnWeaponEquipped()
     {
         if (PreviousWeaponAbilities.TryGetValue(_weapon!.ItemId, out var abilities))
@@ -274,7 +241,7 @@ public class AbilityManager
         
         foreach (var (_, ability) in WeaponAbilities)
         {
-            HandleAbility(ability, player, triggers, actions, e, true);
+            HandleAbility(ability, player, triggers, actions, true);
         }
         
         // update all previous weapon abilities cooldowns and trigger continuous effects
@@ -282,7 +249,7 @@ public class AbilityManager
         {
             foreach (var (_, ability) in abilities)
             {
-                HandleAbility(ability, player, triggers, actions, e);
+                HandleAbility(ability, player, triggers, actions);
             }
         }
         triggers.ForEach(tr =>
@@ -321,8 +288,7 @@ public class AbilityManager
 
     private void HandleAbility(Ability ability, Farmer player,
         List<(string, Ability, Farmer)> triggers,
-        List<Action> actions,
-        UpdateTickedEventArgs e, bool activeWeapon = false)
+        List<Action> actions, bool activeWeapon = false)
     {
         if (ability is ContinuousAbility continuousAbility)
         {
@@ -330,17 +296,14 @@ public class AbilityManager
             if (isActive && continuousAbility.DoContinuousEffectEveryTick > 0 &&
                 (!activeWeapon || !continuousAbility.EffectAttachedToWeapon) &&
                 continuousAbility.DurationTicksElapsed % _doContinuousEffectAdjustedTicks[continuousAbility.Id] == 0)
-                //e.IsMultipleOf(_doContinuousEffectUintTicks[continuousAbility.Id]))
             {
                 actions.Add(() => continuousAbility.OnContinuousTrigger(player, player.currentLocation));
-                //continuousAbility.OnContinuousTrigger(player, player.currentLocation);
                 triggers.Add((Triggers.AbilityEffectTriggered, continuousAbility, player));
             }
             // if end was not handled, handle it and start cooldown elapsing
             if (!isActive && !continuousAbility.IsEndHandled)
             {
                 actions.Add(() => continuousAbility.End(player, player.currentLocation));
-                //continuousAbility.End(player, player.currentLocation);
                 triggers.Add((Triggers.AbilityEnded, continuousAbility, player));
                 return;
             }
@@ -351,39 +314,10 @@ public class AbilityManager
         if (!IsAbilityCooldownActive(ability) && !ability.IsCooldownEndHandled)
         {
             actions.Add(() => ability.EndCooldown(player, player.currentLocation));
-            //ability.EndCooldown(player, player.currentLocation);
             triggers.Add((Triggers.AbilityCooldownEnded, ability, player));
             return;
         }
         ability.CooldownTicksElapsed += BaseTicks;
-    }
-
-    /// <summary>
-    /// Highlight tiles in <see cref="_tilesToHighlight"/>.
-    /// </summary>
-    /// <param name="sender">Event sender.</param>
-    /// <param name="e"><see cref="RenderedWorldEventArgs"/>.</param>
-    private void OnRenderedWorld_DrawHighlightedTiles(object? sender, RenderedWorldEventArgs e)
-    {
-        if (!_tilesToHighlight.Any() || !Context.IsPlayerFree) return;
-        var b = e.SpriteBatch;
-        _tilesToHighlight.ForEach(tile =>
-        {
-            var screenPosition = new Vector2(tile.X * Game1.tileSize - Game1.viewport.X, tile.Y * Game1.tileSize - Game1.viewport.Y);
-            var rect = new Rectangle((int)screenPosition.X, (int)screenPosition.Y, Game1.tileSize, Game1.tileSize);
-            b.Draw(Game1.staminaRect, rect, Color.Red * 0.25f);
-        });
-    }
-
-    /// <summary>
-    /// Clear all highlighted tiles whenever current player warps.
-    /// </summary>
-    /// <param name="sender">Event sender.</param>
-    /// <param name="e"><see cref="WarpedEventArgs"/>.</param>
-    private void OnWarped_ClearHighlightedTiles(object? sender, WarpedEventArgs e)
-    {
-        if (!e.IsLocalPlayer) return;
-        ClearHighlightedTiles();
     }
 
     /// <summary>

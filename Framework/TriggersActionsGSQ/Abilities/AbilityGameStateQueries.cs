@@ -1,6 +1,6 @@
 using static CombatExtended.Framework.TriggersActionsGSQ.Util.TriggerActionGSQUtils;
 using CombatExtended.Framework.Core.Abilities;
-using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.Util;
 using StardewValley.Delegates;
 using GameStateQuery = StardewValley.GameStateQuery;

@@ -1,10 +1,14 @@
 using CombatExtended.Framework.Core.Monsters;
+using CombatExtended.Framework.Util;
+using Microsoft.Xna.Framework.Graphics;
+using StardewModdingAPI.Events;
 using StardewValley;
 using StardewValley.Monsters;
 using Utility = CombatExtended.Framework.Util.Utility;
 
 namespace CombatExtended.Framework.Core.Damage;
 
+[Registrable]
 public static class DamageType
 {
     public const string Physical = "Physical";
@@ -13,6 +17,13 @@ public static class DamageType
     public const string Lightning = "Lightning";
     public const string Radiant = "Radiant";
     public const string Poison = "Poison";
+
+    private const string DamageTypeTexturePath = "assets/damage_types.png";
+
+    public static void Register()
+    {
+        Helper.Events.Content.AssetRequested += OnAssetRequested_LoadDamageTypesTexture;
+    }
     
     /// <summary>
     /// Damage <paramref name="monster"/> directly and display <paramref name="damage"/> with custom <paramref name="damageColor"/>.
@@ -64,5 +75,13 @@ public static class DamageType
         var mult = resistance.GetMult(damageTypeId);
         if (mult.Equals(0.0)) return 0;
         return (int) Math.Max(1, damage * mult);
+    }
+
+    private static void OnAssetRequested_LoadDamageTypesTexture(object? sender, AssetRequestedEventArgs e)
+    {
+        if (e.NameWithoutLocale.IsEquivalentTo($"Mods/{Id}/DamageTypeTexture"))
+        {
+            e.LoadFromModFile<Texture2D>(DamageTypeTexturePath, AssetLoadPriority.Exclusive);
+        }
     }
 }

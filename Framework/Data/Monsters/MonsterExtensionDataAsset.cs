@@ -1,9 +1,8 @@
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Content;
-using StardewModdingAPI;
 using StardewModdingAPI.Events;
 
-namespace CombatExtended.Framework.Data;
+namespace CombatExtended.Framework.Data.Monsters;
 
 public class MonsterExtensionData
 {
@@ -79,10 +78,10 @@ public class MonsterExtensionDataAsset : DataAsset<MonsterExtensionData>
     
     private MonsterExtensionDataAsset(string path) : base(path) {}
     
-    public static void RegisterAsset(IModHelper helper, string path)
+    public static void RegisterAsset(string path)
     {
         _instance = new MonsterExtensionDataAsset(path);
-        DataAsset<MonsterExtensionData>.RegisterAsset(helper);
+        DataAsset<MonsterExtensionData>.RegisterAsset();
     }
 
     protected override void Load(AssetRequestedEventArgs e)

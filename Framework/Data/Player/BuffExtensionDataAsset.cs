@@ -1,9 +1,8 @@
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Content;
-using StardewModdingAPI;
 using StardewValley.GameData.Buffs;
 
-namespace CombatExtended.Framework.Data;
+namespace CombatExtended.Framework.Data.Player;
 
 public class BuffExtensionData
 {
@@ -55,9 +54,9 @@ public class BuffExtensionDataAsset : DataAsset<BuffExtensionData>
 {
     private BuffExtensionDataAsset(string path) : base(path) {}
     
-    public static void RegisterAsset(IModHelper helper, string path)
+    public static void RegisterAsset(string path)
     {
         _instance = new BuffExtensionDataAsset(path);
-        DataAsset<BuffExtensionData>.RegisterAsset(helper);
+        DataAsset<BuffExtensionData>.RegisterAsset();
     }
 }

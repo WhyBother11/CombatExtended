@@ -1,8 +1,8 @@
+using CombatExtended.Framework.Data.Damage;
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Content;
-using StardewModdingAPI;
 
-namespace CombatExtended.Framework.Data;
+namespace CombatExtended.Framework.Data.Player.Items;
 
 public class WeaponExtensionData
 {
@@ -151,10 +151,10 @@ public class WeaponExtensionDataAsset : DataAsset<WeaponExtensionData>
 
     private WeaponExtensionDataAsset(string path) : base(path) {}
     
-    public static void RegisterAsset(IModHelper helper, string path)
+    public static void RegisterAsset(string path)
     {
         _instance = new WeaponExtensionDataAsset(path);
-        DataAsset<WeaponExtensionData>.RegisterAsset(helper);
+        DataAsset<WeaponExtensionData>.RegisterAsset();
     }
     
     public static List<DamageTypeWeaponExtensionData> GetDefaultExtraDamageTypes(string weaponId)

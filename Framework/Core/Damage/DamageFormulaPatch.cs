@@ -2,7 +2,7 @@ using System.Reflection.Emit;
 using CombatExtended.Framework.Core.Buffs;
 using CombatExtended.Framework.Core.Monsters;
 using CombatExtended.Framework.Core.Weapons;
-using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Damage;
 using CombatExtended.Framework.Events.Args;
 using CombatExtended.Framework.TriggersActionsGSQ.Damage;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;

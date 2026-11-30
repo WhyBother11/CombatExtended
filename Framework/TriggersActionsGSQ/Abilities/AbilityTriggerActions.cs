@@ -1,5 +1,5 @@
 using CombatExtended.Framework.Core.Abilities;
-using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.Util;
 using StardewValley;
 using StardewValley.Delegates;

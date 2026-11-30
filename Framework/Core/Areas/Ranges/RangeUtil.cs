@@ -1,5 +1,6 @@
-using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Player;
 using StardewValley;
+using StardewValley.Extensions;
 using StardewValley.Monsters;
 
 namespace CombatExtended.Framework.Core.Areas.Ranges;
@@ -77,6 +78,24 @@ public static class RangeUtil
                     affectedFarmers.Add(farmer);
                 }
             }
+        }
+    }
+
+    public static void BuildUpon(this BuilderType builderType, HashSet<ParsedVector> target, 
+        IEnumerable<ParsedVector> input)
+    {
+        switch (builderType)
+        {
+            case BuilderType.Add:
+                target.AddRange(input);
+                break;
+            case BuilderType.Remove:
+                target.RemoveWhere(vector => input.Any(inp => 
+                    inp.Tile.X.Equals(vector.Tile.X) && inp.Tile.Y.Equals(vector.Tile.Y)));
+                break;
+            default: 
+                Log.Error($"Ignored unknown range action type: {builderType}.");
+                break;
         }
     }
 }

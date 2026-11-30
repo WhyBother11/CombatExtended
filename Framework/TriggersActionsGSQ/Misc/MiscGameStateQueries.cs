@@ -30,4 +30,14 @@ public static class MiscGameStateQueries
             return volcano.level.Value >= min && volcano.level.Value <= max;
         return false;
     }
+
+    [GSQ]
+    private static bool HAS_EQUIPPED(string[] query, GameStateQueryContext context)
+    {
+        if (!ArgUtility.TryGet(query, 1, out var itemId, out var error))
+            return GameStateQuery.Helpers.ErrorResult(query, error);
+        return Game1.player.GetEquippedItems()
+            .Select(i => i.QualifiedItemId)
+            .Contains(itemId);
+    }
 }

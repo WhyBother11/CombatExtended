@@ -63,9 +63,18 @@ be drawn on top of context monster.
 
 Format: `WhyBother11.CombatExtended_LinkMonster <LinkEffectId> [RangeId]*`
 
-Can be used only in `Monster context`. Used to create a link effect between player and monster. `LinkEffectId` corresponds
-to link effect to apply between player and monster. If set to `_none`, the link will be detached from monster. `RangeId`
-corresponds to [range](https://github.com/WhyBother11/CombatExtended/blob/master/docs/ranges.md) which contains monsters 
-with whom the link effect should be created.
+Used to create a link effect between player and monster. `LinkEffectId` corresponds to link effect to apply between player 
+and monster. `RangeId` corresponds to [range](https://github.com/WhyBother11/CombatExtended/blob/master/docs/ranges.md)
+which contains monsters with whom the link effect should be created.
 
 If used in `Monster context`, `RangeId` can be omitted, in which case only context monster will be linked.
+
+### `WhyBother11.CombatExtended_UnlinkMonster`
+
+Format: `WhyBother11.CombatExtended_UnlinkMonster <LinkEffectId> [RangeId]*`
+
+Used to create a link effect between player and monster. `LinkEffectId` corresponds to link effect to remove between player 
+and monster. `RangeId` corresponds to [range](https://github.com/WhyBother11/CombatExtended/blob/master/docs/ranges.md)
+which contains monsters with whom the link effect should be removed.
+
+If used in `Monster context`, `RangeId` can be omitted, in which case only context monster will be unlinked.

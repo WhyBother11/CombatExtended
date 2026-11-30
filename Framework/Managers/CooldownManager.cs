@@ -14,20 +14,20 @@ public class CooldownManager
     public static CooldownManager Instance => PerScreenInstance.Value;
     private static readonly PerScreen<CooldownManager> PerScreenInstance = new(()  => new CooldownManager());
     
-    private const int BaseTicks = 15;
+    public const int BaseTicks = 15;
 
     private readonly Dictionary<string, int> _timers = new ();
     public ImmutableDictionary<string, int> Timers => _timers.ToImmutableDictionary();
     
-    public static void Register(IModHelper helper)
+    public static void Register()
     {
         PerScreenInstance.Value = new CooldownManager();
-        helper.Events.GameLoop.UpdateTicked += PerScreenInstance.Value.OnUpdateTicked_HandleTimers;
+        Helper.Events.GameLoop.UpdateTicked += PerScreenInstance.Value.OnUpdateTicked_HandleTimers;
     }
     
-    public static void Unregister(IModHelper helper)
+    public static void Unregister()
     {
-        helper.Events.GameLoop.UpdateTicked -= PerScreenInstance.Value.OnUpdateTicked_HandleTimers;
+        Helper.Events.GameLoop.UpdateTicked -= PerScreenInstance.Value.OnUpdateTicked_HandleTimers;
     }
 
     /// <summary>

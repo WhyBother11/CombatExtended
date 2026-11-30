@@ -1,6 +1,6 @@
 using CombatExtended.Framework.Core.Abilities;
 using CombatExtended.Framework.Core.Misc.ActionPoints;
-using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Player.Items;
 using StardewValley;
 using StardewValley.Tools;
 using Utility = CombatExtended.Framework.Util.Utility;

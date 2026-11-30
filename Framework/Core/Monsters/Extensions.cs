@@ -5,7 +5,8 @@ using CombatExtended.Framework.Core.Monsters.Buffs;
 using CombatExtended.Framework.Core.Monsters.Stats;
 using CombatExtended.Framework.Core.Monsters.Statuses;
 using CombatExtended.Framework.Core.Monsters.Tags;
-using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Damage;
+using CombatExtended.Framework.Data.Monsters;
 using CombatExtended.Framework.Util;
 using CombatExtended.Integrations.Compatibility;
 using StardewValley;
@@ -23,7 +24,9 @@ public static class Extensions
     public static CombinedResistance GetResistances(this Monster monster)
     {
         var serialized = monster.modData["Resistance".PrependId()];
-        return JsonSerializer.Deserialize<CombinedResistance>(serialized) ?? new CombinedResistance();
+        var dict = JsonSerializer.Deserialize<Dictionary<string, int>>(serialized) 
+                   ?? new Dictionary<string, int>();
+        return new CombinedResistance(dict.ToDictionary(kvp => kvp.Key, kvp => ResistanceExtensions.GetByCode(kvp.Value)));
     }
 
     /// <summary>
@@ -33,7 +36,7 @@ public static class Extensions
     /// <param name="resistance"><see cref="CombinedResistance"/>.</param>
     public static void UpdateResistance(this Monster monster, CombinedResistance resistance)
     {
-        var serialized = JsonSerializer.Serialize(resistance);
+        var serialized = JsonSerializer.Serialize(resistance.Resistances);
         monster.modData["Resistance".PrependId()] = serialized;
     }
 

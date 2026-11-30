@@ -1,5 +1,6 @@
 using CombatExtended.Framework.Core.Misc.Animations;
-using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Effects;
+using CombatExtended.Framework.Data.Monsters;
 using CombatExtended.Framework.Util;
 using StardewValley;
 using StardewValley.Extensions;
@@ -224,6 +225,7 @@ public class MonsterBuff
         monster.modData[MonsterModDataBuffsKey] = string.Join(' ', buffs);
     } 
 
+    // todo: figure out correct placements
     protected void StartTemporaryAnimatedSprite(Monster monster, GameLocation location, CombatTemporaryAnimatedSpriteData data)
     {
         var monsterX = monster.Position.X;
@@ -271,7 +273,7 @@ public class MonsterBuff
             var motion = data.Movement switch
             {
                 "Down" => new Vector2(0f, (monsterY + monster.Sprite.getHeight() - position.Y) / time),
-                "Up" => new Vector2(0f, -(monsterY + monster.Sprite.getHeight() - position.Y) / time),
+                "Up" => new Vector2(0f, (monsterY + monster.Sprite.getHeight() - position.Y) / time),
                 "Right" => new Vector2((monsterX + monster.Sprite.getWidth() - position.X) / time, 0f),
                 "Left" => new Vector2(-(monsterX + monster.Sprite.getWidth() - position.X), 0f),
                 _ => Vector2.Zero

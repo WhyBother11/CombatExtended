@@ -1,26 +1,39 @@
 {
+    // LocalizedDamageType is only for internal use and grabs values from i18n only for values here
     "Physical": {
-        "DisplayName": "Physical",
-        "Color": "-1"
+        "DisplayName": "[WhyBother11.CombatExtended_LocalizedDamageType physical]",
+        "Color": "-1",
+        "Texture": "Mods/WhyBother11.CombatExtended/DamageTypeTexture",
+        "SpriteIndex": 0
     },
     "Ice": {
-        "DisplayName": "Ice",
-        "Color": "0 230 255"
+        "DisplayName": "[WhyBother.CombatExtended_LocalizedDamageType ice]",
+        "Color": "0 230 255",
+        "Texture": "Mods/WhyBother11.CombatExtended/DamageTypeTexture",
+        "SpriteIndex": 1
     },
     "Fire": {
-        "DisplayName": "Fire",
-        "Color": "255 50 0"
+        "DisplayName": "[WhyBother11.CombatExtended_LocalizedDamageType fire]",
+        "Color": "255 50 0",
+        "Texture": "Mods/WhyBother11.CombatExtended/DamageTypeTexture",
+        "SpriteIndex": 2
     },
     "Lightning": {
-        "DisplayName": "Lightning",
-        "Color": "255 200 0"
+        "DisplayName": "[WhyBother11.CombatExtended_LocalizedDamageType lightning]",
+        "Color": "255 200 0",
+        "Texture": "Mods/WhyBother11.CombatExtended/DamageTypeTexture",
+        "SpriteIndex": 3
     },
     "Radiant": {
-        "DisplayName": "Radiant",
-        "Color": "255 255 140"
+        "DisplayName": "[WhyBother11.CombatExtended_LocalizedDamageType radiant]",
+        "Color": "255 255 140",
+        "Texture": "Mods/WhyBother11.CombatExtended/DamageTypeTexture",
+        "SpriteIndex": 4
     },
     "Poison": {
-        "DisplayName": "Poison",
-        "Color": "64 180 40"
+        "DisplayName": "[WhyBother11.CombatExtended_LocalizedDamageType poison]",
+        "Color": "64 180 40",
+        "Texture": "Mods/WhyBother11.CombatExtended/DamageTypeTexture",
+        "SpriteIndex": 5
     }
 }

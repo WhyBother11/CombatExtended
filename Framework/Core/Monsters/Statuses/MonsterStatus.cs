@@ -1,5 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
-using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Monsters;
 using CombatExtended.Framework.Util;
 using StardewValley;
 using StardewValley.Extensions;

@@ -1,6 +1,8 @@
 using CombatExtended.Framework.Core.Misc.ActionPoints;
 using CombatExtended.Framework.Core.Weapons;
 using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Player;
+using CombatExtended.Framework.Data.Player.Items;
 using CombatExtended.Framework.Events.Args;
 using CombatExtended.Framework.UI.Interface;
 using CombatExtended.Framework.Util;
@@ -21,7 +23,7 @@ public class ActionPointManager
     /// <summary>
     /// Used to determine how often should action point replenish time be handled.
     /// </summary>
-    private const int BaseTicks = 20;
+    public const int BaseTicks = 20;
     
     /// <summary>
     /// Used to store all active action points.
@@ -36,18 +38,18 @@ public class ActionPointManager
     private readonly Dictionary<string, int> _replenishTimeTicksOverrides = new ();
     private readonly Dictionary<string, int> _maxAmountOverrides = new ();
 
-    public static void Register(IModHelper helper)
+    public static void Register()
     {
         PerScreenInstance.Value = new ActionPointManager();
-        helper.Events.GameLoop.UpdateTicked += PerScreenInstance.Value.OnUpdateTicked_HandleActionPointReplenish;
+        Helper.Events.GameLoop.UpdateTicked += PerScreenInstance.Value.OnUpdateTicked_HandleActionPointReplenish;
         Event.OnWeaponSwitched += PerScreenInstance.Value.OnWeaponSwitched_EnableActionPoints;
         Event.OnWeaponEquipped += PerScreenInstance.Value.OnWeaponEquipped_EnableActionPoints;
         Event.OnWeaponUnequipped += PerScreenInstance.Value.OnWeaponUnequipped_EnableActionPoints;
     }
 
-    public static void Unregister(IModHelper helper)
+    public static void Unregister()
     {
-        helper.Events.GameLoop.UpdateTicked -= PerScreenInstance.Value.OnUpdateTicked_HandleActionPointReplenish;
+        Helper.Events.GameLoop.UpdateTicked -= PerScreenInstance.Value.OnUpdateTicked_HandleActionPointReplenish;
         Event.OnWeaponSwitched -= PerScreenInstance.Value.OnWeaponSwitched_EnableActionPoints;
         Event.OnWeaponEquipped -= PerScreenInstance.Value.OnWeaponEquipped_EnableActionPoints;
         Event.OnWeaponUnequipped -= PerScreenInstance.Value.OnWeaponUnequipped_EnableActionPoints;

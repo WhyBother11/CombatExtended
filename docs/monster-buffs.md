@@ -24,12 +24,12 @@ dictionary with key being monster buff ID and value being data model described b
 
 ## MonsterBuffStackableData
 
-| Field                | Type                        | Description                                                                                                                                                                                      |
-|----------------------|-----------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `MaxStacks`          | `int`                       | The maximum amount of stacks. If set to `-2` buff has no stack limit.                                                                                                                            |
-| `IndependentStacks`  | `bool`                      | *(Optional)* Whether stacks should be considered as independent, in which case every added stack will have its own timer (by default any added stack renews buff duration). Defaults to `false`. |
-| `AttributesPerStack` | `MonsterBuffAttributesData` | *(Optional)* Used to calculate total added stats with stacks when buff is applied. Applies to extra stacks. Any value used here is multiplied by `current stack amount - 1`.                     |
-| `EffectsPerStack`    | `MonsterBuffAttributesData` | *(Optional)* Used to calculate total added stats with stacks when effect is triggered. Applies to extra stacks. Any value used here is multiplied by `current stack amount - 1`.                 |
+| Field                | Type                        | Description                                                                                                                                                                                                                                                        |
+|----------------------|-----------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `MaxStacks`          | `int`                       | The maximum amount of stacks. If set to `-2` buff has no stack limit.                                                                                                                                                                                              |
+| `IndependentStacks`  | `bool`                      | *(Optional)* Whether stacks should be considered as independent, in which case every added stack will have its own timer (by default any added stack renews buff duration). Defaults to `false`.                                                                   |
+| `AttributesPerStack` | `MonsterBuffAttributesData` | *(Optional)* Used to calculate total added stats with stacks when buff is applied. Applies to extra stacks. Any value used here is multiplied by `current stack amount - 1`. That is, for the first stack (the original one), those values *will not be used*.     |
+| `EffectsPerStack`    | `MonsterBuffAttributesData` | *(Optional)* Used to calculate total added stats with stacks when effect is triggered. Applies to extra stacks. Any value used here is multiplied by `current stack amount - 1`. That is, for the first stack (the original one), those values *will not be used*. |
 
 ## MonsterBuffAttributesData
 

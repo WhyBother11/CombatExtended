@@ -12,30 +12,26 @@ namespace CombatExtended.Framework.Managers.MonsterBuffs;
 /// </summary>
 public class FarmhandMonsterBuffManager : IMonsterBuffManager
 {
-    #nullable disable
-    private IModHelper _helper;
-    #nullable restore
 
-    public void Register(IModHelper helper)
+    public void Register()
     {
-        _helper = helper;
-        helper.Events.Multiplayer.ModMessageReceived += OnMessageReceived_CheckHostMonsterBuffManagerMessages;
+        Helper.Events.Multiplayer.ModMessageReceived += OnMessageReceived_CheckHostMonsterBuffManagerMessages;
     }
 
-    public void Unregister(IModHelper helper) { }
+    public void Unregister() { }
 
     public void ApplyBuff(Monster monster, GameLocation loc, string buffId, string? applier = null, string? applierId = null)
     {
         if (!Utility.CheckMonsterBuffApplyCondition(monster, buffId)) return;
         var request = new BuffRequest(monster, loc, buffId, applier, applierId);
-        _helper.Multiplayer.SendMessage(request, Messages.ApplyBuffRequestMessageType, modIDs: new []{ Id });
+        Helper.Multiplayer.SendMessage(request, Messages.ApplyBuffRequestMessageType, modIDs: new []{ Id });
         Utility.RaiseMonsterBuffTrigger(Triggers.MonsterBuffApplied, buffId, monster, loc);
     }
 
     public void RemoveBuff(Monster monster, GameLocation loc, string buffId)
     {
         var request = new BuffRequest(monster, loc, buffId);
-        _helper.Multiplayer.SendMessage(request, Messages.ApplyBuffRequestMessageType, modIDs: new []{ Id });
+        Helper.Multiplayer.SendMessage(request, Messages.ApplyBuffRequestMessageType, modIDs: new []{ Id });
         Utility.RaiseMonsterBuffTrigger(Triggers.MonsterBuffRemoved, buffId, monster, loc);
     }
 

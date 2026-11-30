@@ -1,4 +1,5 @@
 using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Player;
 using StardewValley;
 
 namespace CombatExtended.Framework.Core.Areas.Ranges.Impl;

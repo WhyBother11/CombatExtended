@@ -1,17 +1,15 @@
 using System.Runtime.CompilerServices;
-using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.Util;
 using HarmonyLib;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using StardewModdingAPI;
 using StardewModdingAPI.Utilities;
 using StardewValley;
 using StardewValley.Buffs;
 using StardewValley.Extensions;
 using StardewValley.GameData.Objects;
 using StardewValley.Menus;
-using StardewValley.Triggers;
 using Utility = CombatExtended.Framework.Util.Utility;
 
 namespace CombatExtended.Framework.Core.Buffs;
@@ -28,17 +26,17 @@ public static class BuffExtensionEnabler
     private static readonly PerScreen<ConditionalWeakTable<Buff, BuffExtension>> Extensions = new (
         () => new ConditionalWeakTable<Buff, BuffExtension>());
 
-    public static void Register(IModHelper helper)
+    public static void Register()
     {
         BuffsDisplay.displayAttributes.Add(new BuffAttributeDisplay(
-            texture: () => helper.ModContent.Load<Texture2D>("assets/armour_class_buff_icon.png"),
+            texture: () => Helper.ModContent.Load<Texture2D>("assets/armour_class_buff_icon.png"),
             spriteIndex: 0,
             value: buff => GetArmourClass(buff),
             description: value => 
-                string.Format(helper.Translation.Get("string.buff.armour-class.description"), 
+                string.Format(Helper.Translation.Get("string.buff.armour-class.description"), 
                 (int) value)
             ));
-        helper.Events.GameLoop.DayEnding += (_, _) =>
+        Helper.Events.GameLoop.DayEnding += (_, _) =>
         {
             Extensions.Value.Clear();
             ArmourClass.ClearFarmerArmourClass();

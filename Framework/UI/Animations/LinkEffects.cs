@@ -1,5 +1,4 @@
 using CombatExtended.Framework.Util;
-using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using LinkEffectManager = CombatExtended.Framework.Managers.LinkEffectManager;
 
@@ -9,7 +8,7 @@ namespace CombatExtended.Framework.UI.Animations;
 public static class LinkEffects
 {
 
-    public static void Register(IModHelper helper)
+    public static void Register()
     {
         Helper.Events.Display.RenderedWorld += OnRenderedWorld_DrawLink;
     }

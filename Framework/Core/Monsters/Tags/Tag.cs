@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using CombatExtended.Framework.Core.Damage;
 using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Monsters;
 using StardewValley;
 using StardewValley.Monsters;
 
@@ -23,7 +24,7 @@ public class Tag
     public int Priority { get; set; } = -9999;
 
     /// <summary>
-    /// <see cref="CombinedResistance"/> for that should be applied with this tag./>
+    /// <see cref="CombinedResistance"/> that should be applied with this tag./>
     /// </summary>
     public CombinedResistance Resistance { get; set; } = new (new Dictionary<string, Resistance>());
     

@@ -3,6 +3,7 @@ using CombatExtended.Framework.Core.Misc.LinkEffect;
 using CombatExtended.Framework.Core.Misc.LinkEffect.Impl;
 using CombatExtended.Framework.Core.Projectiles;
 using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Effects;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
@@ -18,7 +19,7 @@ public class LinkEffectManager
     public static LinkEffectManager Instance => PerScreenInstance.Value;
     private static readonly PerScreen<LinkEffectManager> PerScreenInstance = new(()  => new LinkEffectManager());
     
-    private const int BaseTicks = 20;
+    public const int BaseTicks = 20;
     
     public readonly Dictionary<object, Dictionary<string, LinkEffect>> Links = new();
     
@@ -26,28 +27,40 @@ public class LinkEffectManager
     
     private readonly Dictionary<string, int> _doEffectAdjustedTicks = new();
 
-    public static void Register(IModHelper helper)
+    public static void Register()
     {
         PerScreenInstance.Value = new LinkEffectManager();
-        helper.Events.GameLoop.UpdateTicked += PerScreenInstance.Value.OnUpdateTicked;
-        helper.Events.Player.Warped += PerScreenInstance.Value.OnWarped_ClearLinks;
+        Helper.Events.GameLoop.UpdateTicked += PerScreenInstance.Value.OnUpdateTicked;
+        Helper.Events.Player.Warped += PerScreenInstance.Value.OnWarped_ClearLinks;
     }
 
-    public static void Unregister(IModHelper helper)
+    public static void Unregister()
     {
-        helper.Events.GameLoop.UpdateTicked -= PerScreenInstance.Value.OnUpdateTicked;
-        helper.Events.Player.Warped -= PerScreenInstance.Value.OnWarped_ClearLinks;
+        Helper.Events.GameLoop.UpdateTicked -= PerScreenInstance.Value.OnUpdateTicked;
+        Helper.Events.Player.Warped -= PerScreenInstance.Value.OnWarped_ClearLinks;
     }
     
+    /// <summary>
+    /// Register creating link between the player and <paramref name="projectile"/>.
+    /// </summary>
+    /// <param name="projectile">The projectile to create link with.</param>
+    /// <param name="linkId">The link to create.</param>
+    /// <param name="data">The link effect data.</param>
     public void BeginProjectileLink(CustomProjectile projectile, string linkId, LinkEffectData data)
     {
-        var link = new ProjectileLinkEffect(projectile, linkId, data);
+        var link = new ProjectileLinkEffect(linkId, data, projectile);
         projectile.AddDestroyListener((_, _) => { Links.Remove(projectile); });
         
         if (!Links.TryAdd(projectile, new Dictionary<string, LinkEffect> { { linkId, link } })) 
             Links[projectile][linkId] = link;
     }
 
+    /// <summary>
+    /// Register creating link between the player and <paramref name="monster"/>.
+    /// </summary>
+    /// <param name="monster">The monster to create link with.</param>
+    /// <param name="linkId">The link to create.</param>
+    /// <param name="data">The link effect data.</param>
     public void BeginMonsterLink(Monster monster, string linkId, LinkEffectData data)
     {
         var link = new MonsterLinkEffect(monster, linkId, data);
@@ -69,7 +82,16 @@ public class LinkEffectManager
         }
     }
     
-    public void Remove(object target) => Links.Remove(target);
+    /// <summary>
+    /// Manually remove link specified by <paramref name="linkId"/> between the player and <paramref name="target"/>, if it exists.
+    /// </summary>
+    /// <param name="target">The entity whose links should be removed.</param>
+    /// <param name="linkId">The ID of link effect that should be removed.</param>
+    public void Remove(object target, string linkId)
+    {
+        if (Links.TryGetValue(target, out var links))
+            links.Remove(linkId);
+    }
 
     private void OnUpdateTicked(object? sender, UpdateTickedEventArgs e)
     {

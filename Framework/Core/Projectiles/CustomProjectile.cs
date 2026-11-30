@@ -1,11 +1,12 @@
 using CombatExtended.Framework.Core.Damage;
-using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Damage;
+using CombatExtended.Framework.Data.Effects;
+using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using CombatExtended.Framework.Util;
 using HarmonyLib;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
 using StardewValley.Monsters;
@@ -184,9 +185,9 @@ public class CustomProjectile : Projectile
         return projectile;
     }
 
-    public static void Register(IModHelper helper)
+    public static void Register()
     {
-        helper.Events.Player.Warped += OnWarped_DestroyOnWarp;
+        Helper.Events.Player.Warped += OnWarped_DestroyOnWarp;
     }
 
     private static void OnWarped_DestroyOnWarp(object? sender, WarpedEventArgs e)

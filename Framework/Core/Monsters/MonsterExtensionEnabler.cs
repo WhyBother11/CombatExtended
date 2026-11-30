@@ -1,8 +1,7 @@
 using CombatExtended.Framework.Core.Damage;
 using CombatExtended.Framework.Core.Monsters.Tags;
-using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Monsters;
 using CombatExtended.Framework.Util;
-using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
 using StardewValley.Monsters;
@@ -21,10 +20,10 @@ public static class MonsterExtensionEnabler
     private static readonly string MonsterExtensionsAppliedModDataKey = "ExtensionsApplied".PrependId();
     private static readonly string MonsterIdModDataKey = "Id".PrependId();
 
-    public static void Register(IModHelper helper)
+    public static void Register()
     {
-        helper.Events.Player.Warped += OnWarped_ApplyMonsterExtensions;
-        helper.Events.World.NpcListChanged += OnNpcListChanged_ApplyTags;
+        Helper.Events.Player.Warped += OnWarped_ApplyMonsterExtensions;
+        Helper.Events.World.NpcListChanged += OnNpcListChanged_ApplyTags;
     }
 
     public static int GetNextMonsterId()

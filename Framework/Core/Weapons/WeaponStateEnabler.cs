@@ -1,9 +1,9 @@
-using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Damage;
+using CombatExtended.Framework.Data.Player.Items;
 using CombatExtended.Framework.Events.Args;
 using CombatExtended.Framework.Util;
 using HarmonyLib;
 using Microsoft.Xna.Framework.Graphics;
-using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewModdingAPI.Utilities;
 using StardewValley;
@@ -26,14 +26,14 @@ public static class WeaponStateEnabler
         new (() => new Dictionary<string, Texture2D>());
     private static Dictionary<string, Texture2D> CachedOverrideTextures => PerScreenCachedOverrideTextures.Value;
     
-    public static void Register(IModHelper helper)
+    public static void Register()
     {
         Event.OnWeaponEquipped += OnWeaponEquipped_RaiseActions;
         Event.OnWeaponUnequipped += OnWeaponUnequipped_RaiseActions;
         Event.OnWeaponSwitched += OnWeaponSwitched_RaiseActions;
-        helper.Events.Player.InventoryChanged += OnInventoryChanged_ApplyOrRestoreWeaponStates;
-        helper.Events.GameLoop.DayEnding += (_, _) => { CleanUp(); };
-        helper.Events.GameLoop.ReturnedToTitle += (_, _) => { CleanUp(); };
+        Helper.Events.Player.InventoryChanged += OnInventoryChanged_ApplyOrRestoreWeaponStates;
+        Helper.Events.GameLoop.DayEnding += (_, _) => { CleanUp(); };
+        Helper.Events.GameLoop.ReturnedToTitle += (_, _) => { CleanUp(); };
     }
 
     public static string GetWeaponState(string weaponId) => CurrentStates.GetValueOrDefault(weaponId, "_default");

@@ -1,8 +1,7 @@
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Content;
-using StardewModdingAPI;
 
-namespace CombatExtended.Framework.Data;
+namespace CombatExtended.Framework.Data.Monsters;
 
 public class MonsterStatusData
 {
@@ -48,15 +47,14 @@ public class MonsterStatusDataAsset : DataAsset<MonsterStatusData>
         .ToDictionary(
             entry => entry.Key, 
             entry => entry.Value.ContextTags!);
-
     public static Dictionary<string, List<string>> ContextTags => ((MonsterStatusDataAsset)_instance).InstanceContextTags;
     
     private MonsterStatusDataAsset(string path) : base(path) {}
     
-    public static void RegisterAsset(IModHelper helper, string path)
+    public static void RegisterAsset(string path)
     {
         _instance = new MonsterStatusDataAsset(path);
-        DataAsset<MonsterStatusData>.RegisterAsset(helper);
+        DataAsset<MonsterStatusData>.RegisterAsset();
     }
     
     public static bool Exists(string monsterConditionId)

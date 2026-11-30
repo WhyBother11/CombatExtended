@@ -1,9 +1,9 @@
 using CombatExtended.Framework.Util;
-using StardewModdingAPI;
+using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI.Events;
 using StardewValley;
 
-namespace CombatExtended.Framework.Data;
+namespace CombatExtended.Framework.Data.Damage;
 
 #nullable disable
 public class DamageTypeData
@@ -12,6 +12,10 @@ public class DamageTypeData
     public string DisplayName;
 
     public string Color;
+
+    public string Texture;
+
+    public int SpriteIndex;
 
 }
 #nullable restore
@@ -25,16 +29,28 @@ public class DamageTypeDataAsset : DataAsset<DamageTypeData>
         _damageTypeColors ??= Data.ToDictionary(
             entry => entry.Key,
             entry => GetColor(entry.Value));
-
     public static Dictionary<string, Color> DamageTypeColors =>
         ((DamageTypeDataAsset)_instance).InstanceDamageTypeColors;
     
+    private Dictionary<string, Texture2D>? _textures;
+    private Dictionary<string, Texture2D> InstanceTextures => 
+        _textures ??= Data.ToDictionary(
+            entry => entry.Key,
+            entry => Helper.GameContent.Load<Texture2D>(entry.Value.Texture));
+    public static Dictionary<string, Texture2D> Textures =>
+        ((DamageTypeDataAsset)_instance).InstanceTextures;
+    
     private DamageTypeDataAsset(string path) : base(path) {}
     
-    public static void RegisterAsset(IModHelper helper, string path)
+    public static void RegisterAsset(string path)
     {
         _instance = new DamageTypeDataAsset(path);
-        DataAsset<DamageTypeData>.RegisterAsset(helper);
+        DataAsset<DamageTypeData>.RegisterAsset();
+    }
+    
+    public static bool Exists(string damageTypeId)
+    {
+        return Data.ContainsKey(damageTypeId);
     }
 
     protected override void Load(AssetRequestedEventArgs e)
@@ -42,15 +58,11 @@ public class DamageTypeDataAsset : DataAsset<DamageTypeData>
         e.LoadFromModFile<Dictionary<string, DamageTypeData>>("assets/damage_types.json", AssetLoadPriority.Exclusive);
     }
 
-    public static bool Exists(string damageTypeId)
-    {
-        return Data.ContainsKey(damageTypeId);
-    }
-
     protected override void OnInvalidated()
     {
         base.OnInvalidated();
         _damageTypeColors = null;
+        _textures = null;
     }
 
     private static Color GetColor(DamageTypeData data)
