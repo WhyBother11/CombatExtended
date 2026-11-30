@@ -5,7 +5,6 @@ using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
 using StardewValley.Menus;
-using StardewValley.Objects;
 
 namespace CombatExtended.Framework.UI.Interface;
 
@@ -14,8 +13,6 @@ public class AbilityHotbar : IClickableMenu
     
     private static AbilityHotbar? _hotbar;
     public static AbilityHotbar Hotbar () => _hotbar ??= new AbilityHotbar();
-    
-    private readonly Texture2D _hotbarTexture = Helper.ModContent.Load<Texture2D>("assets/hotbar_tiles.png");
 
     private const int Size = 28;
     private const int AbilitySize = 16;
@@ -126,7 +123,8 @@ public class AbilityHotbar : IClickableMenu
     {
         var yIndex = index % _rowAmount;
         var position = new Vector2(xPositionOnScreen + xOffset, yPositionOnScreen + yIndex * ScaledSize);
-        b.Draw(_hotbarTexture, position, new Rectangle(index == Selected ? Size : 0, 0, Size, Size), Color.White, scale: 4f);
+        b.Draw(DrawUtil.ModCursorsTexture, position, new Rectangle(index == Selected ? 96 + Size : 96, 0, Size, Size), 
+            Color.White, scale: 4f);
         var abilityPosition = new Vector2(position.X + ScaledAbilityPositionDelta, position.Y + ScaledAbilityPositionDelta);
         var abilitySourceRect = Game1.getSourceRectForStandardTileSheet(ability.Texture, ability.SpriteIndex,
             AbilitySize, AbilitySize);

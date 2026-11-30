@@ -3,15 +3,14 @@ using System.Reflection.Emit;
 using CombatExtended.Framework.Core.Buffs;
 using CombatExtended.Framework.Core.Monsters;
 using CombatExtended.Framework.Core.Monsters.Buffs;
-using CombatExtended.Framework.Data;
 using CombatExtended.Framework.Data.Monsters;
 using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
-using CombatExtended.Framework.UI.Vanilla;
 using HarmonyLib;
 using StardewModdingAPI;
 using StardewModdingAPI.Utilities;
 using StardewValley;
+using StardewValley.GameData.Buffs;
 using StardewValley.Monsters;
 using StardewValley.Tools;
 using StardewValley.Triggers;
@@ -388,5 +387,26 @@ public static class Utility
         return monsterTile.Y >= tile.Y && 
                Math.Abs(monsterTile.X - tile.X) <= monster.Sprite.SpriteWidth / 16f &&
                Math.Abs(monsterTile.Y - tile.Y) <= monster.Sprite.SpriteHeight / 16f;
+    }
+
+    public static void ForEachBuffAttribute(this BuffAttributesData data, Action<BuffType, float> action)
+    {
+        action(BuffType.Attack, data.Attack);
+        action(BuffType.AttackMultiplier, data.AttackMultiplier);
+        action(BuffType.CombatLevel, data.CombatLevel);
+        action(BuffType.CriticalChanceMultiplier, data.CriticalChanceMultiplier);
+        action(BuffType.CriticalPowerMultiplier, data.CriticalPowerMultiplier);
+        action(BuffType.Defense, data.Defense);
+        action(BuffType.FarmingLevel, data.FarmingLevel);
+        action(BuffType.FishingLevel, data.FishingLevel);
+        action(BuffType.Immunity, data.Immunity);
+        action(BuffType.KnockbackMultiplier, data.KnockbackMultiplier);
+        action(BuffType.LuckLevel, data.LuckLevel);
+        action(BuffType.MagneticRadius, data.MagneticRadius);
+        action(BuffType.MaxStamina, data.MaxStamina);
+        action(BuffType.MiningLevel, data.MiningLevel);
+        action(BuffType.Speed, data.Speed);
+        action(BuffType.WeaponPrecisionMultiplier, data.WeaponPrecisionMultiplier);
+        action(BuffType.WeaponSpeedMultiplier, data.WeaponSpeedMultiplier);
     }
 }

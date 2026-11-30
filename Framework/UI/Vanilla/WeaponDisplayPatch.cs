@@ -149,27 +149,33 @@ public static class WeaponDisplayPatch
     /// <param name="hoverItem">The hovered item.</param>
     /// <param name="spriteFont">The font used when drawing hovered text.</param>
     /// <param name="height">The height of tooltip box.</param>
-    private static int AdjustTooltipHeight(Item? hoverItem, SpriteFont spriteFont, int height)
-    {
-        if (hoverItem is not MeleeWeapon weapon) return height;
-        var extraDamageTypeData = WeaponStateEnabler.GetExtraDamageTypesWithState(weapon.ItemId);
-        if (!extraDamageTypeData.Any()) return height;
-        var extraHeightPerDamageType = (int)Math.Max(spriteFont.MeasureString("TT").Y, 48f);
-        return height + extraHeightPerDamageType * extraDamageTypeData.Count;
-    }
-    
+    private static int AdjustTooltipHeight(Item? hoverItem, SpriteFont spriteFont, int height) => 
+        AdjustHeightValue(hoverItem, spriteFont, height, true);
+
     /// <summary>
     /// Adjust <paramref name="y"/> to make extra height be considered when adjusting tooltip box position so it does not go out of screen.
     /// </summary>
     /// <param name="hoverItem">The hovered item.</param>
     /// <param name="spriteFont">The font used when drawing hovered text.</param>
     /// <param name="y">The y offest of tooltip box.</param>
-    private static int AdjustTooltipY(Item? hoverItem, SpriteFont spriteFont, int y)
+    private static int AdjustTooltipY(Item? hoverItem, SpriteFont spriteFont, int y) =>
+        AdjustHeightValue(hoverItem, spriteFont, y, false);
+    
+    /// <summary>
+    /// Generic method to adjust <paramref name="value"/> to account for weapon extra damage types. 
+    /// </summary>
+    /// <param name="hoverItem">The hovered item.</param>
+    /// <param name="spriteFont">The font used when drawing hovered text.</param>
+    /// <param name="value">The value to adjusted, if necessary.</param>
+    /// <param name="shouldAdd">Whether adjustment should be added to or subtracted from <paramref name="value"/>.</param>
+    /// <returns>Adjusted <paramref name="value"/>.</returns>
+    private static int AdjustHeightValue(Item? hoverItem, SpriteFont spriteFont, int value, bool shouldAdd)
     {
-        if (hoverItem is not MeleeWeapon weapon) return y;
+        if (hoverItem is not MeleeWeapon weapon) return value;
         var extraDamageTypeData = WeaponStateEnabler.GetExtraDamageTypesWithState(weapon.ItemId);
-        if (!extraDamageTypeData.Any()) return y;
+        if (!extraDamageTypeData.Any()) return value;
         var extraHeightPerDamageType = (int)Math.Max(spriteFont.MeasureString("TT").Y, 48f);
-        return y - extraHeightPerDamageType * extraDamageTypeData.Count;
+        return shouldAdd ? value + extraHeightPerDamageType * extraDamageTypeData.Count
+            : value - extraHeightPerDamageType * extraDamageTypeData.Count;
     }
 }

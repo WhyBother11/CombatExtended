@@ -1,6 +1,5 @@
 using CombatExtended.Framework.Core.Damage;
 using CombatExtended.Framework.Core.Monsters;
-using CombatExtended.Framework.Data;
 using CombatExtended.Framework.Data.Damage;
 using CombatExtended.Framework.Util;
 using CombatExtended.Integrations.Compatibility;
@@ -48,8 +47,13 @@ public class MonsterInfoMenu : IClickableMenu
         var boxTexture = Game1.menuTexture;
         var boxSourceRect = new Rectangle(0, 256, 60, 60);
         var font = Game1.smallFont;
-        //drawTextureBox(b, boxTexture, boxSourceRect, Game1.viewport.Width / 2 - MenuWidth / 2, 
-        //    Game1.viewport.Height / 2 - MenuHeight / 2, MenuWidth, MenuHeight, Color.White);
+        using (var backgroundBatch = new SpriteBatch(Game1.graphics.GraphicsDevice))
+        {
+            backgroundBatch.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, SamplerState.PointClamp);
+            drawTextureBox(backgroundBatch, boxTexture, boxSourceRect, Game1.viewport.Width / 2 - MenuWidth / 2, 
+                    Game1.viewport.Height / 2 - MenuHeight / 2, MenuWidth, MenuHeight, Color.White);
+            backgroundBatch.End();
+        }
         var xOffset = Game1.viewport.Width / 2 - MenuWidth / 2 + 16;
         var yOffset = Game1.viewport.Height / 2 - MenuHeight / 2 + 16;
         using var contentBatch = new SpriteBatch(Game1.graphics.GraphicsDevice);
@@ -57,20 +61,11 @@ public class MonsterInfoMenu : IClickableMenu
         var prevScissorRectangle = device.ScissorRectangle;
         try
         {
-            //device.ScissorRectangle = new Rectangle(xOffset, yOffset, device.Viewport.Width - 200,
-            //    device.Viewport.Height - 200);//MenuWidth - 16, MenuHeight - 16);
             device.ScissorRectangle = new Rectangle(
-                xOffset, yOffset, MenuWidth - 16, MenuHeight - 16
+                xOffset, yOffset, MenuWidth - 16 - 18, MenuHeight - 16 - 10
             );
             contentBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, 
                 new RasterizerState { ScissorTestEnable = true });
-            drawTextureBox(contentBatch, boxTexture, boxSourceRect, Game1.viewport.Width / 2 - MenuWidth / 2, 
-                Game1.viewport.Height / 2 - MenuHeight / 2, MenuWidth, MenuHeight, Color.White);
-            /*contentBatch.Draw(
-                Game1.staminaRect,
-                new Rectangle(0, 0, 2000, 2000),
-                Color.Red
-            );*/
             DrawMonsterSpriteSubsection(contentBatch, font, xOffset, yOffset, 300);
             contentBatch.End();
         }
@@ -82,12 +77,7 @@ public class MonsterInfoMenu : IClickableMenu
         {
             device.ScissorRectangle = prevScissorRectangle;
         }
-        /*DrawUtil.DrawScrollable(b, new Rectangle(xOffset, yOffset, MenuWidth - 16, MenuHeight - 16), (batch) =>
-        { 
-            DrawMonsterSpriteSubsection(batch, font, 0, 0, 300); 
-        });*/
         drawMouse(b);
-        //xOffset += Monster.Sprite.SpriteWidth * 4;
     }
 
     private void DrawMonsterSpriteSubsection(SpriteBatch b, SpriteFont font, int xOffset, int yOffset, int maxWidth)
@@ -112,7 +102,7 @@ public class MonsterInfoMenu : IClickableMenu
 
     private void DrawResistances(SpriteBatch b, SpriteFont font, ref int x, ref int y, int maxWidth)
     {
-        var resistanceTexture = Helper.ModContent.Load<Texture2D>("assets/resistance_icons.png");
+        var resistanceTexture = DrawUtil.ModCursorsTexture;
         foreach (var t in SortedDamageTypes)
         {
             var (id, damageType) = t;
@@ -123,25 +113,24 @@ public class MonsterInfoMenu : IClickableMenu
                 0, Vector2.Zero, scale: 4f);
             const string text = " — ";
             var textWidth = font.MeasureString(text).X;
-            SUtility.drawTextWithShadow(b, text, font, new Vector2(x + 48, y), Game1.textColor);
+            SUtility.drawTextWithShadow(b, text, font, new Vector2(x + 40, y), Game1.textColor);
             var resistance = ResistanceExtensions.GetByCode(Resistance.Get(id));
-            int spriteIndex;
-            if (resistance is Core.Damage.Resistance.Immune) spriteIndex = 5;
-            else spriteIndex = resistance.GetCode() + 2;
-            var resistanceSourceRect = Game1.getSourceRectForStandardTileSheet(
-                resistanceTexture, spriteIndex, 10, 10);
-            SUtility.drawWithShadow(b, resistanceTexture, new Vector2(x + 48 + textWidth, y), resistanceSourceRect,
+            int index;
+            if (resistance is Core.Damage.Resistance.Immune) index = 5;
+            else index = resistance.GetCode() + 2;
+            var resistanceSourceRect = new Rectangle(96 + index * 10, 28, 10, 10);
+            SUtility.drawWithShadow(b, resistanceTexture, new Vector2(x + 40 + textWidth, y), resistanceSourceRect,
                 Color.White, 0, Vector2.Zero, scale: 4f);
-            SUtility.drawTextWithShadow(b, resistance.GetDisplayName(), font, 
-                new Vector2(x + 48 + textWidth + 44, y), Game1.textColor);
+            var resistanceName = Game1.parseText(resistance.GetDisplayName(), font, (int)(maxWidth - 80 - textWidth));
+            SUtility.drawTextWithShadow(b, resistanceName, font, new Vector2(x + 48 + textWidth + 44, y), Game1.textColor);
             y += (int)Math.Max(font.MeasureString("TT").Y, 48f);
         }
     }
 
-    private void DrawMonsterSpriteSubsectionTextureBox(SpriteBatch b, int xOffset, int yOffset,
+    private static void DrawMonsterSpriteSubsectionTextureBox(SpriteBatch b, int xOffset, int yOffset,
         int boxWidth, int boxHeight)
     {
-        var textureBox = Helper.ModContent.Load<Texture2D>("assets/box.png");
+        var textureBox = DrawUtil.ModCursorsTexture;
         const float scale = 3f;
         const int textureBoxSize = 32;
         // top left corner

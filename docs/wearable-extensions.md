@@ -7,11 +7,11 @@ This doc contains general info on the wearables that may now have effects.
 This is not a separate data model per se, but a generic set of fields. Whatever data model it is applicable for, it will
 be mentioned in that data model's fields.
 
-| Field              | Type                 | Description                                                                                                                                                                            |
-|--------------------|----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `BuffAttributes`   | `BuffAttributesData` | *(Optional)* Used to apply buff attrbiutes when wearing this ring. This data model is vanilla and is described [here](https://stardewvalleywiki.com/Modding:Buffs) as field `Effects`. |
-| `ActionsOnEquip`   | `List<string>`       | *(Optional)* The list of actions that should be triggered when this ring is equipped.                                                                                                  |
-| `ActionsOnUnequip` | `List<string>`       | *(Optional)* The list of actions that should be triggered when this ring is unequipped.                                                                                                |
+| Field              | Type                 | Description                                                                                                                                                                                |
+|--------------------|----------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `BuffAttributes`   | `BuffAttributesData` | *(Optional)* Used to apply buff attrbiutes when wearing this wearable. This data model is vanilla and is described [here](https://stardewvalleywiki.com/Modding:Buffs) as field `Effects`. |
+| `ActionsOnEquip`   | `List<string>`       | *(Optional)* The list of actions that should be triggered when this wearable is equipped.                                                                                                  |
+| `ActionsOnUnequip` | `List<string>`       | *(Optional)* The list of actions that should be triggered when this wearable is unequipped.                                                                                                |
 
 # Rings
 
@@ -21,10 +21,10 @@ Ring extension data is located in `Mods/WhyBother11.CombatExtended/RingExtension
 existing *unqualified* ring ID and value being data model described below. They are used to extend rings. This data model
 extends `WearableExtensionData` and thus contains all of its values.
 
-| Field           | Type      | Description                                                                                                                                                                                                                       |
-|-----------------|-----------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `CopyFrom`      | `string`  | *(Optional)* The space delimited string of *unqualified* IDs of rings (as defined in `Data/Objects`. This ring will receive all special effects of rings in this field (that is, not buff stats, use `BuffAttributes` for those). |
-| *common fields* | *various* | *(Optional)* See `WearableExtensionData` data model for generic fields supported by this data model.                                                                                                                              |
+| Field           | Type      | Description                                                                                                                                                                                                                        |
+|-----------------|-----------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `CopyFrom`      | `string`  | *(Optional)* The space delimited string of *unqualified* IDs of rings (as defined in `Data/Objects`). This ring will receive all special effects of rings in this field (that is, not buff stats, use `BuffAttributes` for those). |
+| *common fields* | *various* | *(Optional)* See `WearableExtensionData` data model for generic fields supported by this data model.                                                                                                                               |
 
 Example:
 

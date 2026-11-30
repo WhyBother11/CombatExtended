@@ -13,6 +13,8 @@ new damage type so it can be used by other mods.
 |---------------|----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `DisplayName` | `string` | The name for this damage type to display.                                                                                                                                                                                                                                              |
 | `Color`       | `string` | The colour that should be used to display damage numbers when dealing damage with this damage type. If it starts with `-1`, the vanilla damage color is used. Otherwise it should contain three different numbers in RGB format (for example, `255 0 0` will correspond to red colour. |
+| `Texture`     | `string` | The asset name containing icon for this damage type. The icon should be 10x10 (yes).                                                                                                                                                                                                   |
+| `SpriteIndex` | `int`    | The index within `Texture` of icon for this damage type.                                                                                                                                                                                                                               |
 
 Example:
 

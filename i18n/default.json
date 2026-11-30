@@ -29,5 +29,15 @@
     "string.resistance.enduring": "Enduring",
     "string.resistance.normal": "Normal",
     "string.resistance.weak": "Weak",
-    "string.resistance.vulnerable": "Vulnerable"
+    "string.resistance.vulnerable": "Vulnerable",
+    /// buff attributes //
+    "string.item-hover.knockback-mult": "+{0} Knockback Mult.",
+    "string.item-hover.speed-mult": "+{0} Speed Mult.",
+    "string.item-hover.crit-power-mult": "+{0} Crit. Power Mult.",
+    "string.item-hover.crit-chance-mult": "+{0} Crit. Chance Mult.",
+    "string.item-hover.weapon-precision": "+{0} Accuracy Mult.",
+    "string.item-hover.attack-mult": "+{0} Attack Mult.",
+    "string.item-hover.armour-class": "+{0} Armour Class",
+    "string.item-hover.flat-crit-mult": "+{0} Crit. Flat Power Mult.",
+    "string.item-hover.flat-crit-chance": "+{0} Crit. Flat Chance Mult."
 }
