@@ -14,8 +14,8 @@ public class RingExtensionData : WearableExtensionData
 public class RingExtensionDataAsset : DataAsset<RingExtensionData>
 {
 
-    private Dictionary<string, List<string>> _invertedRingEffects = new ();
-    public static Dictionary<string, List<string>> InvertedRingEffects => ((RingExtensionDataAsset)_instance)._invertedRingEffects;
+    private Dictionary<string, HashSet<string>> _invertedRingEffects = new ();
+    public static Dictionary<string, HashSet<string>> InvertedRingEffects => ((RingExtensionDataAsset)_instance)._invertedRingEffects;
     
     private RingExtensionDataAsset(string path) : base(path) {}
 
@@ -28,13 +28,13 @@ public class RingExtensionDataAsset : DataAsset<RingExtensionData>
     protected override void OnReady()
     {
         base.OnReady();
-        var rings = new Dictionary<string, List<string>>();
+        var rings = new Dictionary<string, HashSet<string>>();
         foreach (var (id, data) in Data.Where(entry => entry.Value.CopyFrom is not null))
         {
             var copyFrom = data.CopyFrom!;
             foreach (var ring in ArgUtility.SplitBySpace(copyFrom))
             {
-                if (!rings.TryAdd(ring, new List<string> { id }))
+                if (!rings.TryAdd(ring, new HashSet<string> { id }))
                     rings[ring].Add(id);
             }
         }
@@ -45,6 +45,6 @@ public class RingExtensionDataAsset : DataAsset<RingExtensionData>
     protected override void OnInvalidated()
     {
         base.OnInvalidated();
-        _invertedRingEffects = new Dictionary<string, List<string>>();
+        _invertedRingEffects = new Dictionary<string, HashSet<string>>();
     }
 }

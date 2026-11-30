@@ -1,3 +1,4 @@
+using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using CombatExtended.Framework.Util;
 using StardewValley;
 using StardewValley.Delegates;
@@ -34,10 +35,10 @@ public static class MiscGameStateQueries
     [GSQ]
     private static bool HAS_EQUIPPED(string[] query, GameStateQueryContext context)
     {
-        if (!ArgUtility.TryGet(query, 1, out var itemId, out var error))
+        if (TriggerActionGSQUtils.TryGetMultipleTillEnd(query, 1, out var items, out var error))
             return GameStateQuery.Helpers.ErrorResult(query, error);
         return Game1.player.GetEquippedItems()
             .Select(i => i.QualifiedItemId)
-            .Contains(itemId);
+            .Any(items.Contains);
     }
 }
