@@ -37,18 +37,6 @@ public class BuffExtensionStackableData
     public ExtraBuffAttributesData? ExtraAttributesPerStack;
 }
 
-public class ExtraBuffAttributesData
-{
-    [ContentSerializer(Optional = true)] 
-    public float ArmourClass = 0;
-
-    [ContentSerializer(Optional = true)] 
-    public float FlatCriticalChance = 0;
-    
-    [ContentSerializer(Optional = true)] 
-    public float FlatCriticalMultiplier = 0;
-}
-
 [DataAsset("BuffExtensionData")]
 public class BuffExtensionDataAsset : DataAsset<BuffExtensionData>
 {

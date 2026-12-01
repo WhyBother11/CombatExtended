@@ -1,5 +1,6 @@
 using System.Reflection.Emit;
 using System.Text;
+using CombatExtended.Framework.Core.Buffs;
 using CombatExtended.Framework.Core.Wearables;
 using CombatExtended.Framework.Data;
 using CombatExtended.Framework.Util;
@@ -18,11 +19,14 @@ public class WearableDisplayPatch
     [HarmonyPostfix]
     private static void Item_getExtraSpaceNeededForTooltipSpecialIcons_Postfix(Item __instance, SpriteFont font, ref Point __result)
     {
-        if (!WearableTypeExtensions.TryGetTypeFromItem(__instance, out var type)) return;
-        var data = type.Value.GetExtensionData(__instance.ItemId);
-        if (data is null || data.BuffAttributes is null) return;
-        __result.Y += data.BuffAttributes.GetBuffAttributesToDrawAmount() *
-                      Math.Max((int)font.MeasureString("TT").Y, 48);
+        var data = WearableTypeFacade.GetExtensionData(__instance);
+        var amount = 0;
+        if (data?.BuffAttributes is not null)
+            amount += data.BuffAttributes.GetBuffAttributesToDrawAmount();
+        if (data?.ExtraBuffAttributes is not null)
+            amount += data.ExtraBuffAttributes.GetBuffAttributesToDrawAmount();
+        if (amount is 0) return;
+        __result.Y += amount * Math.Max((int)font.MeasureString("TT").Y, 48);
     }
 
     [HarmonyPostfix]
@@ -30,9 +34,8 @@ public class WearableDisplayPatch
     private static void Ring_drawTooltip_Postfix(Ring __instance, SpriteBatch spriteBatch, SpriteFont font, 
         ref int x, ref int y, float alpha)
     {
-        if (!WearableTypeExtensions.TryGetTypeFromItem(__instance, out var type)) return;
-        var data = type.Value.GetExtensionData(__instance.ItemId);
-        if (data is null || data.BuffAttributes is null) return;
+        var data = WearableTypeFacade.GetExtensionData(__instance);
+        if (data is null) return;
         DrawGenericTooltip(spriteBatch, font, ref x, ref y, alpha, data);
     }
     
@@ -41,9 +44,8 @@ public class WearableDisplayPatch
     private static void Boots_drawTooltip_Postfix(Boots __instance, SpriteBatch spriteBatch, SpriteFont font, 
         ref int x, ref int y, float alpha)
     {
-        if (!WearableTypeExtensions.TryGetTypeFromItem(__instance, out var type)) return;
-        var data = type.Value.GetExtensionData(__instance.ItemId);
-        if (data is null || data.BuffAttributes is null) return;
+        var data = WearableTypeFacade.GetExtensionData(__instance);
+        if (data is null) return;
         DrawGenericTooltip(spriteBatch, font, ref x, ref y, alpha, data);
     }
     
@@ -53,9 +55,8 @@ public class WearableDisplayPatch
         ref int x, ref int y, float alpha)
     {
         if (__instance is Ring or Boots) return;
-        if (!WearableTypeExtensions.TryGetTypeFromItem(__instance, out var type)) return;
-        var data = type.Value.GetExtensionData(__instance.ItemId);
-        if (data is null || data.BuffAttributes is null) return;
+        var data = WearableTypeFacade.GetExtensionData(__instance);
+        if (data is null) return;
         DrawGenericTooltip(spriteBatch, font, ref x, ref y, alpha, data);
     }
     
@@ -94,6 +95,11 @@ public class WearableDisplayPatch
                 new CodeInstruction(OpCodes.Stloc_2),
                 new CodeInstruction(OpCodes.Ldarg_S, 9),
                 new CodeInstruction(OpCodes.Ldarg_2),
+                new CodeInstruction(OpCodes.Ldloc_1),
+                new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(WearableDisplayPatch), nameof(AdjustTooltipWidth))),
+                new CodeInstruction(OpCodes.Stloc_1),
+                new CodeInstruction(OpCodes.Ldarg_S, 9),
+                new CodeInstruction(OpCodes.Ldarg_2),
                 new CodeInstruction(OpCodes.Ldloc_S, 6),
                 new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(WearableDisplayPatch), nameof(AdjustTooltipY))),
                 new CodeInstruction(OpCodes.Stloc_S, 6)
@@ -116,6 +122,23 @@ public class WearableDisplayPatch
     /// <returns>Adjusted height of tooltip.</returns>
     private static int AdjustTooltipHeight(Item? hoverItem, SpriteFont spriteFont, int height) =>
         AdjustHeightValue(hoverItem, spriteFont, height, true);
+
+    private static int AdjustTooltipWidth(Item? hoverItem, SpriteFont spriteFont, int width)
+    {
+        if (hoverItem is null) return width;
+        var data = WearableTypeFacade.GetExtensionData(hoverItem);
+        if (data?.BuffAttributes is null && data?.ExtraBuffAttributes is null) return width;
+        var adjusted = width;
+        data.BuffAttributes?.ForEachBuffAttribute(Adjust);
+        data.ExtraBuffAttributes?.ForEachBuffAttribute(Adjust);
+        return adjusted;
+
+        void Adjust(BuffType buffType, float value)
+        {
+            var str = DrawUtil.GetStringForBuff(buffType, value.ToString("0.##"));
+            adjusted = Math.Max(adjusted, 92 + (int)spriteFont.MeasureString(str).X);
+        }
+    }
     
     /// <summary>
     /// Adjust <paramref name="y"/> to make extra height be considered when adjusting tooltip box position so it does not go out of screen.
@@ -137,21 +160,32 @@ public class WearableDisplayPatch
     /// <returns>Adjusted <paramref name="value"/>.</returns>
     private static int AdjustHeightValue(Item? hoverItem, SpriteFont spriteFont, int value, bool shouldAdd)
     {
-        if (hoverItem is null || !WearableTypeExtensions.TryGetTypeFromItem(hoverItem, out var type)) return value;
-        var data = type.Value.GetExtensionData(hoverItem.ItemId);
-        if (data is null || data.BuffAttributes is null) return value;
+        if (hoverItem is null) return value;
+        var data = WearableTypeFacade.GetExtensionData(hoverItem);
+        var amount = 0;
+        if (data?.BuffAttributes is not null)
+            amount += data.BuffAttributes.GetBuffAttributesToDrawAmount();
+        if (data?.ExtraBuffAttributes is not null)
+            amount += data.ExtraBuffAttributes.GetBuffAttributesToDrawAmount();
+        if (amount is 0) return value;
         var extraHeightPerAttr = (int)Math.Max(spriteFont.MeasureString("TT").Y, 48f);
-        return shouldAdd ? value + extraHeightPerAttr * data.BuffAttributes.GetBuffAttributesToDrawAmount()
-                : value - extraHeightPerAttr * data.BuffAttributes.GetBuffAttributesToDrawAmount();
+        return shouldAdd ? value + extraHeightPerAttr * amount
+                : value - extraHeightPerAttr * amount;
     }
 
     private static void DrawGenericTooltip(SpriteBatch spriteBatch, SpriteFont font, ref int x, ref int y,
         float alpha, WearableExtensionData data)
     {
-        if (data.BuffAttributes is null) return;
+        if (data.BuffAttributes is null && data.ExtraBuffAttributes is null) return;
         var localX = x;
         var localY = y;
-        data.BuffAttributes.ForEachBuffAttribute((buffType, value) =>
+        data.BuffAttributes?.ForEachBuffAttribute(DrawBuffAttribute);
+        data.ExtraBuffAttributes?.ForEachBuffAttribute(DrawBuffAttribute);
+        x = localX;
+        y = localY;
+        return;
+
+        void DrawBuffAttribute(BuffType buffType, float value)
         {
             if (value is 0) return;
             var texture = DrawUtil.GetTextureForBuff(buffType);
@@ -163,8 +197,6 @@ public class WearableDisplayPatch
             SUtility.drawTextWithShadow(spriteBatch, str, font, new Vector2(localX + 16 + 52, localY + 16 + 12), 
                 Game1.textColor * 0.9f * alpha);
             localY += (int)Math.Max(font.MeasureString("TT").Y, 48f);
-        });
-        x = localX;
-        y = localY;
+        }
     }
 }

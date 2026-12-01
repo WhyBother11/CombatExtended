@@ -75,4 +75,19 @@ public class WearableExtensionData
 
     [ContentSerializer(Optional = true)] 
     public BuffAttributesData? BuffAttributes;
+    
+    [ContentSerializer(Optional = true)]
+    public ExtraBuffAttributesData? ExtraBuffAttributes;
+}
+
+public class ExtraBuffAttributesData
+{
+    [ContentSerializer(Optional = true)] 
+    public float ArmourClass = 0;
+
+    [ContentSerializer(Optional = true)] 
+    public float FlatCriticalChance = 0;
+    
+    [ContentSerializer(Optional = true)] 
+    public float FlatCriticalMultiplier = 0;
 }

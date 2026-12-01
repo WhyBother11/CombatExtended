@@ -18,6 +18,8 @@ namespace CombatExtended.Framework.Core.Weapons;
 public static class WeaponStateEnabler
 {
 
+    public const string DefaultState = "_default";
+    
     private static readonly PerScreen<Dictionary<string, string>> PerScreenCurrentStates = 
         new (() => new Dictionary<string, string>());
     private static Dictionary<string, string> CurrentStates => PerScreenCurrentStates.Value;
@@ -36,7 +38,7 @@ public static class WeaponStateEnabler
         Helper.Events.GameLoop.ReturnedToTitle += (_, _) => { CleanUp(); };
     }
 
-    public static string GetWeaponState(string weaponId) => CurrentStates.GetValueOrDefault(weaponId, "_default");
+    public static string GetWeaponState(string weaponId) => CurrentStates.GetValueOrDefault(weaponId, DefaultState);
     
     /// <summary>
     /// Apply weapon stats and texture from <paramref name="stateId"/> to given <paramref name="weapon"/>.

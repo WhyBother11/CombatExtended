@@ -11,10 +11,15 @@ public enum WearableType
     Ring, Hat, Boots, Shirt, Pants
 }
 
-public static class WearableTypeExtensions
+public static class WearableTypeFacade
 {
-
-    public static WearableExtensionData? GetExtensionData(this WearableType wearableType, string itemId)
+    public static WearableExtensionData? GetExtensionData(Item item)
+    {
+        return !TryGetTypeFromItem(item, out var type) ? null
+            : type.Value.GetExtensionData(item.ItemId);
+    }
+    
+    private static WearableExtensionData? GetExtensionData(this WearableType wearableType, string itemId)
     {
         return wearableType switch
         {

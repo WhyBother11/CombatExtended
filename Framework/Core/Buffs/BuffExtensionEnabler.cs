@@ -1,4 +1,6 @@
 using System.Runtime.CompilerServices;
+using CombatExtended.Framework.Core.Wearables;
+using CombatExtended.Framework.Data;
 using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.Util;
 using HarmonyLib;
@@ -26,12 +28,14 @@ public static class BuffExtensionEnabler
     private static readonly PerScreen<ConditionalWeakTable<Buff, BuffExtension>> Extensions = new (
         () => new ConditionalWeakTable<Buff, BuffExtension>());
 
+    private static readonly PerScreen<ExtraBuffAttributes> ExtraBuffAttributesValue = new();
+
     public static void Register()
     {
         BuffsDisplay.displayAttributes.Add(new BuffAttributeDisplay(
             texture: () => Helper.ModContent.Load<Texture2D>("assets/armour_class_buff_icon.png"),
             spriteIndex: 0,
-            value: buff => GetArmourClass(buff),
+            value: buff => GetBuffArmourClass(buff),
             description: value => 
                 string.Format(Helper.Translation.Get("string.buff.armour-class.description"), 
                 (int) value)
@@ -44,23 +48,44 @@ public static class BuffExtensionEnabler
     }
 
     /// <summary>
-    /// Add armour class attached to applied <paramref name="buff"/>.
+    /// Add <paramref name="armourClass"/> attached to applied <paramref name="buff"/>.
     /// </summary>
-    /// <param name="buff">Applied buff.</param>
+    /// <param name="buff">The applied buff.</param>
     /// <param name="armourClass">Armour class to be added.</param>
-    public static void AddArmourClass(Buff buff, int armourClass)
-    {
+    public static void AddArmourClass(Buff buff, int armourClass) =>
         Extensions.Value.GetValue(buff, _ => new BuffExtension()).ArmourClass += armourClass;
-    }
 
-    public static void AddFlatCritChance(Buff buff, float flatCritChance)
-    {
+    /// <summary>
+    /// Add <paramref name="flatCritChance"/> attached to applied <paramref name="buff"/>.
+    /// </summary>
+    /// <param name="buff">The applied buff.</param>
+    /// <param name="flatCritChance">Flat critical chance to be added.</param>
+    public static void AddFlatCritChance(Buff buff, float flatCritChance) =>
         Extensions.Value.GetValue(buff, _ => new BuffExtension()).FlatCritChance += flatCritChance;
-    }
     
-    public static void AddFlatCritMult(Buff buff, float flatCritMult)
-    {
+    /// <summary>
+    /// Add <paramref name="flatCritMult"/> attached to applied <paramref name="buff"/>.
+    /// </summary>
+    /// <param name="buff">The applied buff.</param>
+    /// <param name="flatCritMult">Flat critical multiplier to be added.</param>
+    public static void AddFlatCritMult(Buff buff, float flatCritMult) =>
         Extensions.Value.GetValue(buff, _ => new BuffExtension()).FlatCritMultiplier += flatCritMult;
+
+    /// <summary>
+    /// Recalculate all sources of extra buff attributes except from applied buffs (in other words, wearables).
+    /// </summary>
+    public static void RecalculateExtraBuffAttributes(Farmer player)
+    {
+        var result = new ExtraBuffAttributes();
+        foreach (var equippedItem in player.GetEquippedItems())
+        {
+            var data = WearableTypeFacade.GetExtensionData(equippedItem);
+            if (data?.ExtraBuffAttributes is null) continue;
+            result.ArmourClass += (int)data.ExtraBuffAttributes.ArmourClass;
+            result.FlatCritChance += data.ExtraBuffAttributes.FlatCriticalChance;
+            result.FlatCritMultiplier += data.ExtraBuffAttributes.FlatCriticalMultiplier;
+        }
+        ExtraBuffAttributesValue.Value = result;
     }
 
     public static void RemoveBuffExtension(Buff buff)
@@ -73,10 +98,10 @@ public static class BuffExtensionEnabler
         var buffArmourClass = 0;
         foreach (var (_, playerBuff) in Game1.player.buffs.AppliedBuffs)
         {
-            buffArmourClass += GetArmourClass(playerBuff);
+            buffArmourClass += GetBuffArmourClass(playerBuff);
         }
 
-        return buffArmourClass;
+        return buffArmourClass + ExtraBuffAttributesValue.Value.ArmourClass;
     }
 
     public static float CalculateTotalFlatCritChance()
@@ -84,9 +109,9 @@ public static class BuffExtensionEnabler
         var buffFlatCritChance = 0f;
         foreach (var (_, playerBuff) in Game1.player.buffs.AppliedBuffs)
         {
-            buffFlatCritChance += GetFlatCritChance(playerBuff);
+            buffFlatCritChance += GetBuffFlatCritChance(playerBuff);
         }
-        return buffFlatCritChance;
+        return buffFlatCritChance + ExtraBuffAttributesValue.Value.FlatCritChance;
     }
 
     public static float CalculateTotalFlatCritMultiplier()
@@ -94,9 +119,9 @@ public static class BuffExtensionEnabler
         var buffFlatCritMult = 0f;
         foreach (var (_, playerBuff) in Game1.player.buffs.AppliedBuffs)
         {
-            buffFlatCritMult += GetFlatCritMult(playerBuff);
+            buffFlatCritMult += GetBuffFlatCritMult(playerBuff);
         }
-        return buffFlatCritMult;
+        return buffFlatCritMult + ExtraBuffAttributesValue.Value.FlatCritMultiplier;
     }
     
     /// <summary>
@@ -104,21 +129,24 @@ public static class BuffExtensionEnabler
     /// </summary>
     /// <param name="buff">Buff instance.</param>
     /// <returns>Buff's armour class.</returns>
-    public static int GetArmourClass(Buff buff) => Extensions.Value.TryGetValue(buff, out var extension) ? extension.ArmourClass : 0;
+    private static int GetBuffArmourClass(Buff buff) => 
+        Extensions.Value.TryGetValue(buff, out var extension) ? extension.ArmourClass : 0;
     
     /// <summary>
     /// Get flat critical strike chance attached to given <paramref name="buff"/>.
     /// </summary>
     /// <param name="buff">Buff instance.</param>
     /// <returns>Buff's flat crit chance.</returns>
-    public static float GetFlatCritChance(Buff buff) => Extensions.Value.TryGetValue(buff, out var extension) ? extension.FlatCritChance : 0f;
+    private static float GetBuffFlatCritChance(Buff buff) => 
+        Extensions.Value.TryGetValue(buff, out var extension) ? extension.FlatCritChance : 0f;
     
     /// <summary>
     /// Get flat critical strike multiplier attached to given <paramref name="buff"/>.
     /// </summary>
     /// <param name="buff">Buff instance.</param>
     /// <returns>Buff's flat crit multiplier.</returns>
-    public static float GetFlatCritMult(Buff buff) => Extensions.Value.TryGetValue(buff, out var extension) ? extension.FlatCritMultiplier : 0f;
+    private static float GetBuffFlatCritMult(Buff buff) => 
+        Extensions.Value.TryGetValue(buff, out var extension) ? extension.FlatCritMultiplier : 0f;
     
     [HarmonyPatch(typeof(BuffManager), nameof(BuffManager.Apply))]
     [HarmonyPostfix]
@@ -250,13 +278,8 @@ public static class BuffExtensionEnabler
         RemoveBuffExtension(__instance);
     }
     
-    private class BuffExtension
+    private class BuffExtension : ExtraBuffAttributes
     {
-        public int ArmourClass;
-        
-        public float FlatCritChance;
-        
-        public float FlatCritMultiplier;
 
         public int DoEffectEveryMillis;
         
@@ -267,5 +290,14 @@ public static class BuffExtensionEnabler
         public int MaxEffectTimesTriggered;
 
         public int MillisElapsed;
+    }
+    
+    private class ExtraBuffAttributes
+    {
+        public int ArmourClass;
+        
+        public float FlatCritChance;
+        
+        public float FlatCritMultiplier;
     }
 }

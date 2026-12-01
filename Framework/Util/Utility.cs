@@ -3,6 +3,7 @@ using System.Reflection.Emit;
 using CombatExtended.Framework.Core.Buffs;
 using CombatExtended.Framework.Core.Monsters;
 using CombatExtended.Framework.Core.Monsters.Buffs;
+using CombatExtended.Framework.Data;
 using CombatExtended.Framework.Data.Monsters;
 using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
@@ -408,5 +409,12 @@ public static class Utility
         action(BuffType.Speed, data.Speed);
         action(BuffType.WeaponPrecisionMultiplier, data.WeaponPrecisionMultiplier);
         action(BuffType.WeaponSpeedMultiplier, data.WeaponSpeedMultiplier);
+    }
+    
+    public static void ForEachBuffAttribute(this ExtraBuffAttributesData data, Action<BuffType, float> action)
+    {
+        action(BuffType.ArmourClass, data.ArmourClass);
+        action(BuffType.FlatCritChanceMultiplier, data.FlatCriticalChance);
+        action(BuffType.FlatCritPowerMultiplier, data.FlatCriticalMultiplier);
     }
 }

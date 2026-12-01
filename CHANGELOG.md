@@ -13,7 +13,8 @@ in `LinkEffectData`.
 performed, respectively.
 - `UnlinkMonster` trigger action to remove link effect between player and monster.
 - `MonsterInfoMenu` for UI element with detailed info on monster stats, including added by the mod, its resistances and tags.
-- `RingExtensionData` data asset to extend rings, as well as `HAS_EQUIPPED` game state query to check player's equipped items.
+- `RingExtensionData`, `HatExtensionData`, `BootsExtensionData`, `ShirtExtensionData`, `PantsExtensionData` data assets 
+to extend wearables, as well as `HAS_EQUIPPED` game state query to check player's equipped items.
 
 ### Changed
 

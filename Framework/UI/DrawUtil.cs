@@ -1,4 +1,5 @@
 using CombatExtended.Framework.Core.Buffs;
+using CombatExtended.Framework.Data;
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
@@ -131,6 +132,7 @@ public static class DrawUtil
             BuffType.CriticalChanceMultiplier => new Rectangle(160, 428, size, size),
             BuffType.AttackMultiplier => new Rectangle(96, 38, size, size),
             BuffType.WeaponPrecisionMultiplier => new Rectangle(106, 38, size, size),
+            // extra
             BuffType.ArmourClass => new Rectangle(116, 38, size, size),
             BuffType.FlatCritPowerMultiplier => new Rectangle(126, 38, size, size),
             BuffType.FlatCritChanceMultiplier => new Rectangle(136, 38, size, size),
@@ -160,6 +162,7 @@ public static class DrawUtil
             BuffType.CriticalChanceMultiplier => Game1.mouseCursors,
             BuffType.AttackMultiplier => ModCursorsTexture,
             BuffType.WeaponPrecisionMultiplier => ModCursorsTexture,
+            // extra
             BuffType.ArmourClass => ModCursorsTexture,
             BuffType.FlatCritChanceMultiplier => ModCursorsTexture,
             BuffType.FlatCritPowerMultiplier => ModCursorsTexture,
@@ -189,6 +192,7 @@ public static class DrawUtil
             BuffType.CriticalChanceMultiplier => string.Format(Helper.Translation.Get("string.item-hover.crit-chance-mult"), value),
             BuffType.AttackMultiplier => string.Format(Helper.Translation.Get("string.item-hover.attack-mult"), value),
             BuffType.WeaponPrecisionMultiplier => string.Format(Helper.Translation.Get("string.item-hover.weapon-precision"), value),
+            // extra
             BuffType.ArmourClass => string.Format(Helper.Translation.Get("string.item-hover.armour-class"), value),
             BuffType.FlatCritChanceMultiplier => string.Format(Helper.Translation.Get("string.item-hover.flat-crit-chance"), value),
             BuffType.FlatCritPowerMultiplier => string.Format(Helper.Translation.Get("string.item-hover.flat-crit-mult"), value),
@@ -197,6 +201,17 @@ public static class DrawUtil
     }
 
     public static int GetBuffAttributesToDrawAmount(this BuffAttributesData data)
+    {
+        var num = 0;
+        data.ForEachBuffAttribute((_, value) =>
+        {
+            if (value is not 0) num++;
+        });
+        
+        return num;
+    }
+    
+    public static int GetBuffAttributesToDrawAmount(this ExtraBuffAttributesData data)
     {
         var num = 0;
         data.ForEachBuffAttribute((_, value) =>

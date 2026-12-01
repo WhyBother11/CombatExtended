@@ -27,7 +27,7 @@ public static class WeaponTriggerActions
             return false;
         }
 
-        if (state != "_default" &&
+        if (state is not WeaponStateEnabler.DefaultState &&
             (!WeaponExtensionDataAsset.WeaponStates.TryGetValue(weaponId, out var states) ||
             !states.ContainsKey(state)))
         {
@@ -35,7 +35,7 @@ public static class WeaponTriggerActions
         }
         var weapons = Game1.player.Items.OfType<MeleeWeapon>()
             .Where(weapon => weapon.ItemId == weaponId).ToList();
-        if (state == "_default")
+        if (state is WeaponStateEnabler.DefaultState)
             weapons.ForEach(WeaponStateEnabler.RestoreToDefault);
         else
             weapons.ForEach(weapon => WeaponStateEnabler.ApplyState(weapon, state));

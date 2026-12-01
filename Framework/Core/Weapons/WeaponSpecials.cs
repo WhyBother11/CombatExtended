@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using CombatExtended.Framework.Data.Player.Items;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using HarmonyLib;
@@ -18,7 +19,7 @@ public static class WeaponSpecials
     [HarmonyPrefix]
     private static bool MeleeWeapon_doAnimateSpecialMove_Prefix(MeleeWeapon __instance)
     {
-        if (!WeaponExtensionDataAsset.SpecialExtensions.TryGetValue(__instance.ItemId, out var data)) return true;
+        if (!TryGetSpecialExtensionDataWithState(__instance.ItemId, out var data)) return true;
         if (!data.PreventBase)
         {
             if (!__instance.lastUser.IsLocalPlayer) return true;
@@ -56,7 +57,7 @@ public static class WeaponSpecials
     private static void MeleeWeapon_doAnimateSpecialMove_Postfix(MeleeWeapon __instance)
     {
         TriggerActionManager.Raise(Triggers.SpecialUsed);
-        if (!WeaponExtensionDataAsset.SpecialExtensions.TryGetValue(__instance.ItemId, out var data)) return;
+        if (!TryGetSpecialExtensionDataWithState(__instance.ItemId, out var data)) return;
         if (data.TriggerActionCondition is null || GameStateQuery.CheckConditions(data.TriggerActionCondition))
         {
             data.ActionsOnTrigger?.ForEach(action => Utility.RunAndLogAction(action, $"weapon '{__instance.ItemId}'"));
@@ -71,5 +72,18 @@ public static class WeaponSpecials
         item.PackMonsterInfo(__instance);
         TriggerActionManager.Raise(Triggers.Parried, new object[] { __instance }, 
             location: __instance.currentLocation, player: who, targetItem: item);
+    }
+
+    private static bool TryGetSpecialExtensionDataWithState(string weaponId, 
+        [MaybeNullWhen(false)]out SpecialExtensionData data)
+    {
+        var state = WeaponStateEnabler.GetWeaponState(weaponId);
+        if (state is not WeaponStateEnabler.DefaultState)
+        {
+            var stateData = WeaponStateEnabler.GetWeaponStateData(weaponId, state);
+            data = stateData.SpecialExtension;
+            return data is not null;
+        }
+        return WeaponExtensionDataAsset.SpecialExtensions.TryGetValue(weaponId, out data);
     }
 }
