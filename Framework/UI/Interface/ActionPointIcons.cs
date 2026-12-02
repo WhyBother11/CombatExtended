@@ -4,6 +4,7 @@ using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
 using StardewValley.Menus;
+using Utility = CombatExtended.Framework.Util.Utility;
 
 namespace CombatExtended.Framework.UI.Interface;
 
@@ -20,7 +21,7 @@ public class ActionPointIcons : IClickableMenu
     private const int ScaledIconSize = IconSize * 4;
 
     private const int ScaledFullIconSizeWidth = ScaledIconSize + 8;
-    private const int ScaledFullIconSizeHeight = ScaledIconSize + DrawUtil.DigitHeight * 3 + 4;
+    private const int ScaledFullIconSizeHeight = ScaledIconSize + Utility.DigitHeight * 3 + 4;
     
     private int Hovered { get; set; } = -1;
 
@@ -95,11 +96,7 @@ public class ActionPointIcons : IClickableMenu
         var xIndex = index % _colAmount;
         var xPosition = xPositionOnScreen + xIndex * ScaledFullIconSizeWidth;
         var yPosition = yPositionOnScreen + yOffset;
-        var position = new Vector2(xPosition, yPosition);
-        var actionPointSourceRect = 
-            Game1.getSourceRectForStandardTileSheet(ap.Texture, ap.SpriteIndex, IconSize, IconSize);
-        b.Draw(ap.Texture, position, actionPointSourceRect, scale: 4);
-        DrawActionPointAmount(b, ap.CurrentAmount, xPosition, yPosition + ScaledIconSize);
+        ap.DrawInHotbar(b, xPosition, yPosition);
         
         if (Hovered != -1)
         {
@@ -107,21 +104,6 @@ public class ActionPointIcons : IClickableMenu
             var displayName = Game1.parseText(_actionPoints[Hovered].DisplayName, Game1.smallFont, 260);
             drawToolTip(b, description, displayName, null);
         }
-    }
-
-    private const int AdjustedDigitWidth = DrawUtil.DigitWidth * 3 - 1;
-    
-    private static void DrawActionPointAmount(SpriteBatch b, int amount, int x, int y)
-    {
-        var amountStr = amount.ToString().ToList();
-        var middleX = x + IconSize * 2 - amountStr.Count * AdjustedDigitWidth / 2;
-        x = middleX;
-        foreach (var charNum in amountStr)
-        {
-            b.DrawNumber(charNum, new Vector2(x, y), 3f);
-            x += AdjustedDigitWidth;
-        }
-        
     }
 
     private static class EventHandlers

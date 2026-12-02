@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI.Events;
 using StardewValley;
 using StardewValley.Menus;
+using Utility = CombatExtended.Framework.Util.Utility;
 
 namespace CombatExtended.Framework.UI.Vanilla;
 
@@ -76,7 +77,7 @@ public static class BuffStackDisplay
         foreach (var charNum in stacks)
         {
             b.DrawNumber(charNum, new Vector2(position.X + xOffset, position.Y), 2f);
-            xOffset += DrawUtil.DigitWidth + 4;
+            xOffset += Utility.DigitWidth + 4;
         }
     }
 

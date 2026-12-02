@@ -4,10 +4,9 @@ using CombatExtended.Framework.Core.Buffs;
 using CombatExtended.Framework.Core.Monsters;
 using CombatExtended.Framework.Core.Monsters.Buffs;
 using CombatExtended.Framework.Data;
-using CombatExtended.Framework.Data.Monsters;
-using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using HarmonyLib;
+using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewModdingAPI.Utilities;
 using StardewValley;
@@ -20,6 +19,18 @@ namespace CombatExtended.Framework.Util;
 
 public static class Utility
 {
+    
+    private static Texture2D? _cursorsTexture;
+    private static Texture2D CursorsTexture => _cursorsTexture ??= 
+        Helper.GameContent.Load<Texture2D>(Path.Combine("LooseSprites", "Cursors"));
+    
+    private static Texture2D? _modCursorsTexture;
+    public static Texture2D ModCursorsTexture => _modCursorsTexture ??=
+        Helper.ModContent.Load<Texture2D>("assets/cursors.png");
+    
+    public const int DigitWidth = 5;
+    public const int DigitHeight = 7;
+    
     /// <summary>
     /// Find the closest monster to given <paramref name="tileFrom"/> in given <paramref name="radius"/> in tiles, ignoring <paramref name="from"/> if provided.
     /// </summary>
@@ -157,22 +168,6 @@ public static class Utility
         {
             log.Warn(warning);
         }
-    }
-
-    /// <summary>
-    /// Check if monster buff should be applied to monster based on <see cref="MonsterBuffData.ApplyCondition"/>.
-    /// </summary>
-    /// <param name="monster">The monster to apply monster buff to.</param>
-    /// <param name="monsterBuffId">ID of monster buff to be applied.</param>
-    /// <returns>Whether monster buff should be applied.</returns>
-    public static bool CheckMonsterBuffApplyCondition(Monster monster, string monsterBuffId)
-    {
-        var condition = MonsterBuffDataAsset.Data[monsterBuffId].ApplyCondition;
-        if (condition is null) return true;
-        
-        var item = ItemRegistry.Create("(O)168");
-        item.PackMonsterInfo(monster);
-        return GameStateQuery.CheckConditions(condition, location: monster.currentLocation, targetItem: item);
     }
     
     /// <summary>
@@ -334,30 +329,12 @@ public static class Utility
     /// <returns><paramref name="str"/> with prepended prefix.</returns>
     public static string Prepend(this string str, string prefix) => $"{prefix}{str}";
 
-    #region Buffs
-
-    public static void RegisterAddedStack(this Buff buff)
-    {
-        StackableBuffManager.RegisterAddedStack(buff.id);
-    }
-    
-    public static int GetStacks(this Buff buff)
-    {
-        return StackableBuffManager.GetStacks(buff.id);
-    }
-
-    public static void OnStackableBuffExpire(this Buff buff)
-    {
-        StackableBuffManager.RegisterBuffExpiration(buff.id);
-    }
-
     public static void AddExtraBuffEffects(this Buff buff, ExtraBuffAttributesData data)
     {
         BuffExtensionEnabler.AddArmourClass(buff, (int) data.ArmourClass);
         BuffExtensionEnabler.AddFlatCritChance(buff, data.FlatCriticalChance);
         BuffExtensionEnabler.AddFlatCritMult(buff, data.FlatCriticalMultiplier);
     }
-    #endregion
 
     /// <summary>
     /// Execute given <paramref name="action"/> and log error if run unsuccessfully.
@@ -380,14 +357,6 @@ public static class Utility
     public static int CheckIfIndefiniteAndModify<T>(this T value, Func<T, int> modify)
     {
         return value is -2 ? int.MaxValue : modify(value);
-    }
-
-    public static bool DoesOccupyTile(this Monster monster, Vector2 tile)
-    {
-        var monsterTile = monster.Tile;
-        return monsterTile.Y >= tile.Y && 
-               Math.Abs(monsterTile.X - tile.X) <= monster.Sprite.SpriteWidth / 16f &&
-               Math.Abs(monsterTile.Y - tile.Y) <= monster.Sprite.SpriteHeight / 16f;
     }
 
     public static void ForEachBuffAttribute(this BuffAttributesData data, Action<BuffType, float> action)
@@ -416,5 +385,90 @@ public static class Utility
         action(BuffType.ArmourClass, data.ArmourClass);
         action(BuffType.FlatCritChanceMultiplier, data.FlatCriticalChance);
         action(BuffType.FlatCritPowerMultiplier, data.FlatCriticalMultiplier);
+    }
+
+    public static void DrawNumber(this SpriteBatch batch, char number, Vector2 position, float scale)
+    {
+        var num = int.Parse(number.ToString());
+        batch.Draw(
+            texture: CursorsTexture,
+            position: position,
+            sourceRectangle: new Rectangle(368 + num * DigitWidth, 56, DigitWidth, DigitHeight),
+            scale: scale
+        );
+    }
+
+    /// <summary>
+    /// Utility call to <see cref="SpriteBatch.Draw(Texture2D, Vector2, Rectangle?, Color, float, Vector2, float, SpriteEffects, float"/> with most arguments with default values.
+    /// </summary>
+    /// <param name="batch">Sprite batch that should be drawn upon.</param>
+    /// <param name="texture">See aforementioned method.</param>
+    /// <param name="position">See aforementioned method.</param>
+    /// <param name="sourceRectangle">See aforementioned method.</param>
+    /// <param name="color">See aforementioned method.</param>
+    /// <param name="rotation">See aforementioned method.</param>
+    /// <param name="origin">See aforementioned method.</param>
+    /// <param name="scale">See aforementioned method.</param>
+    /// <param name="effects">See aforementioned method.</param>
+    /// <param name="layerDepth">See aforementioned method.</param>
+    public static void Draw(
+        this SpriteBatch batch,
+        Texture2D texture,
+        Vector2 position,
+        Rectangle? sourceRectangle,
+        Color? color = null,
+        float rotation = 0f,
+        Vector2? origin = null,
+        float scale = 1f,
+        SpriteEffects? effects = null,
+        float layerDepth = 1f)
+    {
+        batch.Draw(
+            texture,
+            position,
+            sourceRectangle,
+            color ?? Color.White,
+            rotation,
+            origin ?? Vector2.Zero,
+            scale,
+            effects ?? SpriteEffects.None,
+            layerDepth);
+    }
+
+    /// <summary>
+    /// Utility call to <see cref="SpriteBatch.Draw(Texture2D, Vector2, Rectangle?, Color, float, Vector2, Vector2, SpriteEffects, float"/> with most arguments with default values.
+    /// </summary>
+    /// <param name="batch">Sprite batch that should be drawn upon.</param>
+    /// <param name="texture">See aforementioned method.</param>
+    /// <param name="position">See aforementioned method.</param>
+    /// <param name="sourceRectangle">See aforementioned method.</param>
+    /// <param name="color">See aforementioned method.</param>
+    /// <param name="rotation">See aforementioned method.</param>
+    /// <param name="origin">See aforementioned method.</param>
+    /// <param name="scale">See aforementioned method.</param>
+    /// <param name="effects">See aforementioned method.</param>
+    /// <param name="layerDepth">See aforementioned method.</param>
+    public static void Draw(
+        this SpriteBatch batch,
+        Texture2D texture,
+        Vector2 position,
+        Rectangle? sourceRectangle,
+        Color? color = null,
+        float rotation = 0f,
+        Vector2? origin = null,
+        Vector2? scale = null,
+        SpriteEffects? effects = null,
+        float layerDepth = 1f)
+    {
+        batch.Draw(
+            texture,
+            position,
+            sourceRectangle,
+            color ?? Color.White,
+            rotation,
+            origin ?? Vector2.Zero,
+            scale ?? Vector2.One,
+            effects ?? SpriteEffects.None,
+            layerDepth);
     }
 }

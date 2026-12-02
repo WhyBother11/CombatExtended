@@ -1,6 +1,5 @@
 using CombatExtended.Framework.Core.Misc.ActionPoints;
 using CombatExtended.Framework.Core.Weapons;
-using CombatExtended.Framework.Data;
 using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.Data.Player.Items;
 using CombatExtended.Framework.Events.Args;

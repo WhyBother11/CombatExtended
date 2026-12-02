@@ -1,27 +1,55 @@
 using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Graphics;
+using StardewValley;
 
 namespace CombatExtended.Framework.Core.Misc.ActionPoints;
 
 public class ActionPoint
 {
+    /// <summary>
+    /// The unique ID for this action point.
+    /// </summary>
     public string Id { get; private set; }
     
+    /// <summary>
+    /// The name that should be displayed for this action point.
+    /// </summary>
     public string DisplayName { get; set; }
     
+    /// <summary>
+    /// The description for this action point.
+    /// </summary>
     public string Description { get; set; }
     
+    /// <summary>
+    /// The current amount of action points.
+    /// </summary>
     public int CurrentAmount { get; set; }
     
+    /// <summary>
+    /// The maximum possible amount of action points.
+    /// </summary>
     public int MaxAmount { get; set; }
 
+    /// <summary>
+    /// The time for one action point to be replenished, measured in ticks.
+    /// </summary>
     public int ReplenishTimeTicks { get; private set; }
     
+    /// <summary>
+    /// The texture used to draw icon for this action point.
+    /// </summary>
     public Texture2D Texture { get; set; }
     
+    /// <summary>
+    /// The sprite index for icon of this action point withing <see cref="Texture"/>.
+    /// </summary>
     public int SpriteIndex { get; set; }
     
+    /// <summary>
+    /// The elapsed amount of ticks since last time replenished.
+    /// </summary>
     public int ReplenishTicksElapsed { get; set; }
 
     protected ActionPoint(string id, ActionPointData data)
@@ -39,7 +67,7 @@ public class ActionPoint
     /// <summary>
     /// Replenish <paramref name="amount"/> number of points, resetting <see cref="ReplenishTicksElapsed"/> as well.
     /// </summary>
-    /// <param name="amount">Number of points to replenish.</param>
+    /// <param name="amount">The number of points to replenish.</param>
     public void Replenish(int amount = 1)
     {
         ReplenishTicksElapsed = 0;
@@ -49,7 +77,7 @@ public class ActionPoint
     /// <summary>
     /// Add <paramref name="amount"/> number of points directly, capping at <see cref="MaxAmount"/>.
     /// </summary>
-    /// <param name="amount">Number of points to add.</param>
+    /// <param name="amount">The number of points to add.</param>
     public void Add(int amount = 1)
     {
         if (CurrentAmount >= MaxAmount) return;
@@ -65,6 +93,36 @@ public class ActionPoint
         CurrentAmount = Math.Max(CurrentAmount - amount, 0);
     }
 
+    public void DrawInHotbar(SpriteBatch spriteBatch, int x, int y)
+    {
+        const int size = 16;
+        const int scale = 4;
+        var actionPointSourceRect = 
+            Game1.getSourceRectForStandardTileSheet(Texture, SpriteIndex, size, size);
+        spriteBatch.Draw(Texture, new Vector2(x, y), actionPointSourceRect, scale: scale);
+        DrawActionPointAmount(spriteBatch, CurrentAmount, x, y + size * scale);
+    }
+    
+    private static void DrawActionPointAmount(SpriteBatch b, int amount, int x, int y)
+    {
+        const int size = 16;
+        const int digitWidth = 14;
+        var amountStr = amount.ToString().ToList();
+        var middleX = x + size * 2 - amountStr.Count * digitWidth / 2;
+        x = middleX;
+        foreach (var charNum in amountStr)
+        {
+            b.DrawNumber(charNum, new Vector2(x, y), 3f);
+            x += digitWidth;
+        }
+    }
+
+    /// <summary>
+    /// Create action point instance from its data, as specified by <paramref name="id"/>.
+    /// </summary>
+    /// <param name="id">The ID of action point defined in the data.</param>
+    /// <returns>The created <see cref="ActionPoint"/> instance.</returns>
+    /// <exception cref="ArgumentException"><paramref name="id"/> is not present in the data.</exception>
     public static ActionPoint Create(string id)
     {
         if (!ActionPointDataAsset.Exists(id))

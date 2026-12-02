@@ -41,8 +41,8 @@ public static class ResistanceExtensions
     /// <summary>
     /// Get damage multiplier for given <see cref="Resistance"/>.
     /// </summary>
-    /// <param name="resistance">Resistance instance.</param>
-    /// <returns>Damage multiplier.</returns>
+    /// <param name="resistance">The resistance whose mult to get.</param>
+    /// <returns>The damage multiplier.</returns>
     public static double GetMult(this Resistance resistance)
     {
         return resistance switch
@@ -56,6 +56,11 @@ public static class ResistanceExtensions
         };
     }
 
+    /// <summary>
+    /// Get resistance lower than given <paramref name="resistance"/>.
+    /// </summary>
+    /// <param name="resistance">The resistance relative to which to get resistance instance.</param>
+    /// <returns>The resistance with lower value.</returns>
     public static Resistance Lower(this Resistance resistance)
     {
         return resistance switch
@@ -69,6 +74,11 @@ public static class ResistanceExtensions
         };
     }
 
+    /// <summary>
+    /// Get resistance higher than given <paramref name="resistance"/>.
+    /// </summary>
+    /// <param name="resistance">The resistance relative to which to get resistance instance.</param>
+    /// <returns>The resistance with higher value.</returns>
     public static Resistance Higher(this Resistance resistance)
     {
         return resistance switch
@@ -82,6 +92,11 @@ public static class ResistanceExtensions
         };
     }
 
+    /// <summary>
+    /// Get resistance by its <paramref name="code"/>.
+    /// </summary>
+    /// <param name="code">The code according to which to get resistance instance.</param>
+    /// <returns>The resistance with <paramref name="code"/>.</returns>
     public static Resistance GetByCode(int code)
     {
         return code switch
@@ -95,6 +110,11 @@ public static class ResistanceExtensions
         };
     }
 
+    /// <summary>
+    /// Get code of given <paramref name="resistance"/>.
+    /// </summary>
+    /// <param name="resistance">The resistance which code to get.</param>
+    /// <returns>The code of <paramref name="resistance"/>.</returns>
     public static int GetCode(this Resistance resistance)
     {
         return resistance switch
@@ -108,14 +128,25 @@ public static class ResistanceExtensions
         };
     }
 
+    /// <summary>
+    /// Get display name of given <paramref name="resistance"/>.
+    /// </summary>
+    /// <param name="resistance">The resistance which display name to get.</param>
+    /// <returns>The display name of <paramref name="resistance"/>.</returns>
     public static string GetDisplayName(this Resistance resistance) =>
         Helper.Translation.Get($"string.resistance.{resistance.ToString().ToLower()}");
 
 }
 
+/// <summary>
+/// Class combining resistances to different damage types applied to a certain entity.
+/// </summary>
 public class CombinedResistance
 {
     
+    /// <summary>
+    /// The dictionary with keys being damage type IDs and values being resistance codes.
+    /// </summary>
     public Dictionary<string, int> Resistances { get; }
 
     public CombinedResistance()
@@ -128,6 +159,9 @@ public class CombinedResistance
         Resistances = resistances.ToDictionary(entry => entry.Key, entry => entry.Value.GetCode());
     }
     
+    /// <summary>
+    /// Change all applied resistance to be lower than <see cref="Resistance.Immune"/>.
+    /// </summary>
     public void NoImmunities()
     {
         var resistanceLowerThanImmune = Resistance.Immune.Lower();
@@ -164,9 +198,9 @@ public class CombinedResistance
     }
     
     /// <summary>
-    /// Applies <param name="tag"></param> resistance.
+    /// Apply resistances defined by <param name="tag"></param>.
     /// </summary>
-    /// <param name="tag">Tag whose resistances should be applied.</param>
+    /// <param name="tag">The tag whose resistances should be applied.</param>
     public void ApplyTag(Tag tag)
     {
         var otherCombinedResistance = tag.Resistance;
@@ -177,9 +211,9 @@ public class CombinedResistance
     }
 
     /// <summary>
-    /// Applies tag resistance for each tag in <param name="tags"></param>
+    /// Apply tag resistance for each tag in <param name="tags"></param>.
     /// </summary>
-    /// <param name="tags">Sorted by priority ascending tags whose resistances should be applied.</param>
+    /// <param name="tags">The collection of tags, sorted by priority ascending, whose resistances should be applied.</param>
     public void ApplyTags(IEnumerable<Tag> tags)
     {
         foreach (var tag in tags)
@@ -189,10 +223,10 @@ public class CombinedResistance
     }
     
     /// <summary>
-    /// Construct combined resistance based on given <param name="tagData"></param>
+    /// Construct combined resistance based on given <param name="tagData"></param>.
     /// </summary>
-    /// <param name="tagData">Tag whose data should be used to construct combined resistances.</param>
-    /// <returns>Combined resistances</returns>
+    /// <param name="tagData">The tag data used to construct combined resistances.</param>
+    /// <returns>Constructed <see cref="CombinedResistance"/>.</returns>
     public static CombinedResistance FromTag(TagData tagData)
     {
         var resistances = new Dictionary<string, Resistance>();

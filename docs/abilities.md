@@ -10,23 +10,24 @@ weapons but the stability of doing so is not guaranteed.
 
 The following table describes shared fields for ability with `Default` type and any other types.
 
-| Field                        | Type           | Description                                                                                                                                                                                           |
-|------------------------------|----------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `Type`                       | `string`       | The type of this ability. Can be `Default`, `Continuous` or `Throw`.                                                                                                                                  |
-| `DisplayName`                | `string`       | The text for in-game display name of this ability.                                                                                                                                                    |
-| `Description`                | `string`       | The text for in-game description name of this ability.                                                                                                                                                |
-| `Cooldown`                   | `float`        | The time (in seconds) for next ability trigger to be available.                                                                                                                                       |
-| `Texture`                    | `string`       | The asset name containing icon for this ability. The icon should be 16x16.                                                                                                                            |
-| `SpriteIndex`                | `float`        | The index within `Texture` of icon for this ability.                                                                                                                                                  |
-| `HighlightRangeId`           | `string`       | *(Optional)* The ID of range from `Mods/WhyBother11.CombatExtended/Range` that should be highlighted when ability is selected and highlight buttons are pressed. If omitted, no range is highlighted. |
-| `ContextTags`                | `List<string>` | *(Optional)* The list of ability's context tags, similar to item's context tags.                                                                                                                      |
-| `TriggerActionCondition`     | `string`       | *(Optional)* The GSQ to check if `ActionsOnTrigger` should be triggered.                                                                                                                              |
-| `ActionsOnTrigger`           | `List<string>` | *(Optional)* The list of actions that should be triggered when the ability is triggered.                                                                                                              |
-| `CooldownEndActionCondition` | `string`       | *(Optional)* The GSQ to check if `ActionsOnCooldownEnd` should be triggered.                                                                                                                          |
-| `ActionsOnCooldownEnd`       | `List<string>` | *(Optional)* The list of actions that should be triggered when the ability's cooldown is ended.                                                                                                       |
+| Field                        | Type                    | Description                                                                                                                                                                                           |
+|------------------------------|-------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Type`                       | `string`                | The type of this ability. Can be `Default`, `Continuous` or `Throw`.                                                                                                                                  |
+| `DisplayName`                | `string`                | The text for in-game display name of this ability.                                                                                                                                                    |
+| `Description`                | `string`                | The text for in-game description name of this ability.                                                                                                                                                |
+| `Cooldown`                   | `float`                 | The time (in seconds) for next ability trigger to be available.                                                                                                                                       |
+| `Texture`                    | `string`                | The asset name containing icon for this ability. The icon should be 16x16.                                                                                                                            |
+| `SpriteIndex`                | `float`                 | The index within `Texture` of icon for this ability.                                                                                                                                                  |
+| `HighlightRangeId`           | `string`                | *(Optional)* The ID of range from `Mods/WhyBother11.CombatExtended/Range` that should be highlighted when ability is selected and highlight buttons are pressed. If omitted, no range is highlighted. |
+| `TriggerActionCondition`     | `string`                | *(Optional)* The GSQ to check if `ActionsOnTrigger` should be triggered.                                                                                                                              |
+| `ActionsOnTrigger`           | `List<string>`          | *(Optional)* The list of actions that should be triggered when the ability is triggered.                                                                                                              |
+| `CooldownEndActionCondition` | `string`                | *(Optional)* The GSQ to check if `ActionsOnCooldownEnd` should be triggered.                                                                                                                          |
+| `ActionsOnCooldownEnd`       | `List<string>`          | *(Optional)* The list of actions that should be triggered when the ability's cooldown is ended.                                                                                                       |
+| `ContinuousAbilityData`      | `AbilityContinuousData` | *(Optional)* Describes additional data related to `Continuous` abilities and is required for them, otherwise ignored.                                                                                 |
+| `ThrowAbilityData`           | `AbilityThrowData`      | *(Optional)* Describes additional data related to `Throw` abilities and is required for them, otherwise ignored.                                                                                      |
+| `ContextTags`                | `List<string>`          | *(Optional)* The list of ability's context tags, similar to item's context tags.                                                                                                                      |
 
-The following table describes fields for ability with `Continuous` type. These abilities can have duration, during which 
-they count as active. After `Duration` ends, `Cooldown` starts to tick.
+### AbilityContinuousData
 
 | Field                   | Type           | Description                                                                                                                    |
 |-------------------------|----------------|--------------------------------------------------------------------------------------------------------------------------------|
@@ -38,8 +39,7 @@ they count as active. After `Duration` ends, `Cooldown` starts to tick.
 | `EffectActionCondition` | `string`       | *(Optional)* The GSQ to check if `ActionsOnEffect` should be triggered.                                                        |
 | `ActionsOnEffect`       | `List<string>` | *(Optional)* The list of actions that should be triggered when the ability's effect is triggered (as per `DoEffectEverySec`).  |
 
-The following table describes fields for ability with `Throw` type. These abilities take item from player's inventory and launch
-a projectile with this item's appearance towards specified direction.
+### AbilityThrowData
 
 | Field          | Type     | Description                                                                                                                                                                                                                                                                                                                       |
 |----------------|----------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|

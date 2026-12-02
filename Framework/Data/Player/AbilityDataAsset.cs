@@ -20,13 +20,9 @@ public class AbilityData
 
     public int SpriteIndex;
     #nullable restore
-
-
+    
     [ContentSerializer(Optional = true)] 
     public string? HighlightRangeId;
-
-    [ContentSerializer(Optional = true)]
-    public List<string>? ContextTags;
 
     [ContentSerializer(Optional = true)] 
     public string? TriggerActionCondition;
@@ -40,43 +36,51 @@ public class AbilityData
     [ContentSerializer(Optional = true)] 
     public List<string>? ActionsOnCooldownEnd;
 
-    #region DataAbilityContinious
-
-    [ContentSerializer(Optional = true)]
-    public bool AttachedToWeapon = false;
-    
     [ContentSerializer(Optional = true)] 
-    public float? Duration;
-
-    [ContentSerializer(Optional = true)]
-    public int DoEffectEverySec = 0;
-
-    [ContentSerializer(Optional = true)] 
-    public string? EndActionCondition;
+    public AbilityContinuousData? ContinuousAbilityData;
     
     [ContentSerializer(Optional = true)]
-    public List<string>? ActionsOnEnd;
-    
-    [ContentSerializer(Optional = true)] 
-    public string? EffectActionCondition;
+    public AbilityThrowData? ThrowAbilityData;
     
     [ContentSerializer(Optional = true)]
-    public List<string>? ActionsOnEffect;
-    #endregion
-
-    #region DataAbilityThrow
-    [ContentSerializer(Optional = true)] 
-    public bool Returnable = false;
+    public List<string>? ContextTags;
     
-    [ContentSerializer(Optional = true)] 
-    public bool ReturnOnWarp = true;
+    public class AbilityContinuousData
+    {
+        public float Duration;
+        
+        [ContentSerializer(Optional = true)]
+        public bool AttachedToWeapon = false;
 
-    [ContentSerializer(Optional = true)] 
-    public string? ProjectileId;
+        [ContentSerializer(Optional = true)]
+        public int DoEffectEverySec = 0;
 
-    [ContentSerializer(Optional = true)] 
-    public float? Angle;
-    #endregion
+        [ContentSerializer(Optional = true)] 
+        public string? EndActionCondition;
+    
+        [ContentSerializer(Optional = true)]
+        public List<string>? ActionsOnEnd;
+    
+        [ContentSerializer(Optional = true)] 
+        public string? EffectActionCondition;
+    
+        [ContentSerializer(Optional = true)]
+        public List<string>? ActionsOnEffect;
+    }
+    
+    public class AbilityThrowData
+    {
+        public string ProjectileId;
+        
+        [ContentSerializer(Optional = true)] 
+        public bool Returnable = false;
+    
+        [ContentSerializer(Optional = true)] 
+        public bool ReturnOnWarp = true;
+
+        [ContentSerializer(Optional = true)] 
+        public float? Angle;
+    }
 }
 
 [DataAsset("Abilities")]

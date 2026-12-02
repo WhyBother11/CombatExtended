@@ -11,6 +11,9 @@ namespace CombatExtended.Framework.Core.Damage;
 public class DamageNumbersDebris : Debris
 {
 
+    /// <summary>
+    /// The colour of damage that should override changing colour of debris.
+    /// </summary>
     private Color _overrideColor;
     
     public DamageNumbersDebris(int number, Vector2 debrisOrigin, Color messageColor, float scale, Character toHover)
@@ -27,9 +30,9 @@ public class DamageNumbersDebris : Debris
     }
     
     /// <summary>
-    /// Postfix to override debris colour with a static one.
+    /// Postfix on Debris.updateHoverPosition to override debris colour with a static one.
     /// </summary>
-    /// <param name="__instance">DamageNumbersDebris instance.</param>
+    /// <param name="__instance"><see cref="DamageNumbersDebris"/> instance.</param>
     [HarmonyPatch(typeof(Debris), nameof(updateHoverPosition))]
     [HarmonyPostfix]
     private static void Debris_updateHoverPosition_Postfix(Debris __instance)
@@ -43,12 +46,12 @@ public class DamageNumbersDebris : Debris
     /// <summary>
     /// Display damage numbers with given <paramref name="damageColor"/>
     /// </summary>
-    /// <param name="location">Location instance.</param>
-    /// <param name="monster">Monster instance.</param>
-    /// <param name="deltaX">X offset for damage amount relative to monster's BoundingBox center.</param>
-    /// <param name="deltaY">Y offset for damage amount relative to monster's BoundingBox center.</param>
-    /// <param name="damage">Amount of damage that should be displayed.</param>
-    /// <param name="damageColor">Colour of damage amount.</param>
+    /// <param name="location">The debris location.</param>
+    /// <param name="monster">The monster next to which to display debris.</param>
+    /// <param name="deltaX">X offset for damage amount relative to monster's bounding box center.</param>
+    /// <param name="deltaY">Y offset for damage amount relative to monster's bounding box center.</param>
+    /// <param name="damage">The amount of damage to display.</param>
+    /// <param name="damageColor">The colour of damage amount.</param>
     public static void Display(
         GameLocation location,
         Monster monster,

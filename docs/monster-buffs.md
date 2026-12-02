@@ -20,7 +20,8 @@ dictionary with key being monster buff ID and value being data model described b
 | `ApplyCondition`                    | `string`                    | *(Optional)* The GSQ to check if this monster buff should be applied to the monster. This GSQ receives `Monster context`, so you can use any related queries.                                  |
 | `Attributes`                        | `MonsterBuffAttributesData` | *(Optional)* Describes what monster stats and how much should be altered when monster buff *is applied*. The data model is described below.                                                    |
 | `Effects`                           | `MonsterBuffAttributesData` | *(Optional)* Describes what monster stats and how much should be altered *accordingly with* `DoEffectEverySec`. The data model is described below.                                             |
-| `StackableData`                     | `MonsterBuffStackableData`  | Describes additional data related for `Stackable` monster buffs and required for them, otherwise ignored.                                                                                      |
+| `StackableData`                     | `MonsterBuffStackableData`  | *(Optional)* Describes additional data related to `Stackable` monster buffs and is required for them, otherwise ignored.                                                                       |
+| `ContextTags`                       | `List<string>`              | *(Optional)* The list of monster buff's context tags, similar to item's context tags.                                                                                                          |
 
 ## MonsterBuffStackableData
 
@@ -39,11 +40,11 @@ dictionary with key being monster buff ID and value being data model described b
 | `Health`         | `float`                          | *(Optional)* How many health points should be added to the monster. Applied after `MaxHealth`.                                                                                  |
 | `MaxHealth`      | `float`                          | *(Optional)* How much should monster's maximum health be increased.                                                                                                             |
 | `MissChance`     | `float`                          | *(Optional)* How much should monster's miss chance (how often can weapon attack miss when hitting this monster) be increased.                                                   |
+| `StunTime`       | `float`                          | *(Optional)* How long (in seconds) should the monster be stunned. Can be set to `-2` for indefinite time until monster buff is removed.                                         |
+| `Speed`          | `float`                          | *(Optional)* How much should monster's speed be increased.                                                                                                                      |
 | `ArmourClass`    | `float`                          | *(Optional)* How much should monster's [armour class](https://github.com/WhyBother11/CombatExtended/blob/master/docs/monster-extensions.md#monsterextensiondata) be increased.  |
 | `Weight`         | `float`                          | *(Optional)* How much should monster's [weight](https://github.com/WhyBother11/CombatExtended/blob/master/docs/monster-extensions.md#monsterextensiondata) be increased.        |
 | `HitMissRate`    | `float`                          | *(Optional)* How much should monster's [hit miss rate](https://github.com/WhyBother11/CombatExtended/blob/master/docs/monster-extensions.md#monsterextensiondata) be increased. |
-| `StunTime`       | `float`                          | *(Optional)* How long (in seconds) should the monster be stunned. Can be set to `-2` for indefinite time until monster buff is removed.                                         |
-| `Speed`          | `float`                          | *(Optional)* How much should monster's speed be increased.                                                                                                                      |
 | `DamageData`     | `List<DamageAttributesData>`     | *(Optional)* Describes the damage that the monster should receive.                                                                                                              |
 | `ResistanceData` | `List<ResistanceAttributesData>` | *(Optional)* Describes what and how much monster's resistances should be altered.                                                                                               |
 

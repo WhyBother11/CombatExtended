@@ -46,7 +46,7 @@ public class MonsterBuff
     protected int EffectTimesTriggered { get; set; }
     
     /// <summary>
-    /// For animations that may not be properly implemented in <see cref="HandleApplied"/>.
+    /// For animations that may not be properly implemented in <see cref="Apply"/>.
     /// <remarks>0 means buff has no such animation.</remarks>
     /// </summary>
     public int DoAnimationEveryTick { get; set; }
@@ -92,7 +92,7 @@ public class MonsterBuff
     /// </summary>
     /// <param name="monster">The monster instance.</param>
     /// <param name="location">The monster location.</param>
-    public void HandleApplied(Monster monster, GameLocation location)
+    public void Apply(Monster monster, GameLocation location)
     {
         IsDurationEndHandled = false;
         monster.ApplyMonsterBuffAttributes(Attributes);
@@ -119,7 +119,7 @@ public class MonsterBuff
     public virtual void OnRenewed(Monster monster, GameLocation location) {}
 
     /// <summary>
-    /// Do some effect every <see cref="MonsterBuff.DoEffectEveryTick"/> ticks.
+    /// Do effect of this monster buff every <see cref="MonsterBuff.DoEffectEveryTick"/> ticks.
     /// </summary>
     /// <param name="monster">The monster instance.</param>
     /// <param name="location">The monster location.</param>
@@ -130,7 +130,7 @@ public class MonsterBuff
     }
 
     /// <summary>
-    /// Do some animations every <see cref="MonsterBuff.DoAnimationEveryTick"/> ticks.
+    /// Do monster buff's animations every <see cref="MonsterBuff.DoAnimationEveryTick"/> ticks.
     /// </summary>
     /// <param name="monster">The monster instance.</param>
     /// <param name="location">The monster location.</param>

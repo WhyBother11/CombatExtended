@@ -65,6 +65,14 @@ public static class DamageType
         return actualDamage;
     }
 
+    /// <summary>
+    /// Modify <paramref name="damage"/> based on <paramref name="monster"/>'s damage resistances.
+    /// </summary>
+    /// <param name="monster">The monster to be damaged.</param>
+    /// <param name="damage">The amount of damage.</param>
+    /// <param name="damageTypeId">The type of damage to the <paramref name="monster"/>.</param>
+    /// <param name="who">The damager player.</param>
+    /// <returns>The modified amount of damage with damage resistances applied.</returns>
     public static int GetDamageWithResistances(
         Monster monster,
         int damage,
@@ -77,6 +85,11 @@ public static class DamageType
         return (int) Math.Max(1, damage * mult);
     }
 
+    /// <summary>
+    /// Load texture of default damage types.
+    /// </summary>
+    /// <param name="sender">The event sender.</param>
+    /// <param name="e">See <see cref="AssetRequestedEventArgs"/>.</param>
     private static void OnAssetRequested_LoadDamageTypesTexture(object? sender, AssetRequestedEventArgs e)
     {
         if (e.NameWithoutLocale.IsEquivalentTo($"Mods/{Id}/DamageTypeTexture"))

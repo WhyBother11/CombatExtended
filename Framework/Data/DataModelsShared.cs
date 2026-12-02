@@ -19,10 +19,10 @@ public class MonsterAttributesData
     public float? MissChance;
 
     [ContentSerializer(Optional = true)] 
-    public float? ArmourClass;
-
-    [ContentSerializer(Optional = true)] 
     public float? StunTime;
+    
+    [ContentSerializer(Optional = true)] 
+    public float? ArmourClass;
 
     [ContentSerializer(Optional = true)] 
     public float? Speed;
@@ -68,16 +68,22 @@ public class MonsterAttributesData
 public class WearableExtensionData
 {
     [ContentSerializer(Optional = true)] 
+    public BuffAttributesData? BuffAttributes;
+    
+    [ContentSerializer(Optional = true)]
+    public ExtraBuffAttributesData? ExtraBuffAttributes;
+    
+    [ContentSerializer(Optional = true)] 
     public List<string> ActionsOnEquip = new ();
     
     [ContentSerializer(Optional = true)] 
     public List<string> ActionsOnUnequip = new ();
 
     [ContentSerializer(Optional = true)] 
-    public BuffAttributesData? BuffAttributes;
+    public List<string> ActionsOnDayStart = new ();
     
-    [ContentSerializer(Optional = true)]
-    public ExtraBuffAttributesData? ExtraBuffAttributes;
+    [ContentSerializer(Optional = true)] 
+    public List<string> ActionsOnDayEnd = new ();
 }
 
 public class ExtraBuffAttributesData

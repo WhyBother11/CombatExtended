@@ -1,4 +1,3 @@
-using CombatExtended.Framework.Core.Abilities;
 using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.Util;
 using StardewValley;
@@ -24,7 +23,7 @@ public static class AbilityTriggerActions
             return false;
         }
 
-        AbilityManager.AddWeaponAbility(weaponId, Ability.Create(abilityId));
+        AbilityManager.AddWeaponAbility(weaponId, abilityId);
         return true;
     }
 

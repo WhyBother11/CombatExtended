@@ -28,6 +28,9 @@ public class MonsterBuffData
 
     [ContentSerializer(Optional = true)] 
     public List<string>? TemporaryAnimatedSprites;
+    
+    [ContentSerializer(Optional = true)] 
+    public string? ApplyCondition;
 
     [ContentSerializer(Optional = true)] 
     public MonsterBuffAttributesData? Attributes;
@@ -37,9 +40,6 @@ public class MonsterBuffData
 
     [ContentSerializer(Optional = true)] 
     public MonsterBuffStackableData? StackableData;
-
-    [ContentSerializer(Optional = true)] 
-    public string? ApplyCondition;
     
     [ContentSerializer(Optional = true)] 
     public List<string>? ContextTags;

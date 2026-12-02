@@ -1,3 +1,4 @@
+using CombatExtended.Framework.Core.Monsters;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
@@ -22,7 +23,7 @@ public class FarmhandMonsterBuffManager : IMonsterBuffManager
 
     public void ApplyBuff(Monster monster, GameLocation loc, string buffId, string? applier = null, string? applierId = null)
     {
-        if (!Utility.CheckMonsterBuffApplyCondition(monster, buffId)) return;
+        if (!monster.CheckMonsterBuffApplyCondition(buffId)) return;
         var request = new BuffRequest(monster, loc, buffId, applier, applierId);
         Helper.Multiplayer.SendMessage(request, Messages.ApplyBuffRequestMessageType, modIDs: new []{ Id });
         Utility.RaiseMonsterBuffTrigger(Triggers.MonsterBuffApplied, buffId, monster, loc);

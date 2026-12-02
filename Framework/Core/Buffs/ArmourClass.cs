@@ -33,6 +33,9 @@ public static class ArmourClass
         FarmerArmourClass.Value += armourClass;
     }
 
+    /// <summary>
+    /// Clear all added manually armour class.
+    /// </summary>
     public static void ClearFarmerArmourClass()
     {
         FarmerArmourClass.Value = 0;
@@ -40,6 +43,12 @@ public static class ArmourClass
     #endregion
 
     #region FarmerArmourClassPatches
+    /// <summary>
+    /// Transpiler on Farmer.takeDamage to make player dodge monster damage based on armour class.
+    /// </summary>
+    /// <param name="instructions">The original IL instructions.</param>
+    /// <param name="generator"><see cref="ILGenerator"/> instance.</param>
+    /// <returns>The modified IL instructions.</returns>
     [HarmonyPatch(typeof(Farmer), nameof(Farmer.takeDamage))]
     [HarmonyTranspiler]
     private static IEnumerable<CodeInstruction> Farmer_takeDamage_Transpiler(
@@ -95,6 +104,7 @@ public static class ArmourClass
                 player.Position.X - Game1.viewport.X, player.Position.Y - Game1.viewport.Y
             );
             // TODO: replace MISS with actual i18n string (and test if it even works)
+            // todo: not spawned correctly
             Game1.player.currentLocation.debris.Add(new Debris("MISS!!!", 1, debrisOrigin, Color.LightGray, 1f, 0.0f));
         }
         return result;

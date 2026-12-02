@@ -7,6 +7,7 @@ using CombatExtended.Framework.Core.Monsters.Statuses;
 using CombatExtended.Framework.Core.Monsters.Tags;
 using CombatExtended.Framework.Data.Damage;
 using CombatExtended.Framework.Data.Monsters;
+using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using CombatExtended.Framework.Util;
 using CombatExtended.Integrations.Compatibility;
 using StardewValley;
@@ -209,6 +210,30 @@ public static class Extensions
             Bug { isArmoredBug.Value: true } => false,
             _ => true
         };
+    }
+    
+    /// <summary>
+    /// Check if monster buff should be applied to the given <paramref name="monster"/>, based on <see cref="MonsterBuffData.ApplyCondition"/>.
+    /// </summary>
+    /// <param name="monster">The monster to apply monster buff to.</param>
+    /// <param name="monsterBuffId">ID of monster buff to be applied.</param>
+    /// <returns>Whether monster buff should be applied.</returns>
+    public static bool CheckMonsterBuffApplyCondition(this Monster monster, string monsterBuffId)
+    {
+        var condition = MonsterBuffDataAsset.Data[monsterBuffId].ApplyCondition;
+        if (condition is null) return true;
+        
+        var item = ItemRegistry.Create("(O)168");
+        item.PackMonsterInfo(monster);
+        return GameStateQuery.CheckConditions(condition, location: monster.currentLocation, targetItem: item);
+    }
+    
+    public static bool DoesOccupyTile(this Monster monster, Vector2 tile)
+    {
+        var monsterTile = monster.Tile;
+        return monsterTile.Y >= tile.Y && 
+               Math.Abs(monsterTile.X - tile.X) <= monster.Sprite.SpriteWidth / 16f &&
+               Math.Abs(monsterTile.Y - tile.Y) <= monster.Sprite.SpriteHeight / 16f;
     }
 
     #region MonsterAttributes

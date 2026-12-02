@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using CombatExtended.Framework.Core.Monsters;
 using CombatExtended.Framework.Core.Monsters.Buffs;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using CombatExtended.Framework.Util;
@@ -181,7 +182,7 @@ public class HostMonsterBuffManager : IMonsterBuffManager
 
     public void ApplyBuff(Monster monster, GameLocation loc, string buffId, string? applier = null, string? applierId = null)
     {
-        if (!Utility.CheckMonsterBuffApplyCondition(monster, buffId)) return;
+        if (!monster.CheckMonsterBuffApplyCondition(buffId)) return;
         ApplyBuffNoTriggerRaised(monster, loc, buffId, applier, applierId);
         Utility.RaiseMonsterBuffTrigger(Triggers.MonsterBuffApplied, buffId, monster, loc);
     }
@@ -249,7 +250,7 @@ public class HostMonsterBuffManager : IMonsterBuffManager
             }
             buffs[buffId] = buff;
             Log.Trace($"Applied buff {buffId} for Monster {monster.Name}_{monster.GetCharacterId()} on location {loc.Name}");
-            buff.HandleApplied(monster, loc);
+            buff.Apply(monster, loc);
             // cache to not calculate the same tick amount that accounts for BaseTicks divisibility
             if (buff.DoEffectEveryTick > 0)
                 _doEffectAdjustedTicks[buffId] = Math.Max(BaseTicks, buff.DoEffectEveryTick / BaseTicks * BaseTicks);

@@ -28,7 +28,7 @@ public static class BuffExtensionEnabler
     private static readonly PerScreen<ConditionalWeakTable<Buff, BuffExtension>> Extensions = new (
         () => new ConditionalWeakTable<Buff, BuffExtension>());
 
-    private static readonly PerScreen<ExtraBuffAttributes> ExtraBuffAttributesValue = new();
+    private static readonly PerScreen<ExtraBuffAttributes> ExtraBuffAttributesValue = new(() => new ExtraBuffAttributes());
 
     public static void Register()
     {
@@ -44,6 +44,7 @@ public static class BuffExtensionEnabler
         {
             Extensions.Value.Clear();
             ArmourClass.ClearFarmerArmourClass();
+            ExtraBuffAttributesValue.Value = new ExtraBuffAttributes();
         };
     }
 

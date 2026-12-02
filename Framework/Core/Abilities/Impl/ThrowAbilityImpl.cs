@@ -1,5 +1,4 @@
 using CombatExtended.Framework.Core.Projectiles;
-using CombatExtended.Framework.Data;
 using CombatExtended.Framework.Data.Player;
 using Microsoft.Xna.Framework;
 using StardewModdingAPI.Events;
@@ -12,29 +11,50 @@ public class ThrowAbilityImpl : Ability
     
     public const string ThrowAbilityType = "Throw";
     
-    public bool Returnable { get; set; }
-    
-    public bool ReturnOnWarp { get; set; }
-
+    /// <summary>
+    /// The associated projectile's ID.
+    /// </summary>
     public string ProjectileId { get; set; }
     
+    /// <summary>
+    /// Whether thrown item should be returned to player's inventory upon associated projectile destroyed.
+    /// </summary>
+    public bool Returnable { get; set; }
+    
+    /// <summary>
+    /// Whether thrown item should be returned to player's inventory upon player leaving location where item was thrown.
+    /// </summary>
+    public bool ReturnOnWarp { get; set; }
+    
+    /// <summary>
+    /// If not <c>null</c>, the angle at which the item should be thrown
+    /// </summary>
     public float? Angle { get; set; }
     
+    /// <summary>
+    /// The associated projectile's instance.
+    /// </summary>
     private CustomProjectile? _projectile;
     
     private ThrowAbilityImpl(string id, AbilityData data) : base(id, data)
     {
-        Returnable = data.Returnable;
-        ReturnOnWarp = data.ReturnOnWarp;
-        ProjectileId = data.ProjectileId!;
-        Angle = data.Angle;
+        if (data.ThrowAbilityData is null)
+        {
+            Log.Error($"Throw ability '{id}' has no throw ability data set.");
+            ProjectileId = "_";
+            return;
+        }
+        ProjectileId = data.ThrowAbilityData.ProjectileId;
+        Returnable = data.ThrowAbilityData.Returnable;
+        ReturnOnWarp = data.ThrowAbilityData.ReturnOnWarp;
+        Angle = data.ThrowAbilityData.Angle;
     }
 
     protected override void OnTrigger(Farmer player, GameLocation location, Vector2 cursorTile, Vector2 playerTile)
     {
         if (!ProjectileDataAsset.Data.TryGetValue(ProjectileId, out var projectileData))
         {
-            Log.Error($"Unknown projectile {ProjectileId}.");
+            Log.Error($"Failed to trigger ability '{Id}': unknown projectile {ProjectileId}.");
             return;
         }
         var item = Game1.player.Items.FirstOrDefault(i => i is not null && i.QualifiedItemId == projectileData.ItemId);
@@ -78,6 +98,12 @@ public class ThrowAbilityImpl : Ability
         return new ThrowAbilityImpl(abilityId, data);
     }
 
+    /// <summary>
+    /// Whenever player warps, clear any thrown item projectiles and debris if <see cref="Returnable"/> or <see cref="ReturnOnWarp"/>
+    /// are set to <c>true</c>.
+    /// </summary>
+    /// <param name="sender">The event sender.</param>
+    /// <param name="e">See <see cref="WarpedEventArgs"/>.</param>
     private void OnWarped_ClearAnyThrownItemInstanceAndReturn(object? sender, WarpedEventArgs e)
     {
         if (!e.IsLocalPlayer) return;

@@ -25,6 +25,7 @@ scarecrow ranges).
 - Renamed following triggers: `MonsterBuffContinuousEffect` to `MonsterBuffEffectTriggered`, `ProjectileMonsterHit` to 
 `ProjectileHitMonster`.
 - `LinkEffectId` argument in `LinkMonster` trigger action no longer accepts `_none` value to remove link.
+- Moved non-default ability type fields into separate classes.
 
 ### Fixed
 

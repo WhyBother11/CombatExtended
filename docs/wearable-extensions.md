@@ -7,11 +7,14 @@ This doc contains general info on the wearables that may now have effects.
 This is not a separate data model per se, but a generic set of fields. Whatever data model it is applicable for, it will
 be mentioned in that data model's fields.
 
-| Field              | Type                 | Description                                                                                                                                                                                |
-|--------------------|----------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `BuffAttributes`   | `BuffAttributesData` | *(Optional)* Used to apply buff attrbiutes when wearing this wearable. This data model is vanilla and is described [here](https://stardewvalleywiki.com/Modding:Buffs) as field `Effects`. |
-| `ActionsOnEquip`   | `List<string>`       | *(Optional)* The list of actions that should be triggered when this wearable is equipped.                                                                                                  |
-| `ActionsOnUnequip` | `List<string>`       | *(Optional)* The list of actions that should be triggered when this wearable is unequipped.                                                                                                |
+| Field                 | Type                      | Description                                                                                                                                                                                                                                    |
+|-----------------------|---------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `BuffAttributes`      | `BuffAttributesData`      | *(Optional)* Used to apply buff attrbiutes when wearing this wearable. This data model is vanilla and is described [here](https://stardewvalleywiki.com/Modding:Buffs) as field `Effects`.                                                     |
+| `ExtraBuffAttributes` | `ExtraBuffAttributesData` | *(Optional)* Used to apply buff attrbiutes added by the mod when wearing this wearable. This data model and is described [here](https://github.com/WhyBother11/CombatExtended/blob/master/docs/buff-extensions.md#extrabuffattributesdata)     |
+| `ActionsOnEquip`      | `List<string>`            | *(Optional)* The list of actions that should be triggered when this wearable is equipped.                                                                                                                                                      |
+| `ActionsOnUnequip`    | `List<string>`            | *(Optional)* The list of actions that should be triggered when this wearable is unequipped.                                                                                                                                                    |
+| `ActionsOnDayStart`   | `List<string>`            | *(Optional)* The list of actions that should be triggered on day started while this wearable is equipped. This is primarily intended for use cases when some effects may be cleared upon day ending (e.g. buffs) and may need to be reapplied. |
+| `ActionsOnDayEnd`     | `List<string>`            | *(Optional)* The list of actions that should be triggered on day ending while this wearable is equipped. This is primarily intended for use cases when you need to clear some effects upon day ending.                                         |
 
 # Rings
 

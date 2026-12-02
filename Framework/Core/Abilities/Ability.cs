@@ -11,38 +11,68 @@ public class Ability
 {
     
     /// <summary>
-    /// Unique id for this ability.
+    /// The unique ID for this ability.
     /// </summary>
     public string Id { get; protected set; }
     
     /// <summary>
-    /// Name that should be displayed for this ability.
+    /// The name that should be displayed for this ability.
     /// </summary>
     public string DisplayName { get; set; }
     
     /// <summary>
-    /// Description for this ability.
+    /// The description for this ability.
     /// </summary>
     public string Description { get; set; }
 
-    public int CooldownTicks { get; private set; }
+    /// <summary>
+    /// The cooldown time, measured in ticks.
+    /// </summary>
+    public int CooldownTicks { get; set; }
     
+    /// <summary>
+    /// The texture used to draw icon for this ability.
+    /// </summary>
     public Texture2D Texture { get; set; }
     
+    /// <summary>
+    /// The sprite index for icon of this ability withing <see cref="Texture"/>.
+    /// </summary>
     public int SpriteIndex { get; set; }
     
+    /// <summary>
+    /// The range that should be displayed while this ability should be highlighted.
+    /// </summary>
     public string? HighlightRangeId { get; set; }
     
+    /// <summary>
+    /// The GSQ condition to execute <see cref="ActionsOnTrigger"/>, if any.
+    /// </summary>
     public string? TriggerActionCondition { get; set; }
 
+    /// <summary>
+    /// The list of trigger actions to execute when this ability is triggered.
+    /// </summary>
     public List<string>? ActionsOnTrigger { get; set; }
 
+    /// <summary>
+    /// The GSQ condition to execute <see cref="ActionsOnCooldownEnd"/>, if any.
+    /// </summary>
     public string? CooldownEndActionCondition { get; set; }
     
+    /// <summary>
+    /// The list of trigger actions to execute when this ability's cooldown is ended.
+    /// </summary>
     public List<string>? ActionsOnCooldownEnd { get; set; }
 
+    /// <summary>
+    /// The elapsed amount of ticks while on cooldown.
+    /// </summary>
     public int CooldownTicksElapsed { get; set; }
 
+    /// <summary>
+    /// Whether this ability's cooldown was handled so it should not be handled again.
+    /// </summary>
     public bool IsCooldownEndHandled { get; private set; } = true;
     
     protected Ability(string id, AbilityData data)
@@ -62,26 +92,23 @@ public class Ability
     }
 
     /// <summary>
-    /// Get affected by this skill tiles.
+    /// Get affected by this ability tiles, so they can be highlighted.
     /// </summary>
-    /// <param name="player">Player instance.</param>
-    /// <param name="location">Location instance.</param>
-    /// <param name="cursorTile">Tile of cursor.</param>
-    /// <param name="playerTile">Tile of player.</param>
-    /// <returns></returns>
+    /// <param name="player">The player instance.</param>
+    /// <param name="location">The player's location.</param>
+    /// <param name="cursorTile">The tile of cursor.</param>
+    /// <param name="playerTile">The tile of player.</param>
+    /// <returns>The set of tiles to highlight.</returns>
     public virtual HashSet<Vector2> GetHighlightedTiles(Farmer player, GameLocation location, Vector2 cursorTile,
-        Vector2 playerTile)
-    {
-        return RangeUtil.GetTilesFromRelative(GetRelativeTiles(), cursorTile, playerTile);
-    }
+        Vector2 playerTile) => RangeUtil.GetTilesFromRelative(GetRelativeTiles(), cursorTile, playerTile);
 
     /// <summary>
-    /// Do effect when this skill is triggered.
+    /// Do ability's effects when this ability is triggered.
     /// </summary>
-    /// <param name="player">Player instance.</param>
-    /// <param name="location">Location instance.</param>
-    /// <param name="cursorTile">Tile of cursor.</param>
-    /// <param name="playerTile">Tile of player.</param>
+    /// <param name="player">The player instance.</param>
+    /// <param name="location">The player's location.</param>
+    /// <param name="cursorTile">The tile of cursor.</param>
+    /// <param name="playerTile">The tile of player.</param>
     public void Trigger(Farmer player, GameLocation location, Vector2 cursorTile, Vector2 playerTile)
     {
         IsCooldownEndHandled = false;
@@ -89,16 +116,70 @@ public class Ability
         OnTrigger(player, location, cursorTile, playerTile);
     }
     
+    /// <summary>
+    /// Raised when this ability is triggered.
+    /// </summary>
+    /// <param name="player">The player instance.</param>
+    /// <param name="location">The player's location.</param>
+    /// <param name="cursorTile">The tile of cursor.</param>
+    /// <param name="playerTile">The tile of player.</param>
     protected virtual void OnTrigger(Farmer player, GameLocation location, Vector2 cursorTile, Vector2 playerTile) {}
 
+    /// <summary>
+    /// End this ability's cooldown.
+    /// </summary>
+    /// <param name="player">The player instance.</param>
+    /// <param name="location">The player's location.</param>
     public void EndCooldown(Farmer player, GameLocation location)
     {
         IsCooldownEndHandled = true;
         OnCooldownEnded(player, location);
     }
     
+    /// <summary>
+    /// Raised when this ability's cooldown is ended, and it's available to be triggered again.
+    /// </summary>
+    /// <param name="player">The player instance.</param>
+    /// <param name="location">The player's location.</param>
     protected virtual void OnCooldownEnded(Farmer player, GameLocation location) {}
 
+    public virtual void DrawInHotbar(SpriteBatch spriteBatch, int x, int y)
+    {
+        const int abilitySize = 16;
+        const float scale = 4f;
+        var abilitySourceRect = Game1.getSourceRectForStandardTileSheet(Texture, SpriteIndex, 
+            abilitySize, abilitySize);
+        spriteBatch.Draw(Texture, new Vector2(x, y), abilitySourceRect, scale: scale);
+        DrawOverlay(spriteBatch, x, y, Color.Red);
+    }
+
+    public virtual void DrawOverlay(SpriteBatch spriteBatch, int x, int y, Color? color = null, float partToFill = -1)
+    {
+        if (IsCooldownEndHandled || color is null) return;
+        const int abilitySize = 16;
+        const int scale = 4;
+        if (partToFill is -1) 
+            partToFill = CooldownPartToFill();
+        var fillHeight = partToFill * abilitySize * scale;
+        var fillPosition = new Vector2(x, y + abilitySize * scale - fillHeight);
+        var rect = new Rectangle((int)fillPosition.X, (int)fillPosition.Y, abilitySize * scale, (int) Math.Ceiling(fillHeight));
+        spriteBatch.Draw(Game1.staminaRect, rect, color.Value * 0.5f);
+    }
+    
+    private float CooldownPartToFill() => 1 - (float)CooldownTicksElapsed / CooldownTicks;
+    
+    private HashSet<ParsedVector> GetRelativeTiles()
+    {
+        if (HighlightRangeId is null || !RangeDataAsset.Exists(HighlightRangeId)) return new HashSet<ParsedVector>();
+        return RangeBuilder.BuildRange(HighlightRangeId, RangeDataAsset.Data[HighlightRangeId]);
+    }
+
+    /// <summary>
+    /// Create ability instance from its data, as specified by <paramref name="abilityId"/>.
+    /// </summary>
+    /// <param name="abilityId">The ID of ability defined in the data.</param>
+    /// <returns>The created <see cref="Ability"/> instance.</returns>
+    /// <exception cref="ArgumentException"><paramref name="abilityId"/> is not present in the data.</exception>
     public static Ability Create(string abilityId)
     {
         if (!AbilityDataAsset.Data.TryGetValue(abilityId, out var abilityData))
@@ -119,11 +200,5 @@ public class Ability
     public static void RegisterCustom(string abilityId, Func<AbilityData, Ability> factory)
     {
         CustomDataAbilityFactories[abilityId] = factory;
-    }
-
-    private HashSet<ParsedVector> GetRelativeTiles()
-    {
-        if (HighlightRangeId is null || !RangeDataAsset.Exists(HighlightRangeId)) return new HashSet<ParsedVector>();
-        return RangeBuilder.BuildRange(HighlightRangeId, RangeDataAsset.Data[HighlightRangeId]);
     }
 }

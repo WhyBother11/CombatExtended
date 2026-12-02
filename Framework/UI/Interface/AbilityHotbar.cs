@@ -5,6 +5,7 @@ using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
 using StardewValley.Menus;
+using Utility = CombatExtended.Framework.Util.Utility;
 
 namespace CombatExtended.Framework.UI.Interface;
 
@@ -19,7 +20,6 @@ public class AbilityHotbar : IClickableMenu
     private const int AbilityPositionDelta = (Size - AbilitySize)/2;
 
     private const int ScaledSize = Size * 4;
-    private const int ScaledAbilitySize = AbilitySize * 4;
     private const int ScaledAbilityPositionDelta = AbilityPositionDelta * 4;
     
     private const float HotbarHeightRatio = 0.6f;
@@ -123,23 +123,9 @@ public class AbilityHotbar : IClickableMenu
     {
         var yIndex = index % _rowAmount;
         var position = new Vector2(xPositionOnScreen + xOffset, yPositionOnScreen + yIndex * ScaledSize);
-        b.Draw(DrawUtil.ModCursorsTexture, position, new Rectangle(index == Selected ? 96 + Size : 96, 0, Size, Size), 
+        b.Draw(Utility.ModCursorsTexture, position, new Rectangle(index == Selected ? 96 + Size : 96, 0, Size, Size), 
             Color.White, scale: 4f);
-        var abilityPosition = new Vector2(position.X + ScaledAbilityPositionDelta, position.Y + ScaledAbilityPositionDelta);
-        var abilitySourceRect = Game1.getSourceRectForStandardTileSheet(ability.Texture, ability.SpriteIndex,
-            AbilitySize, AbilitySize);
-        b.Draw(ability.Texture, abilityPosition, abilitySourceRect, scale: 4f);
-
-        if (ability.IsCooldownEndHandled) return;
-        var shouldHandleDuration = ability is ContinuousAbility { IsActive: true };
-        var color = shouldHandleDuration ? Color.Green : Color.Red;
-        var partToFill = shouldHandleDuration && ability is ContinuousAbility continuousAbility
-            ? GetDurationPartToFill(continuousAbility)
-            : GetCooldownPartToFill(ability);
-        var fillHeight = partToFill * ScaledAbilitySize;
-        var fillPosition = new Vector2(abilityPosition.X, abilityPosition.Y + ScaledAbilitySize - fillHeight);
-        var rect = new Rectangle((int)fillPosition.X, (int)fillPosition.Y, ScaledAbilitySize, (int) Math.Ceiling(fillHeight));
-        b.Draw(Game1.staminaRect, rect, color * 0.5f);
+        ability.DrawInHotbar(b, (int)(position.X + ScaledAbilityPositionDelta), (int)(position.Y + ScaledAbilityPositionDelta));
     }
 
     public static void Register()
@@ -153,22 +139,6 @@ public class AbilityHotbar : IClickableMenu
         Helper.Events.GameLoop.UpdateTicked += EventHandlers.OnUpdateTicked_RecalculateHighlightedTiles;
         Helper.Events.GameLoop.ReturnedToTitle += (_, _) => { _hotbar = null; };
         Helper.Events.GameLoop.DayEnding += (_, _) => { _hotbar = null; };
-    }
-
-    private static float GetCooldownPartToFill(Ability ability)
-    {
-        var cooldownTicks = ability.CooldownTicks;
-        if (AbilityManager.CooldownTicksOverrides.TryGetValue(ability.Id, out var cooldownTicksOverride))
-            cooldownTicks = cooldownTicksOverride;
-        return 1 - (float)ability.CooldownTicksElapsed / cooldownTicks;
-    }
-    
-    private static float GetDurationPartToFill(ContinuousAbility continuousAbility)
-    {
-        var durationTicks = continuousAbility.DurationTicks;
-        if (AbilityManager.DurationTicksOverrides.TryGetValue(continuousAbility.Id, out var durationTicksOverride))
-            durationTicks = durationTicksOverride;
-        return 1 - (float)continuousAbility.DurationTicksElapsed / durationTicks;
     }
     
     private static class EventHandlers

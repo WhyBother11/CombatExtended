@@ -9,6 +9,7 @@ using StardewModdingAPI.Events;
 using StardewValley;
 using StardewValley.Menus;
 using StardewValley.Monsters;
+using Utility = CombatExtended.Framework.Util.Utility;
 
 namespace CombatExtended.Framework.UI.Interface;
 
@@ -102,7 +103,7 @@ public class MonsterInfoMenu : IClickableMenu
 
     private void DrawResistances(SpriteBatch b, SpriteFont font, ref int x, ref int y, int maxWidth)
     {
-        var resistanceTexture = DrawUtil.ModCursorsTexture;
+        var resistanceTexture = Utility.ModCursorsTexture;
         foreach (var t in SortedDamageTypes)
         {
             var (id, damageType) = t;
@@ -130,7 +131,7 @@ public class MonsterInfoMenu : IClickableMenu
     private static void DrawMonsterSpriteSubsectionTextureBox(SpriteBatch b, int xOffset, int yOffset,
         int boxWidth, int boxHeight)
     {
-        var textureBox = DrawUtil.ModCursorsTexture;
+        var textureBox = Utility.ModCursorsTexture;
         const float scale = 3f;
         const int textureBoxSize = 32;
         // top left corner

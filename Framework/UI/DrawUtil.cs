@@ -4,109 +4,14 @@ using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
 using StardewValley.GameData.Buffs;
+using Utility = CombatExtended.Framework.Util.Utility;
 
 namespace CombatExtended.Framework.UI;
 
 public static class DrawUtil
 {
-    
-    private static Texture2D? _cursorsTexture;
-    private static Texture2D CursorsTexture => _cursorsTexture ??= 
-        Helper.GameContent.Load<Texture2D>(Path.Combine("LooseSprites", "Cursors"));
-    
-    private static Texture2D? _modCursorsTexture;
-    public static Texture2D ModCursorsTexture => _modCursorsTexture ??=
-        Helper.ModContent.Load<Texture2D>("assets/cursors.png");
-    
-    public const int DigitWidth = 5;
-    public const int DigitHeight = 7;
 
     public const int TooltipWidth = 260;
-
-    public static void DrawNumber(this SpriteBatch batch, char number, Vector2 position, float scale)
-    {
-        var num = int.Parse(number.ToString());
-        batch.Draw(
-            texture: CursorsTexture,
-            position: position,
-            sourceRectangle: new Rectangle(368 + num * DigitWidth, 56, DigitWidth, DigitHeight),
-            scale: scale
-        );
-    }
-    
-    /// <summary>
-    /// Utility call to <see cref="SpriteBatch.Draw(Texture2D, Vector2, Rectangle?, Color, float, Vector2, float, SpriteEffects, float"/> with most arguments with default values.
-    /// </summary>
-    /// <param name="batch">Sprite batch that should be drawn upon.</param>
-    /// <param name="texture">See aforementioned method.</param>
-    /// <param name="position">See aforementioned method.</param>
-    /// <param name="sourceRectangle">See aforementioned method.</param>
-    /// <param name="color">See aforementioned method.</param>
-    /// <param name="rotation">See aforementioned method.</param>
-    /// <param name="origin">See aforementioned method.</param>
-    /// <param name="scale">See aforementioned method.</param>
-    /// <param name="effects">See aforementioned method.</param>
-    /// <param name="layerDepth">See aforementioned method.</param>
-    public static void Draw(
-        this SpriteBatch batch,
-        Texture2D texture,
-        Vector2 position,
-        Rectangle? sourceRectangle,
-        Color? color = null,
-        float rotation = 0f,
-        Vector2? origin = null,
-        float scale = 1f,
-        SpriteEffects? effects = null,
-        float layerDepth = 1f)
-    {
-        batch.Draw(
-            texture,
-            position,
-            sourceRectangle,
-            color ?? Color.White,
-            rotation,
-            origin ?? Vector2.Zero,
-            scale,
-            effects ?? SpriteEffects.None,
-            layerDepth);
-    }
-    
-    /// <summary>
-    /// Utility call to <see cref="SpriteBatch.Draw(Texture2D, Vector2, Rectangle?, Color, float, Vector2, Vector2, SpriteEffects, float"/> with most arguments with default values.
-    /// </summary>
-    /// <param name="batch">Sprite batch that should be drawn upon.</param>
-    /// <param name="texture">See aforementioned method.</param>
-    /// <param name="position">See aforementioned method.</param>
-    /// <param name="sourceRectangle">See aforementioned method.</param>
-    /// <param name="color">See aforementioned method.</param>
-    /// <param name="rotation">See aforementioned method.</param>
-    /// <param name="origin">See aforementioned method.</param>
-    /// <param name="scale">See aforementioned method.</param>
-    /// <param name="effects">See aforementioned method.</param>
-    /// <param name="layerDepth">See aforementioned method.</param>
-    public static void Draw(
-        this SpriteBatch batch,
-        Texture2D texture,
-        Vector2 position,
-        Rectangle? sourceRectangle,
-        Color? color = null,
-        float rotation = 0f,
-        Vector2? origin = null,
-        Vector2? scale = null,
-        SpriteEffects? effects = null,
-        float layerDepth = 1f)
-    {
-        batch.Draw(
-            texture,
-            position,
-            sourceRectangle,
-            color ?? Color.White,
-            rotation,
-            origin ?? Vector2.Zero,
-            scale ?? Vector2.One,
-            effects ?? SpriteEffects.None,
-            layerDepth);
-    }
 
     #region BuffTooltipIcons
     public static Rectangle? GetRectangleForBuff(BuffType type)
@@ -160,12 +65,12 @@ public static class DrawUtil
             BuffType.CriticalPowerMultiplier => Game1.mouseCursors,
             BuffType.Immunity => Game1.mouseCursors,
             BuffType.CriticalChanceMultiplier => Game1.mouseCursors,
-            BuffType.AttackMultiplier => ModCursorsTexture,
-            BuffType.WeaponPrecisionMultiplier => ModCursorsTexture,
+            BuffType.AttackMultiplier => Utility.ModCursorsTexture,
+            BuffType.WeaponPrecisionMultiplier => Utility.ModCursorsTexture,
             // extra
-            BuffType.ArmourClass => ModCursorsTexture,
-            BuffType.FlatCritChanceMultiplier => ModCursorsTexture,
-            BuffType.FlatCritPowerMultiplier => ModCursorsTexture,
+            BuffType.ArmourClass => Utility.ModCursorsTexture,
+            BuffType.FlatCritChanceMultiplier => Utility.ModCursorsTexture,
+            BuffType.FlatCritPowerMultiplier => Utility.ModCursorsTexture,
             _ => null
         };
     }
