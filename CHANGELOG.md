@@ -15,6 +15,7 @@ performed, respectively.
 - `MonsterInfoMenu` for UI element with detailed info on monster stats, including added by the mod, its resistances and tags.
 - `RingExtensionData`, `HatExtensionData`, `BootsExtensionData`, `ShirtExtensionData`, `PantsExtensionData` data assets 
 to extend wearables, as well as `HAS_EQUIPPED` game state query to check player's equipped items.
+- `RepeatAction` trigger action to execute repeatable actions, and `StopRepeatAction` to stop them.
 
 ### Changed
 
@@ -26,6 +27,7 @@ scarecrow ranges).
 `ProjectileHitMonster`.
 - `LinkEffectId` argument in `LinkMonster` trigger action no longer accepts `_none` value to remove link.
 - Moved non-default ability type fields into separate classes.
+- Renamed `ArmourClass` to `ArmorClass` in data models where applicable for consistency (still hate armor class but alas).
 
 ### Fixed
 

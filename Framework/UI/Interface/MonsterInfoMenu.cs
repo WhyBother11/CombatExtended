@@ -180,10 +180,14 @@ public class MonsterInfoMenu : IClickableMenu
             if (!Context.IsPlayerFree) return;
             if (!Config.ShowMonsterInfoMenuKey.AnyEquals(e.Button)) return;
             var cursorTile = Helper.Input.GetCursorPosition().Tile;
-            var (monster, _) = GetEligibleMonsters(cursorTile)
+            var monsterInfo = GetEligibleMonsters(cursorTile)
                 .Select(m => (m, m.Tile))
-                .MinBy(monsterInfo => Vector2.DistanceSquared(monsterInfo.Tile, cursorTile));
-            Game1.activeClickableMenu = new MonsterInfoMenu(monster);
+                .ToList();
+            if (monsterInfo.Any())
+            {
+                var (monster, _) = monsterInfo.MinBy(m => Vector2.DistanceSquared(m.Tile, cursorTile));
+                Game1.activeClickableMenu = new MonsterInfoMenu(monster);
+            }
         }
 
         private static IEnumerable<Monster> GetEligibleMonsters(Vector2 tile)

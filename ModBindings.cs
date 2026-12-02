@@ -40,7 +40,7 @@ public static class ModBindings
     
     public static ActionPointManager ActionPointManager => ActionPointManager.Instance;
     
-    public static CooldownManager CooldownManager => CooldownManager.Instance;
+    public static MiscActionManager MiscActionManager => MiscActionManager.Instance;
     
     public static SequenceOrchestratorManager SequenceOrchestratorManager => SequenceOrchestratorManager.Instance;
     

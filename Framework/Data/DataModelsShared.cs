@@ -22,7 +22,7 @@ public class MonsterAttributesData
     public float? StunTime;
     
     [ContentSerializer(Optional = true)] 
-    public float? ArmourClass;
+    public float? ArmorClass;
 
     [ContentSerializer(Optional = true)] 
     public float? Speed;
@@ -89,7 +89,7 @@ public class WearableExtensionData
 public class ExtraBuffAttributesData
 {
     [ContentSerializer(Optional = true)] 
-    public float ArmourClass = 0;
+    public float ArmorClass = 0;
 
     [ContentSerializer(Optional = true)] 
     public float FlatCriticalChance = 0;

@@ -7,7 +7,7 @@
     "config.option.use-ability-key": "Клавиши использования способности",
     "config.option.use-ability-key.toolptip": "Комбинации клавиш для использования способности.",
     // strings //
-    "string.buff.armour-class.description": "+{0} Класс брони",
+    "string.buff.armor-class.description": "+{0} Класс брони",
     /// monster info menu ///
     "string.mi-menu.stats.hp": "Здоровье: {0}",
     "string.mi-menu.stats.max-hp": "Макс. здоровье: {0}",

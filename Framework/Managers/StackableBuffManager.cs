@@ -182,7 +182,7 @@ public class StackableBuffManager
         {
             var resultExtraAttributes = new ExtraBuffAttributesData
             {
-                ArmourClass = extraAttributes.ArmourClass * effectiveStacks,
+                ArmorClass = extraAttributes.ArmorClass * effectiveStacks,
                 FlatCriticalChance = extraAttributes.FlatCriticalChance * effectiveStacks,
                 FlatCriticalMultiplier = extraAttributes.FlatCriticalMultiplier * effectiveStacks,
             };

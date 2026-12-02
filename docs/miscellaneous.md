@@ -38,9 +38,10 @@ Used to make actions have cooldown without requiring use of abilities. `Id` is u
 
 Format: `WhyBother11.CombatExtended_DelayedAction <%Delay> <Action>`
 
-Used to execute action after some delay. `Delay` specifies delay time in seconds. `Action` is trigger action that should
-be run after `Delay` seconds passed. This action passes its context to `Action` (that is, if used in `Monster context` any
-`Action` will receive `Monster context` as well).
+Used to execute action after some delay. `Sequence aware` trigger action, the following actions will be executed after
+`Action` was executed. `Delay` specifies delay time in seconds. `Action` is trigger action that should be run after `Delay` 
+seconds passed. This action passes its context to `Action` (that is, if used in `Monster context` any `Action` will receive 
+`Monster context` as well).
 
 ### `WhyBother11.CombatExtended_DragMonster`
 

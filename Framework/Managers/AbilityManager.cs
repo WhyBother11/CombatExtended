@@ -55,7 +55,6 @@ public class AbilityManager
     {
         PerScreenInstance.Value = new AbilityManager();
         Helper.Events.GameLoop.UpdateTicked += PerScreenInstance.Value.OnUpdateTicked_UpdateAbilities;
-        Event.OnWeaponSwitched += PerScreenInstance.Value.OnWeaponSwitched;
         Event.OnWeaponEquipped += PerScreenInstance.Value.OnWeaponEquipped;
         Event.OnWeaponUnequipped += PerScreenInstance.Value.OnWeaponUnequipped;
     }
@@ -63,7 +62,6 @@ public class AbilityManager
     public static void Unregister()
     {
         Helper.Events.GameLoop.UpdateTicked -= PerScreenInstance.Value.OnUpdateTicked_UpdateAbilities;
-        Event.OnWeaponSwitched -= PerScreenInstance.Value.OnWeaponSwitched;
         Event.OnWeaponEquipped -= PerScreenInstance.Value.OnWeaponEquipped;
         Event.OnWeaponUnequipped -= PerScreenInstance.Value.OnWeaponUnequipped;
     }
@@ -213,8 +211,9 @@ public class AbilityManager
             farmerContinuousAbility.DurationTicks = durationTicks;
     }
 
-    private void OnWeaponEquipped()
+    private void OnWeaponEquipped(object? sender, WeaponEquippedEventArgs e)
     {
+        _weapon = e.Equipped;
         if (PreviousWeaponAbilities.TryGetValue(_weapon!.ItemId, out var abilities))
         {
             // weapon still has tracked data, restore it
@@ -236,13 +235,7 @@ public class AbilityManager
         AbilityHotbar.Hotbar().NotifyAbilitiesUpdated();
     }
 
-    private void OnWeaponEquipped(object? sender, WeaponEquippedEventArgs e)
-    {
-        _weapon = e.Equipped;
-        OnWeaponEquipped();
-    }
-
-    private void OnWeaponUnequipped()
+    private void OnWeaponUnequipped(object? sender, WeaponUnequippedEventArgs e)
     {
         foreach (var continuousAbility in WeaponAbilities.Values.OfType<ContinuousAbility>())
         {
@@ -256,22 +249,9 @@ public class AbilityManager
         }
         // save to track cooldowns
         PreviousWeaponAbilities[_weapon!.ItemId] = WeaponAbilities;
-    }
-    
-    private void OnWeaponUnequipped(object? sender, WeaponUnequippedEventArgs e)
-    {
-        //PreviousWeaponAbilities[e.Unequipped.ItemId] = WeaponAbilities;
-        OnWeaponUnequipped();
         WeaponAbilities = new Dictionary<string, Ability>();
         _weapon = null;
         AbilityHotbar.Hotbar().NotifyAbilitiesUpdated();
-    }
-    
-    private void OnWeaponSwitched(object? sender, WeaponSwitchedEventArgs e)
-    {
-        OnWeaponUnequipped();
-        _weapon = e.Equipped;
-        OnWeaponEquipped();
     }
 
     private void OnUpdateTicked_UpdateAbilities(object? sender, UpdateTickedEventArgs e)

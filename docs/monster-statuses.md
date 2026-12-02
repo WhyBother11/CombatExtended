@@ -28,7 +28,7 @@ This is a dictionary with key being monster status ID and value being data model
 | `Health`         | `float`                          | *(Optional)* How many health points should be added to the monster. Applied after `MaxHealth`.                                                 |
 | `MaxHealth`      | `float`                          | *(Optional)* How much should monster's maximum health be increased.                                                                            |
 | `MissChance`     | `float`                          | *(Optional)* How much should monster's miss chance (how often can weapon attack miss when hitting this monster) be increased.                  |
-| `ArmourClass`    | `float`                          | *(Optional)* How much should monster's armour class be increased.                                                                              |
+| `ArmorClass`     | `float`                          | *(Optional)* How much should monster's armor class be increased.                                                                               |
 | `Weight`         | `float`                          | *(Optional)* How much should monster's weight be increased.                                                                                    |
 | `StunTime`       | `float`                          | *(Optional)* How long (in milliseconds) should the monster be stunned. Can be set to `-2` for indefinite time until monster status is removed. |
 | `Speed`          | `float`                          | *(Optional)* How much should monster's speed be increased.                                                                                     |
@@ -51,3 +51,44 @@ This is a dictionary with key being monster status ID and value being data model
 | `Id`         | `string` | The unique ID of this entry with the list.                                                                                                                                                                                                                                               |
 | `DamageType` | `string` | The damage type from `Mods/WhyBother11.CombatExtended/DamageTypes` for which monster's resistance should be altered.                                                                                                                                                                     |
 | `Delta`      | `float`  | How much monster's resistance should be increased. From the lowest to highest, it is: `Vulnerable`, `Sensitive`, `Normal`, `Enduring`, `Resistant`, `Immune`, meaning that delta `-2` will change resistance from `Resistant` to `Normal`. Altering `Immune` resistance takes no effect. |
+
+Example:
+
+```json
+{
+    "Changes": [
+        {
+            "Action": "EditData",
+            "Target": "Mods/WhyBother11.CombatExtended/MonsterBuffs",
+            "Entries": {
+                "{{ModID}}_YourMonsterBuff": {
+                    "DisplayName": "Example",
+                    "Description": "ExampleMonsterStatus",
+                    "DoEffectEverySec": 2,
+                    "TemporaryAnimatedSprites": [
+                        "{{ModID}}_TAS"
+                    ],
+                    "Condition": "!WhyBother11.CombatExtended_MONSTER_HAS_TAG PosionResistant",
+                    "Attributes": {
+                        "Resilience": -2,
+                        "Speed": -1
+                    },
+                    "Effects": {
+                        "DamageData": [
+                            {
+                                "Id": "PoisonDamage",
+                                "DamageType": "Poison",
+                                "Damage": 5,
+                                "MaxDamage": 10
+                            }
+                        ]
+                    },
+                    "ContextTags": [
+                        "cool_status"
+                    ]
+                }
+            }
+        }
+    ]
+}
+```

@@ -1,6 +1,6 @@
+using CombatExtended.Framework.Core.Buffs;
 using CombatExtended.Framework.Data.Damage;
 using CombatExtended.Framework.Data.Player.Items;
-using CombatExtended.Framework.Events.Args;
 using CombatExtended.Framework.Util;
 using HarmonyLib;
 using Microsoft.Xna.Framework.Graphics;
@@ -9,7 +9,6 @@ using StardewModdingAPI.Utilities;
 using StardewValley;
 using StardewValley.ItemTypeDefinitions;
 using StardewValley.Tools;
-using Utility = CombatExtended.Framework.Util.Utility;
 
 namespace CombatExtended.Framework.Core.Weapons;
 
@@ -30,9 +29,6 @@ public static class WeaponStateEnabler
     
     public static void Register()
     {
-        Event.OnWeaponEquipped += OnWeaponEquipped_RaiseActions;
-        Event.OnWeaponUnequipped += OnWeaponUnequipped_RaiseActions;
-        Event.OnWeaponSwitched += OnWeaponSwitched_RaiseActions;
         Helper.Events.Player.InventoryChanged += OnInventoryChanged_ApplyOrRestoreWeaponStates;
         Helper.Events.GameLoop.DayEnding += (_, _) => { CleanUp(); };
         Helper.Events.GameLoop.ReturnedToTitle += (_, _) => { CleanUp(); };
@@ -69,6 +65,7 @@ public static class WeaponStateEnabler
             weapon.critChance.Value = stateData.CritChance.Value;
         if (stateData.CritMultiplier is not null)
             weapon.critMultiplier.Value = stateData.CritMultiplier.Value;
+        BuffExtensionEnabler.RecalculateExtraBuffAttributes();
     }
 
     /// <summary>
@@ -88,6 +85,7 @@ public static class WeaponStateEnabler
         weapon.addedAreaOfEffect.Value = data.AreaOfEffect;
         weapon.critChance.Value = data.CritChance;
         weapon.critMultiplier.Value = data.CritMultiplier;
+        BuffExtensionEnabler.RecalculateExtraBuffAttributes();
     }
     
     public static List<DamageTypeWeaponExtensionData> GetExtraDamageTypesWithState(string weaponId)
@@ -129,26 +127,6 @@ public static class WeaponStateEnabler
     {
         CurrentStates.Remove(weaponId);
         CachedOverrideTextures.Remove(weaponId);
-    }
-
-    private static void OnWeaponEquipped_RaiseActions(object? sender, WeaponEquippedEventArgs e)
-    {
-        if (WeaponExtensionDataAsset.Data.TryGetValue(e.Equipped.ItemId, out var data))
-            data.ActionsOnEquip.ForEach(action => Utility.RunAndLogAction(action, $"weapon '{e.Equipped.ItemId}'"));
-    }
-    
-    private static void OnWeaponUnequipped_RaiseActions(object? sender, WeaponUnequippedEventArgs e)
-    {
-        if (WeaponExtensionDataAsset.Data.TryGetValue(e.Unequipped.ItemId, out var data))
-            data.ActionsOnUnequip.ForEach(action => Utility.RunAndLogAction(action, $"weapon '{e.Unequipped.ItemId}'"));
-    }
-
-    private static void OnWeaponSwitched_RaiseActions(object? sender, WeaponSwitchedEventArgs e)
-    {
-        if (WeaponExtensionDataAsset.Data.TryGetValue(e.Equipped.ItemId, out var data))
-            data.ActionsOnEquip.ForEach(action => Utility.RunAndLogAction(action, $"weapon '{e.Equipped.ItemId}'"));
-        if (WeaponExtensionDataAsset.Data.TryGetValue(e.Unequipped.ItemId, out data))
-            data.ActionsOnUnequip.ForEach(action => Utility.RunAndLogAction(action, $"weapon '{e.Unequipped.ItemId}'"));
     }
 
     /// <summary>

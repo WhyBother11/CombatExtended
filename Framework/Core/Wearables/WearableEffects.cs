@@ -24,7 +24,8 @@ public class WearableEffects
         foreach (var equippedItem in Game1.player.GetEquippedItems())
         {
             var data = WearableTypeFacade.GetExtensionData(equippedItem);
-            data?.ActionsOnDayStart.ForEach(action => Utility.RunAndLogAction(action, $"ring '{equippedItem.ItemId}'"));
+            data?.ActionsOnDayStart.ForEach(action => Utility.RunAndLogAction(
+                action, $"wearable '{equippedItem.QualifiedItemId}'"));
         }
     }
 
@@ -33,7 +34,8 @@ public class WearableEffects
         foreach (var equippedItem in Game1.player.GetEquippedItems())
         {
             var data = WearableTypeFacade.GetExtensionData(equippedItem);
-            data?.ActionsOnDayEnd.ForEach(action => Utility.RunAndLogAction(action, $"ring '{equippedItem.ItemId}'"));
+            data?.ActionsOnDayEnd.ForEach(action => Utility.RunAndLogAction(
+                action, $"wearable '{equippedItem.QualifiedItemId}'"));
         }
     }
     
@@ -42,7 +44,8 @@ public class WearableEffects
     private static void Item_onEquip_Postfix(Item __instance)
     {
         var data = WearableTypeFacade.GetExtensionData(__instance);
-        data?.ActionsOnEquip.ForEach(action => Utility.RunAndLogAction(action, $"ring '{__instance.ItemId}'"));
+        data?.ActionsOnEquip.ForEach(action => Utility.RunAndLogAction(
+            action, $"wearable '{__instance.QualifiedItemId}'"));
     }
     
     [HarmonyPostfix]
@@ -50,7 +53,8 @@ public class WearableEffects
     private static void Item_onUnequip_Postfix(Item __instance)
     {
         var data = WearableTypeFacade.GetExtensionData(__instance);
-        data?.ActionsOnUnequip.ForEach(action => Utility.RunAndLogAction(action, $"ring '{__instance.ItemId}'"));
+        data?.ActionsOnUnequip.ForEach(action => Utility.RunAndLogAction(
+            action, $"wearable '{__instance.QualifiedItemId}'"));
     }
 
     [HarmonyPrefix]
@@ -60,6 +64,6 @@ public class WearableEffects
         var data = WearableTypeFacade.GetExtensionData(__instance);
         if (data?.BuffAttributes is not null) 
             effects.Add(new BuffEffects(data.BuffAttributes));
-        BuffExtensionEnabler.RecalculateExtraBuffAttributes(Game1.player);
+        BuffExtensionEnabler.RecalculateExtraBuffAttributes();
     }
 }

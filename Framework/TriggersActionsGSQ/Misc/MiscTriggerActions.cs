@@ -25,9 +25,9 @@ public static class MiscTriggerActions
             !ArgUtility.TryGetFloat(args, 2, out var time, out error) ||
             !ArgUtility.TryGet(args, 3, out var action, out error))
             return false;
-        if (!CooldownManager.Timers.TryGetValue(id, out _))
+        if (!MiscActionManager.CooldownTimers.TryGetValue(id, out _))
         {
-            CooldownManager.Add(id, time);
+            MiscActionManager.RegisterCooldownAction(id, time);
             if (!TriggerActionManager.TryRunAction(action, out error, out _))
                 return false;
         }
@@ -35,7 +35,9 @@ public static class MiscTriggerActions
     }
     
     [TriggerAction]
-    private static bool DelayedAction(string[] args, TriggerActionContext ctx, out string error)
+    [SequenceAware]
+    private static bool DelayedAction(string[] args, TriggerActionContext ctx, SequenceOrchestrator? orchestrator,
+        out string error)
     {
         if (!ArgUtility.TryGetFloat(args, 1, out var delay, out error) ||
             !ArgUtility.TryGet(args, 2, out var action, out error))
@@ -47,8 +49,29 @@ public static class MiscTriggerActions
                 {
                     Log.Error($"Failed to run action: {action}, error: {delayedError}", exception);
                 }
+                orchestrator?.NotifyEnded();
             }, delay.ToMilliseconds()
         );
+        return true;
+    }
+
+    [TriggerAction]
+    private static bool RepeatAction(string[] args, TriggerActionContext ctx, out string error)
+    {
+        if (!ArgUtility.TryGet(args, 1, out var id, out error) ||
+            !ArgUtility.TryGetFloat(args, 2, out var repeatTime, out error) ||
+            !ArgUtility.TryGet(args, 3, out var action, out error))
+            return false;
+        MiscActionManager.RegisterRepeatAction(id, repeatTime, action);
+        return true;
+    }
+    
+    [TriggerAction]
+    private static bool StopRepeatAction(string[] args, TriggerActionContext ctx, out string error)
+    {
+        if (!ArgUtility.TryGet(args, 1, out var id, out error))
+            return false;
+        MiscActionManager.UnregisterRepeatAction(id);
         return true;
     }
 

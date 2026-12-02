@@ -1,7 +1,9 @@
 using System.Runtime.CompilerServices;
+using CombatExtended.Framework.Core.Weapons;
 using CombatExtended.Framework.Core.Wearables;
 using CombatExtended.Framework.Data;
 using CombatExtended.Framework.Data.Player;
+using CombatExtended.Framework.Data.Player.Items;
 using CombatExtended.Framework.Util;
 using HarmonyLib;
 using Microsoft.Xna.Framework;
@@ -12,6 +14,7 @@ using StardewValley.Buffs;
 using StardewValley.Extensions;
 using StardewValley.GameData.Objects;
 using StardewValley.Menus;
+using StardewValley.Tools;
 using Utility = CombatExtended.Framework.Util.Utility;
 
 namespace CombatExtended.Framework.Core.Buffs;
@@ -37,7 +40,7 @@ public static class BuffExtensionEnabler
             spriteIndex: 0,
             value: buff => GetBuffArmourClass(buff),
             description: value => 
-                string.Format(Helper.Translation.Get("string.buff.armour-class.description"), 
+                string.Format(Helper.Translation.Get("string.buff.armor-class.description"), 
                 (int) value)
             ));
         Helper.Events.GameLoop.DayEnding += (_, _) =>
@@ -75,16 +78,26 @@ public static class BuffExtensionEnabler
     /// <summary>
     /// Recalculate all sources of extra buff attributes except from applied buffs (in other words, wearables).
     /// </summary>
-    public static void RecalculateExtraBuffAttributes(Farmer player)
+    public static void RecalculateExtraBuffAttributes()
     {
         var result = new ExtraBuffAttributes();
+        var player = Game1.player;
         foreach (var equippedItem in player.GetEquippedItems())
         {
             var data = WearableTypeFacade.GetExtensionData(equippedItem);
             if (data?.ExtraBuffAttributes is null) continue;
-            result.ArmourClass += (int)data.ExtraBuffAttributes.ArmourClass;
+            result.ArmourClass += (int)data.ExtraBuffAttributes.ArmorClass;
             result.FlatCritChance += data.ExtraBuffAttributes.FlatCriticalChance;
             result.FlatCritMultiplier += data.ExtraBuffAttributes.FlatCriticalMultiplier;
+        }
+
+        if (Utility.TryGetCurrentWeapon(out var weapon) && 
+            WeaponExtensionDataAsset.Data.TryGetValue(weapon.ItemId, out var weaponData))
+        {
+            var state = WeaponStateEnabler.GetWeaponState(weapon.ItemId);
+            if (state is WeaponStateEnabler.DefaultState)
+                result.ArmourClass += weaponData.ArmorClass;
+            else result.ArmourClass += WeaponStateEnabler.GetWeaponStateData(weapon.ItemId, state).ArmorClass ?? 0;
         }
         ExtraBuffAttributesValue.Value = result;
     }
@@ -172,7 +185,7 @@ public static class BuffExtensionEnabler
         }
         if (buff.customFields.TryGetValue(BuffCustomFieldsArmourClassKey, out var value))
         {
-            buff.AddExtraBuffEffects(new ExtraBuffAttributesData { ArmourClass = float.Parse(value) });
+            buff.AddExtraBuffEffects(new ExtraBuffAttributesData { ArmorClass = float.Parse(value) });
         }
         if (buff.customFields.TryGetValue(BuffCustomFieldsFlatCritChanceKey, out value))
         {

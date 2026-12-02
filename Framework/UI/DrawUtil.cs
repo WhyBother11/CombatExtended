@@ -98,7 +98,7 @@ public static class DrawUtil
             BuffType.AttackMultiplier => string.Format(Helper.Translation.Get("string.item-hover.attack-mult"), value),
             BuffType.WeaponPrecisionMultiplier => string.Format(Helper.Translation.Get("string.item-hover.weapon-precision"), value),
             // extra
-            BuffType.ArmourClass => string.Format(Helper.Translation.Get("string.item-hover.armour-class"), value),
+            BuffType.ArmourClass => string.Format(Helper.Translation.Get("string.item-hover.armor-class"), value),
             BuffType.FlatCritChanceMultiplier => string.Format(Helper.Translation.Get("string.item-hover.flat-crit-chance"), value),
             BuffType.FlatCritPowerMultiplier => string.Format(Helper.Translation.Get("string.item-hover.flat-crit-mult"), value),
             _ => null

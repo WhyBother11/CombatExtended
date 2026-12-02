@@ -42,7 +42,7 @@ dictionary with key being monster buff ID and value being data model described b
 | `MissChance`     | `float`                          | *(Optional)* How much should monster's miss chance (how often can weapon attack miss when hitting this monster) be increased.                                                   |
 | `StunTime`       | `float`                          | *(Optional)* How long (in seconds) should the monster be stunned. Can be set to `-2` for indefinite time until monster buff is removed.                                         |
 | `Speed`          | `float`                          | *(Optional)* How much should monster's speed be increased.                                                                                                                      |
-| `ArmourClass`    | `float`                          | *(Optional)* How much should monster's [armour class](https://github.com/WhyBother11/CombatExtended/blob/master/docs/monster-extensions.md#monsterextensiondata) be increased.  |
+| `ArmorClass`     | `float`                          | *(Optional)* How much should monster's [armor class](https://github.com/WhyBother11/CombatExtended/blob/master/docs/monster-extensions.md#monsterextensiondata) be increased.   |
 | `Weight`         | `float`                          | *(Optional)* How much should monster's [weight](https://github.com/WhyBother11/CombatExtended/blob/master/docs/monster-extensions.md#monsterextensiondata) be increased.        |
 | `HitMissRate`    | `float`                          | *(Optional)* How much should monster's [hit miss rate](https://github.com/WhyBother11/CombatExtended/blob/master/docs/monster-extensions.md#monsterextensiondata) be increased. |
 | `DamageData`     | `List<DamageAttributesData>`     | *(Optional)* Describes the damage that the monster should receive.                                                                                                              |
@@ -71,6 +71,8 @@ Example for monster buff with `Stackable` type:
 {
     "Changes": [
         {
+            "Action": "EditData",
+            "Target": "Mods/WhyBother11.CombatExtended/MonsterBuffs",
             "Entries": {
                 "{{ModID}}_YourMonsterBuff": {
                     "Type": "Stackable",
@@ -78,6 +80,7 @@ Example for monster buff with `Stackable` type:
                     "Description": "ExampleMonsterBuff",
                     "Duration": 100,
                     "IsDebuff": "true",
+                    "DoEffectEverySec": 2,
                     "TemporaryAnimatedSprites": [
                         "{{ModID}}_TAS"
                     ],
@@ -98,7 +101,7 @@ Example for monster buff with `Stackable` type:
                     "StackableData": {
                         "MaxStacks": 5,
                         "AttributesPerStack": {
-                            "ArmourClass": -0.2
+                            "ArmorClass": -0.2
                         }
                     },
                     "ContextTags": [

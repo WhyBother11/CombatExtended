@@ -13,7 +13,7 @@ public class MonsterExtensionData
     public string? Statuses;
 
     [ContentSerializer(Optional = true)] 
-    public int? ExtraArmourClass;
+    public int? ExtraArmorClass;
 
     [ContentSerializer(Optional = true)] 
     public float? ExtraWeight;
@@ -37,10 +37,10 @@ public class MonsterExtensionDataAsset : DataAsset<MonsterExtensionData>
 
     private Dictionary<string, int>? _extraArmourClasses;
     private Dictionary<string, int> InstanceExtraArmourClasses => _extraArmourClasses ??= Data
-        .Where(entry => entry.Value.ExtraArmourClass != null)
+        .Where(entry => entry.Value.ExtraArmorClass != null)
         .ToDictionary(
             entry => entry.Key,
-            entry => entry.Value.ExtraArmourClass!.Value
+            entry => entry.Value.ExtraArmorClass!.Value
         );
     public static Dictionary<string, int> ExtraArmourClasses =>
         ((MonsterExtensionDataAsset)_instance).InstanceExtraArmourClasses;

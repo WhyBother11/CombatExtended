@@ -331,7 +331,7 @@ public static class Utility
 
     public static void AddExtraBuffEffects(this Buff buff, ExtraBuffAttributesData data)
     {
-        BuffExtensionEnabler.AddArmourClass(buff, (int) data.ArmourClass);
+        BuffExtensionEnabler.AddArmourClass(buff, (int) data.ArmorClass);
         BuffExtensionEnabler.AddFlatCritChance(buff, data.FlatCriticalChance);
         BuffExtensionEnabler.AddFlatCritMult(buff, data.FlatCriticalMultiplier);
     }
@@ -382,7 +382,7 @@ public static class Utility
     
     public static void ForEachBuffAttribute(this ExtraBuffAttributesData data, Action<BuffType, float> action)
     {
-        action(BuffType.ArmourClass, data.ArmourClass);
+        action(BuffType.ArmourClass, data.ArmorClass);
         action(BuffType.FlatCritChanceMultiplier, data.FlatCriticalChance);
         action(BuffType.FlatCritPowerMultiplier, data.FlatCriticalMultiplier);
     }

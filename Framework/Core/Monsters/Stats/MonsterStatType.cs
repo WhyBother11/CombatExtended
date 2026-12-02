@@ -25,7 +25,7 @@ public static class MonsterStatTypeExtensions
     {
         return statType switch
         {
-            MonsterStatType.ArmourClass => MonsterExtensionDataAsset.Data[monsterName].ExtraArmourClass is not null,
+            MonsterStatType.ArmourClass => MonsterExtensionDataAsset.Data[monsterName].ExtraArmorClass is not null,
             MonsterStatType.Weight => MonsterExtensionDataAsset.Data[monsterName].ExtraWeight is not null,
             MonsterStatType.HitMissRate => MonsterExtensionDataAsset.Data[monsterName].ExtraHitMissRate is not null,
             _ => throw new ArgumentException($"Unsupported stat type: {statType.ToString()}.")

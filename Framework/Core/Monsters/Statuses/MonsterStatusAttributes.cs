@@ -17,7 +17,7 @@ public class MonsterStatusAttributes : MonsterAttributes
         if (data.Health is not null) attrs.Health = data.Health.Value;
         if (data.MaxHealth is not null) attrs.MaxHealth = data.MaxHealth.Value;
         if (data.MissChance is not null) attrs.MissChance = data.MissChance.Value;
-        if (data.ArmourClass is not null) attrs.ArmourClass = data.ArmourClass.Value;
+        if (data.ArmorClass is not null) attrs.ArmourClass = data.ArmorClass.Value;
         if (data.Weight is not null) attrs.Weight = data.Weight.Value;
         if (data.HitMissRate is not null) attrs.HitMissRate = data.HitMissRate.Value;
         if (data.StunTime is not null) attrs.StunTime = data.StunTime.Value;

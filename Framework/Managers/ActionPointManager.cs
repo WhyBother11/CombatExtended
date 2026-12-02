@@ -41,7 +41,6 @@ public class ActionPointManager
     {
         PerScreenInstance.Value = new ActionPointManager();
         Helper.Events.GameLoop.UpdateTicked += PerScreenInstance.Value.OnUpdateTicked_HandleActionPointReplenish;
-        Event.OnWeaponSwitched += PerScreenInstance.Value.OnWeaponSwitched_EnableActionPoints;
         Event.OnWeaponEquipped += PerScreenInstance.Value.OnWeaponEquipped_EnableActionPoints;
         Event.OnWeaponUnequipped += PerScreenInstance.Value.OnWeaponUnequipped_EnableActionPoints;
     }
@@ -49,7 +48,6 @@ public class ActionPointManager
     public static void Unregister()
     {
         Helper.Events.GameLoop.UpdateTicked -= PerScreenInstance.Value.OnUpdateTicked_HandleActionPointReplenish;
-        Event.OnWeaponSwitched -= PerScreenInstance.Value.OnWeaponSwitched_EnableActionPoints;
         Event.OnWeaponEquipped -= PerScreenInstance.Value.OnWeaponEquipped_EnableActionPoints;
         Event.OnWeaponUnequipped -= PerScreenInstance.Value.OnWeaponUnequipped_EnableActionPoints;
     }
@@ -177,18 +175,6 @@ public class ActionPointManager
         ActionPointIcons.Icons().NotifyActionPointsUpdated();
     }
     
-    /// <summary>
-    /// When weapon is switched, enable and disable action points of new and previous weapon respectively, as defined in <see cref="WeaponExtensionDataAsset"/>.
-    /// </summary>
-    /// <param name="sender">Event sender.</param>
-    /// <param name="e"><see cref="WeaponSwitchedEventArgs"/>.</param>
-    private void OnWeaponSwitched_EnableActionPoints(object? sender, WeaponSwitchedEventArgs e)
-    {
-        e.Equipped.GetActionPoints().ForEach(ap => EnableActionPoint(ap.Id));
-        e.Unequipped.GetActionPoints().ForEach(ap => DisableActionPoint(ap.Id));
-        ActionPointIcons.Icons().NotifyActionPointsUpdated();
-    }
-
     /// <summary>
     /// Handle replenishing of all action points that have their replenish time defined or modified.
     /// </summary>

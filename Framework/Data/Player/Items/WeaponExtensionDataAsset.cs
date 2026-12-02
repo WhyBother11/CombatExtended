@@ -17,12 +17,21 @@ public class WeaponExtensionData
 
     [ContentSerializer(Optional = true)] 
     public string? ActionPoints;
+
+    [ContentSerializer(Optional = true)] 
+    public int ArmorClass = 0;
     
     [ContentSerializer(Optional = true)]
     public List<string> ActionsOnEquip = new ();
     
     [ContentSerializer(Optional = true)]
     public List<string> ActionsOnUnequip = new ();
+    
+    [ContentSerializer(Optional = true)]
+    public List<string> ActionsOnDayStart = new ();
+    
+    [ContentSerializer(Optional = true)]
+    public List<string> ActionsOnDayEnd = new ();
 
     [ContentSerializer(Optional = true)] 
     public SpecialExtensionData? SpecialExtension;
@@ -76,6 +85,9 @@ public class WeaponStateData
 
     [ContentSerializer(Optional = true)] 
     public float? CritMultiplier;
+    
+    [ContentSerializer(Optional = true)]
+    public int? ArmorClass;
 
     [ContentSerializer(Optional = true)] 
     public List<DamageTypeWeaponExtensionData>? DamageTypes;

@@ -18,8 +18,8 @@ using AbilityManager = CombatExtended.Framework.Managers.AbilityManager;
 using ActionPointManager = CombatExtended.Framework.Managers.ActionPointManager;
 using SequenceOrchestratorManager = CombatExtended.Framework.Managers.SequenceOrchestratorManager;
 using StackableBuffManager = CombatExtended.Framework.Managers.StackableBuffManager;
-using CooldownManager = CombatExtended.Framework.Managers.CooldownManager;
 using LinkEffectManager = CombatExtended.Framework.Managers.LinkEffectManager;
+using MiscActionManager = CombatExtended.Framework.Managers.MiscActionManager;
 
 namespace CombatExtended;
 
@@ -202,8 +202,7 @@ public class ModEntry : Mod
             MonsterStatusManager.Register();
         }
         
-        WeaponManager.Register();
-        CooldownManager.Register();
+        MiscActionManager.Register();
         AbilityManager.Register();
         StackableBuffManager.Register();
         ActionPointManager.Register();
@@ -215,8 +214,8 @@ public class ModEntry : Mod
         MonsterBuffManager.Unregister();
         if (Context.IsMainPlayer)
             MonsterStatusManager.Unregister();
-        WeaponManager.Unregister();
-        CooldownManager.Unregister();
+        
+        MiscActionManager.Unregister();
         AbilityManager.Unregister();
         StackableBuffManager.Unregister();
         ActionPointManager.Unregister();

@@ -8,7 +8,7 @@ being existing buff id and value being data model described below. They are used
 | Field              | Type                         | Description                                                                                                                                                                                                                                                                 |
 |--------------------|------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `StackableData`    | `BuffExtensionStackableData` | *(Optional)* If present, buff can be stackable. Only applies to extra stacks (i.e. any extra stack after the first one, you still need to define `Effects` in `Data/Buffs` and it will be used to add the stats for first stack of buff. The data model is described below. |
-| `ExtraAttributes`  | `ExtraBuffAttributesData`    | *(Optional)* Analoguous to vanilla `BuffAttributesData` (`Effects` in `Data/Buffs`), used to add player stats added by this mod (e.g. `ArmourClass`). The data model is described below.                                                                                    |
+| `ExtraAttributes`  | `ExtraBuffAttributesData`    | *(Optional)* Analoguous to vanilla `BuffAttributesData` (`Effects` in `Data/Buffs`), used to add player stats added by this mod (e.g. `ArmorClass`). The data model is described below.                                                                                     |
 | `DoEffectEverySec` | `float`                      | *(Optional)* The time (in seconds) for buff effect to be triggered. If set to `0`, no effect is triggered. Defaults to `0`.                                                                                                                                                 |
 | `ActionsOnEffect`  | `List<string>`               | *(Optional)* The list of actions that should be triggered when the buff's effect is triggered (as per `DoEffectEverySec`).                                                                                                                                                  |
 | `MaxEffectAmount`  | `int`                        | *(Optional)* How many times should buff's effect be triggered. If set to `-2` there's no limit. Defaults to `-2`.                                                                                                                                                           |
@@ -24,11 +24,11 @@ being existing buff id and value being data model described below. They are used
 
 ### ExtraBuffAttributesData
 
-| Field                    | Type    | Description                                                                                                                                                                                                                                   |
-|--------------------------|---------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `ArmourClass`            | `int`   | *(Optional)* The player's armour class. It adds `5 * ArmourClass`% chance to dodge monster attack. When calculating dodge chance, it is clamped to \[0, 19\]. For example, 10 armour class will result in 50% chance to dodge monster attack. |
-| `FlatCriticalChance`     | `float` | *(Optional)* The extra flat critical strike chance. Applied after `CriticalChanceMultiplier` takes effect but before vanilla Scout profession.                                                                                                |
-| `FlatCriticalMultiplier` | `float` | *(Optional)* The extra flat critical strike multiplier. Applied after `CriticalChanceMultiplier` takes effect but before vanilla Scout profession.                                                                                            |
+| Field                    | Type    | Description                                                                                                                                                                                                                                 |
+|--------------------------|---------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `ArmorClass`             | `int`   | *(Optional)* The player's armor class. It adds `5 * ArmourClass`% chance to dodge monster attack. When calculating dodge chance, it is clamped to \[0, 19\]. For example, 10 armor class will result in 50% chance to dodge monster attack. |
+| `FlatCriticalChance`     | `float` | *(Optional)* The extra flat critical strike chance. Applied after `CriticalChanceMultiplier` takes effect but before vanilla Scout profession.                                                                                              |
+| `FlatCriticalMultiplier` | `float` | *(Optional)* The extra flat critical strike multiplier. Applied after `CriticalChanceMultiplier` takes effect but before vanilla Scout profession.                                                                                          |
 
 Example:
 
@@ -42,7 +42,7 @@ Example:
             "Entries": {
                 "{{ModID}}_YourCustomBuff": {
                     "ExtraAttributes": {
-                        "ArmourClass": 2,
+                        "ArmorClass": 2,
                         "FlatCriticalMultiplier": 2.5
                     },
                     "StackableData": {
@@ -53,7 +53,7 @@ Example:
                             "FarmingLevel": 0.5
                         },
                         "ExtraAttributesPerStack": {
-                            "ArmourClass": 2,
+                            "ArmorClass": 2,
                             "FlatCriticalMultiplier": 2.5
                         }
                     },
@@ -74,11 +74,11 @@ Added by mod stats can also be used for food (or edible objects in general) buff
 of entry in `Buffs` list of corresponding food's data in `Data/Objects` by including one or a couple of the following keys,
 each for corresponding extra buff attribute:
 
-- `WhyBother11.CombatExtended_ArmourClass`, 
+- `WhyBother11.CombatExtended_ArmorClass`, 
 - `WhyBother11.CombatExtended_FlatCriticalChance`
 - `FlatCriticalMultiplier`
 
-The key (`float` type) is the buff extension stat value. `ArmourClass` buff stat has a custom icon and will be displayed 
+The key (`float` type) is the buff extension stat value. `ArmorClass` buff stat has a custom icon and will be displayed 
 alongside vanilla buffs that are shown when hovering over buff icon (for example, `Speed`).
 
 Example:
@@ -95,7 +95,7 @@ Example:
                     "Edibility": 123,
                     ...
                     "CustomFields": {
-                        "WhyBother11.CombatExtended_ArmourClass": "2",
+                        "WhyBother11.CombatExtended_ArmorClass": "2",
                         "WhyBother11.CombatExtended_FlatCriticalChance": "0.5"
                     }        
                 }
@@ -120,11 +120,11 @@ Format: `WhyBother11.CombatExtended_ChangeBuffStackLimit <BuffId> <#Limit>`
 Used to change maximum amount of stacks. `BuffId` corresponds to buff whose maximum amount of stacks should be changed. 
 `Limit` should not be negative, unless it is `-2`, in which case maximum stack amount will become unlimited.
 
-### `WhyBother11.CombatExtended_AddArmourClass`
+### `WhyBother11.CombatExtended_AddArmorClass`
 
-Format: `WhyBother11.CombatExtended_AddArmourClass <#Amount>`
+Format: `WhyBother11.CombatExtended_AddArmorClass <#Amount>`
 
-Used to add armour class to current player directly. Any added armour class will be cleared upon day ending. It also does
+Used to add armor class to current player directly. Any added armor class will be cleared upon day ending. It also does
 not count as buff. `Amount` specifies how much armour class should be added.
 
 ## Buff game state queries

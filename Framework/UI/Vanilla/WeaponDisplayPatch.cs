@@ -1,8 +1,10 @@
 using System.Reflection.Emit;
 using System.Text;
+using CombatExtended.Framework.Core.Buffs;
 using CombatExtended.Framework.Core.Weapons;
 using CombatExtended.Framework.Data;
 using CombatExtended.Framework.Data.Damage;
+using CombatExtended.Framework.Data.Player.Items;
 using CombatExtended.Framework.Util;
 using HarmonyLib;
 using Microsoft.Xna.Framework.Graphics;
@@ -18,10 +20,10 @@ public static class WeaponDisplayPatch
 {
 
     /// <summary>
-    /// Transpiler to add extra damage instances display when drawing tooltip in MeleeWeapon.drawTooltip
+    /// Transpiler on MeleeWeapon.drawTooltip to draw extra damage instances and armour class icon display.
     /// </summary>
-    /// <param name="instructions"></param>
-    /// <returns></returns>
+    /// <param name="instructions">The original IL instructions.</param>
+    /// <returns>The modified IL instructions.</returns>
     [HarmonyPatch(typeof(MeleeWeapon), nameof(MeleeWeapon.drawTooltip))]
     [HarmonyTranspiler]
     private static IEnumerable<CodeInstruction>? MeleeWeapon_drawTooltip_Transpiler(
@@ -62,6 +64,24 @@ public static class WeaponDisplayPatch
                 new CodeInstruction(OpCodes.Call, 
                     AccessTools.Method(typeof(WeaponDisplayPatch), nameof(DrawExtraDamageTypeDamageNumbers)))
             );
+            // match if (addedDefense.Value > 0)
+            matcher.MatchStartForward(
+                new CodeMatch(OpCodes.Ldarg_0),
+                new CodeMatch(OpCodes.Ldfld, AccessTools.Field(typeof(MeleeWeapon), nameof(MeleeWeapon.addedDefense))),
+                new CodeMatch(OpCodes.Callvirt),
+                new CodeMatch(OpCodes.Ldc_I4_0),
+                new CodeMatch(OpCodes.Ble)
+            );
+            var labels = matcher.Instruction.ExtractLabels();
+            matcher.Insert(
+                new CodeInstruction(OpCodes.Ldarg_0).WithLabels(labels),
+                new CodeInstruction(OpCodes.Ldarg_1),
+                new CodeInstruction(OpCodes.Ldarg_2),
+                new CodeInstruction(OpCodes.Ldarg_3),
+                new CodeInstruction(OpCodes.Ldarg_S, 4),
+                new CodeInstruction(OpCodes.Ldarg_S, 5),
+                new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(WeaponDisplayPatch), nameof(DrawExtraWeaponAttributes)))
+            );
             return matcher.Instructions();
         }
         catch (Exception e)
@@ -95,6 +115,30 @@ public static class WeaponDisplayPatch
         }
     }
 
+    private static void DrawExtraWeaponAttributes(
+        MeleeWeapon weapon, SpriteBatch spriteBatch, ref int x, ref int y, SpriteFont spriteFont, float alpha)
+    {
+        if (!WeaponExtensionDataAsset.Data.TryGetValue(weapon.ItemId, out var data)) return;
+        var weaponState = WeaponStateEnabler.GetWeaponState(weapon.ItemId);
+        var armourClass = weaponState is WeaponStateEnabler.DefaultState
+            ? data.ArmorClass
+            : WeaponStateEnabler.GetWeaponStateData(weapon.ItemId, weaponState).ArmorClass ?? 0;
+        if (armourClass is 0) return;
+        var texture = DrawUtil.GetTextureForBuff(BuffType.ArmourClass);
+        var sourceRect = DrawUtil.GetRectangleForBuff(BuffType.ArmourClass);
+        var str = DrawUtil.GetStringForBuff(BuffType.ArmourClass, armourClass.ToString());
+        if (texture is null || sourceRect is null || str is null) return;
+        SUtility.drawWithShadow(spriteBatch, texture, new Vector2(x + 16 + 4, y + 16 + 4), sourceRect.Value, 
+            Color.White, 0f, Vector2.Zero, 4f, flipped: false, 1f);
+        SUtility.drawTextWithShadow(spriteBatch, str, spriteFont, new Vector2(x + 16 + 52, y + 16 + 12), Game1.textColor * 0.9f * alpha);
+        y += (int)Math.Max(spriteFont.MeasureString("TT").Y, 48f);
+    }
+
+    /// <summary>
+    /// Transpiler on IClickableMenu.drawHoverText to adjust tooltip height to account for extra elements.
+    /// </summary>
+    /// <param name="instructions">The original IL instructions.</param>
+    /// <returns>The modified IL instructions.</returns>
     [HarmonyPatch(typeof(IClickableMenu), nameof(IClickableMenu.drawHoverText),
         typeof(SpriteBatch), typeof(StringBuilder), typeof(SpriteFont), typeof(int), typeof(int), typeof(int), typeof(string),
         typeof(int), typeof(string[]), typeof(Item), typeof(int), typeof(string), typeof(int), typeof(int), typeof(int),
@@ -171,11 +215,20 @@ public static class WeaponDisplayPatch
     /// <returns>Adjusted <paramref name="value"/>.</returns>
     private static int AdjustHeightValue(Item? hoverItem, SpriteFont spriteFont, int value, bool shouldAdd)
     {
-        if (hoverItem is not MeleeWeapon weapon) return value;
+        if (hoverItem is not MeleeWeapon weapon || !WeaponExtensionDataAsset.Data.TryGetValue(weapon.ItemId, out var data)) 
+            return value;
         var extraDamageTypeData = WeaponStateEnabler.GetExtraDamageTypesWithState(weapon.ItemId);
-        if (!extraDamageTypeData.Any()) return value;
-        var extraHeightPerDamageType = (int)Math.Max(spriteFont.MeasureString("TT").Y, 48f);
-        return shouldAdd ? value + extraHeightPerDamageType * extraDamageTypeData.Count
-            : value - extraHeightPerDamageType * extraDamageTypeData.Count;
+        var weaponState = WeaponStateEnabler.GetWeaponState(weapon.ItemId);
+        var armourClass = weaponState is WeaponStateEnabler.DefaultState
+            ? data.ArmorClass
+            : WeaponStateEnabler.GetWeaponStateData(weapon.ItemId, weaponState).ArmorClass ?? 0;
+        if (!extraDamageTypeData.Any() && armourClass is 0) return value;
+        
+        var extraHeightPerLineWithIcon = (int)Math.Max(spriteFont.MeasureString("TT").Y, 48f);
+        var extraHeight = extraHeightPerLineWithIcon * extraDamageTypeData.Count;
+        if (armourClass is not 0) 
+            extraHeight += extraHeightPerLineWithIcon;
+        
+        return shouldAdd ? value + extraHeight : value - extraHeight;
     }
 }
