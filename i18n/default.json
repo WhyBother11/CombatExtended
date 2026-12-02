@@ -9,13 +9,16 @@
     // strings //
     "string.buff.armor-class.description": "+{0} Armor Class",
     /// monster info menu ///
+    "string.mi-menu.stats.attack": "Attack: {0}",
+    "string.mi-menu.stats.resilience": "Defense: {0}",
     "string.mi-menu.stats.hp": "HP: {0}",
     "string.mi-menu.stats.max-hp": "Max HP: {0}",
-    "string.mi-menu.stats.resilience": "Defense: {0}",
-    "string.mi-menu.stats.miss-chance": "Dodge chance: {0}",
-    "string.mi-menu.stats.weight": "Weight: {0}",
-    "string.mi-menu.stats.hit-miss-rate": "Hit miss rate: {0}",
+    "string.mi-menu.stats.miss-chance": "Dodge chance: {0}%",
+    "string.mi-menu.stats.stun-time": "Stun time left: {0} sec",
     "string.mi-menu.stats.speed": "Speed: {0}",
+    "string.mi-menu.stats.armor-class": "Armor class: {0}",
+    "string.mi-menu.stats.weight": "Weight: {0}",
+    "string.mi-menu.stats.hit-miss-rate": "Hit miss rate: {0}%",
     /// damage types ///
     "string.damage-type.physical": "Physical",
     "string.damage-type.ice": "Ice",

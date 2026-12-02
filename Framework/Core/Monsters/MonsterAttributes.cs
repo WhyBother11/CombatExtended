@@ -4,6 +4,8 @@ namespace CombatExtended.Framework.Core.Monsters;
 
 public class MonsterAttributes
 {
+    public float Attack { get; set; }
+    
     public float Resilience { get; set; }
     
     public float Health { get; set; }

@@ -178,7 +178,7 @@ public class MonsterStatus
     {
         if (MonsterStatusDataAsset.Data.ContainsKey(id))
         {
-            return MonsterStatus.Create(id);
+            return Create(id);
         }
         return null;
     }

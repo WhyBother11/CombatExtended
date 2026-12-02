@@ -125,12 +125,14 @@ public class StackableMonsterBuff : MonsterBuff
         if (effectiveStacks <= 0) return MonsterBuffAttributes.CreateEmpty();
         return new MonsterBuffAttributes
         {
+            Attack = attributes.Attack * effectiveStacks,
             Resilience = attributes.Resilience * effectiveStacks,
             Health = attributes.Health * effectiveStacks,
             MaxHealth = attributes.MaxHealth * effectiveStacks,
             MissChance = attributes.MissChance * effectiveStacks,
             ArmourClass = attributes.ArmourClass * effectiveStacks,
             Weight = attributes.Weight * effectiveStacks,
+            HitMissRate = attributes.HitMissRate * effectiveStacks,
             StunTime = attributes.StunTime * effectiveStacks,
             Speed = attributes.Speed * effectiveStacks,
             Damages = attributes.Damages.Select(damage => new MonsterAttributes.DamageData

@@ -16,6 +16,7 @@ performed, respectively.
 - `RingExtensionData`, `HatExtensionData`, `BootsExtensionData`, `ShirtExtensionData`, `PantsExtensionData` data assets 
 to extend wearables, as well as `HAS_EQUIPPED` game state query to check player's equipped items.
 - `RepeatAction` trigger action to execute repeatable actions, and `StopRepeatAction` to stop them.
+- `Attack` field to `MonsterBuffData` and `MonsterStatusData` to reduce monster's damage.
 
 ### Changed
 

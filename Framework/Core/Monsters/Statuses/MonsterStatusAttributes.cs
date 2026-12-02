@@ -13,6 +13,7 @@ public class MonsterStatusAttributes : MonsterAttributes
     public static MonsterStatusAttributes Create(MonsterStatusAttributesData data)
     {
         var attrs = new MonsterStatusAttributes();
+        if (data.Attack is not null) attrs.Attack = data.Attack.Value;
         if (data.Resilience is not null) attrs.Resilience = data.Resilience.Value;
         if (data.Health is not null) attrs.Health = data.Health.Value;
         if (data.MaxHealth is not null) attrs.MaxHealth = data.MaxHealth.Value;

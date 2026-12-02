@@ -135,7 +135,7 @@ public class WearableDisplayPatch
 
         void Adjust(BuffType buffType, float value)
         {
-            var str = DrawUtil.GetStringForBuff(buffType, value.ToString("0.##"));
+            var str = BuffTypeFacade.GetStatBonusString(buffType, value.ToString("0.##"));
             adjusted = Math.Max(adjusted, 92 + (int)spriteFont.MeasureString(str).X);
         }
     }
@@ -188,11 +188,11 @@ public class WearableDisplayPatch
         void DrawBuffAttribute(BuffType buffType, float value)
         {
             if (value is 0) return;
-            var texture = DrawUtil.GetTextureForBuff(buffType);
-            var rect = DrawUtil.GetRectangleForBuff(buffType);
+            var texture = BuffTypeFacade.GetTexture(buffType);
+            var rect = BuffTypeFacade.GetTextureRectangle(buffType);
             if (buffType is BuffType.FlatCritChanceMultiplier) 
                 value *= 100;
-            var str = DrawUtil.GetStringForBuff(buffType, value.ToString("0.##"));
+            var str = BuffTypeFacade.GetStatBonusString(buffType, value.ToString("0.##"));
             if (texture is null || rect is null || str is null) return;
             SUtility.drawWithShadow(spriteBatch, texture, new Vector2(localX + 16 + 4, localY + 16 + 4), rect.Value, 
                 Color.White, 0f, Vector2.Zero, 4f, flipped: false, 1f);

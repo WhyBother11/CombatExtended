@@ -22,18 +22,21 @@ This is a dictionary with key being monster status ID and value being data model
 
 ## MonsterStatusAttributesData
 
-| Field            | Type                             | Description                                                                                                                                    |
-|------------------|----------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
-| `Resilience`     | `float`                          | *(Optional)* How much should monster's resilience (decreases damage received by monster) be increased.                                         |
-| `Health`         | `float`                          | *(Optional)* How many health points should be added to the monster. Applied after `MaxHealth`.                                                 |
-| `MaxHealth`      | `float`                          | *(Optional)* How much should monster's maximum health be increased.                                                                            |
-| `MissChance`     | `float`                          | *(Optional)* How much should monster's miss chance (how often can weapon attack miss when hitting this monster) be increased.                  |
-| `ArmorClass`     | `float`                          | *(Optional)* How much should monster's armor class be increased.                                                                               |
-| `Weight`         | `float`                          | *(Optional)* How much should monster's weight be increased.                                                                                    |
-| `StunTime`       | `float`                          | *(Optional)* How long (in milliseconds) should the monster be stunned. Can be set to `-2` for indefinite time until monster status is removed. |
-| `Speed`          | `float`                          | *(Optional)* How much should monster's speed be increased.                                                                                     |
-| `DamageData`     | `List<DamageAttributesData>`     | *(Optional)* Describes the damage that the monster should receive.                                                                             |
-| `ResistanceData` | `List<ResistanceAttributesData>` | *(Optional)* Describes what and how much monster's resistances should be altered.                                                              |
+| Field            | Type                             | Description                                                                                                                                                                     |
+|------------------|----------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Attack`         | `float`                          | *(Optional)* How much should monster's damage to player be increased.                                                                                                           |
+| `Resilience`     | `float`                          | *(Optional)* How much should monster's resilience (decreases damage received by monster) be increased.                                                                          |
+| `Health`         | `float`                          | *(Optional)* How many health points should be added to the monster. Applied after `MaxHealth`.                                                                                  |
+| `MaxHealth`      | `float`                          | *(Optional)* How much should monster's maximum health be increased.                                                                                                             |
+| `MissChance`     | `float`                          | *(Optional)* How much should monster's miss chance (how often can weapon attack miss when hitting this monster) be increased.                                                   |
+| `ArmorClass`     | `float`                          | *(Optional)* How much should monster's armor class be increased.                                                                                                                |
+| `StunTime`       | `float`                          | *(Optional)* How long (in seconds) should the monster be stunned. Can be set to `-2` for indefinite time until monster status is removed.                                       |
+| `Speed`          | `float`                          | *(Optional)* How much should monster's movement speed be increased.                                                                                                             |
+| `ArmorClass`     | `float`                          | *(Optional)* How much should monster's [armor class](https://github.com/WhyBother11/CombatExtended/blob/master/docs/monster-extensions.md#monsterextensiondata) be increased.   |
+| `Weight`         | `float`                          | *(Optional)* How much should monster's [weight](https://github.com/WhyBother11/CombatExtended/blob/master/docs/monster-extensions.md#monsterextensiondata) be increased.        |
+| `HitMissRate`    | `float`                          | *(Optional)* How much should monster's [hit miss rate](https://github.com/WhyBother11/CombatExtended/blob/master/docs/monster-extensions.md#monsterextensiondata) be increased. |
+| `DamageData`     | `List<DamageAttributesData>`     | *(Optional)* Describes the damage that the monster should receive.                                                                                                              |
+| `ResistanceData` | `List<ResistanceAttributesData>` | *(Optional)* Describes what and how much monster's resistances should be altered.                                                                                               |
 
 ## DamageAttributesData
 

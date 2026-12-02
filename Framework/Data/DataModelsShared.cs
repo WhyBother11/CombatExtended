@@ -5,6 +5,8 @@ namespace CombatExtended.Framework.Data;
 
 public class MonsterAttributesData
 {
+    [ContentSerializer(Optional = true)]
+    public float? Attack;
 
     [ContentSerializer(Optional = true)] 
     public float? Resilience;

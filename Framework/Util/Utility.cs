@@ -102,6 +102,11 @@ public static class Utility
         return (millis / 1000f).ToTicks();
     }
 
+    public static float MillisToSec(this int millis)
+    {
+        return millis / 1000f;
+    }
+
     /// <summary>
     /// Check if any button combination in <paramref name="keybinds"/> equals given <paramref name="buttons"/>, ignoring
     /// order of pressed buttons.

@@ -14,6 +14,7 @@ public class MonsterBuffAttributes : MonsterAttributes
     public static MonsterBuffAttributes Create(MonsterBuffAttributesData data)
     {
         var attrs = new MonsterBuffAttributes();
+        if (data.Attack is not null) attrs.Attack = data.Attack.Value;
         if (data.Resilience is not null) attrs.Resilience = data.Resilience.Value;
         if (data.Health is not null) attrs.Health = data.Health.Value;
         if (data.MaxHealth is not null) attrs.MaxHealth = data.MaxHealth.Value;

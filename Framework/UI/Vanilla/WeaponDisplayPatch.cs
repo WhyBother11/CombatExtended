@@ -124,9 +124,9 @@ public static class WeaponDisplayPatch
             ? data.ArmorClass
             : WeaponStateEnabler.GetWeaponStateData(weapon.ItemId, weaponState).ArmorClass ?? 0;
         if (armourClass is 0) return;
-        var texture = DrawUtil.GetTextureForBuff(BuffType.ArmourClass);
-        var sourceRect = DrawUtil.GetRectangleForBuff(BuffType.ArmourClass);
-        var str = DrawUtil.GetStringForBuff(BuffType.ArmourClass, armourClass.ToString());
+        var texture = BuffTypeFacade.GetTexture(BuffType.ArmourClass);
+        var sourceRect = BuffTypeFacade.GetTextureRectangle(BuffType.ArmourClass);
+        var str = BuffTypeFacade.GetStatBonusString(BuffType.ArmourClass, armourClass.ToString());
         if (texture is null || sourceRect is null || str is null) return;
         SUtility.drawWithShadow(spriteBatch, texture, new Vector2(x + 16 + 4, y + 16 + 4), sourceRect.Value, 
             Color.White, 0f, Vector2.Zero, 4f, flipped: false, 1f);

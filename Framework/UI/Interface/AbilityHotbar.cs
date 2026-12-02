@@ -143,6 +143,8 @@ public class AbilityHotbar : IClickableMenu
     
     private static class EventHandlers
     {
+        private const int TicksToCheckPlayerPosition = 5;
+        private const int MouseWheelDeltaPerOneAbility = 64;
 
         private static bool _hotbarKeyHeld;
 
@@ -251,11 +253,12 @@ public class AbilityHotbar : IClickableMenu
             else _mouseWheelPlusDelta -= e.Delta;
             
             var hotbar = Hotbar();
-            if (_mouseWheelPlusDelta >= 64)
+            if (_mouseWheelPlusDelta >= MouseWheelDeltaPerOneAbility)
                 hotbar.Next();
-            else if (_mouseWheelMinusDelta <= -64)
+            else if (_mouseWheelMinusDelta <= -MouseWheelDeltaPerOneAbility)
                 hotbar.Previous();
-            if (_mouseWheelPlusDelta >= 64 || _mouseWheelMinusDelta <= -64)
+            if (_mouseWheelPlusDelta >= MouseWheelDeltaPerOneAbility || 
+                _mouseWheelMinusDelta <= -MouseWheelDeltaPerOneAbility)
             {
                 TileHighlighting.HighlightAbility(hotbar.Current);
                 _mouseWheelPlusDelta = 0;
@@ -274,7 +277,7 @@ public class AbilityHotbar : IClickableMenu
             var player = Game1.player;
             var playerTileX = (int) player.Tile.X;
             var playerTileY = (int) player.Tile.Y;
-            if (e.IsMultipleOf(5) && (playerTileX != _prevTileX || playerTileY != _prevTileY) && ShouldHighlight)
+            if (e.IsMultipleOf(TicksToCheckPlayerPosition) && (playerTileX != _prevTileX || playerTileY != _prevTileY) && ShouldHighlight)
             {
                 _prevTileX = playerTileX;
                 _prevTileY = playerTileY;

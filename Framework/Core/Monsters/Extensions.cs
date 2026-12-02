@@ -103,34 +103,6 @@ public static class Extensions
                 MonsterStats.DefaultHitMissRate.ToString())
         );
     }
-
-    /// <summary>
-    /// Get approximate position on top of monster sprite.
-    /// </summary>
-    /// <param name="monster">Monster instance.</param>
-    /// <returns>Pixel coordinates close to the top of monster sprite.</returns>
-    public static Vector2 GetApproximatePositionOnTop(this Monster monster)
-    {
-        var basePosX = monster.Position.X;
-        var basePosY = monster.Position.Y - monster.Sprite.getHeight() - 16;
-        if (monster is DinoMonster or BigSlime or Serpent)
-            basePosX += monster.Sprite.getWidth() / 4f;
-        return new Vector2(basePosX, basePosY);
-    }
-    
-    /// <summary>
-    /// Get approximate position on top of monster sprite.
-    /// </summary>
-    /// <param name="monster">Monster instance.</param>
-    /// <returns>Pixel coordinates close to the top of monster sprite.</returns>
-    public static Vector2 GetApproximatePositionOnBottom(this Monster monster)
-    {
-        var basePosX = monster.Position.X;
-        var basePosY = monster.Position.Y - monster.Sprite.getHeight() - 16;
-        if (monster is DinoMonster or BigSlime or Serpent)
-            basePosX += monster.Sprite.getWidth() / 4f;
-        return new Vector2(basePosX, basePosY);
-    }
     
     /// <summary>
     /// Get unsorted monster specific list of <see cref="Tag"/> based on <see cref="Monster.Name"/>.
@@ -301,6 +273,7 @@ public static class Extensions
     
     public static void ApplyMonsterAttributesRevertable(this Monster monster, MonsterAttributes attributes)
     {
+        monster.DamageToFarmer += (int) attributes.Attack;
         monster.resilience.Value += (int) attributes.Resilience;
         monster.MaxHealth += (int) attributes.MaxHealth;
         monster.Health += (int) attributes.Health;
@@ -350,6 +323,7 @@ public static class Extensions
     /// <param name="attributes">The monster attributes to remove.</param>
     public static void RemoveMonsterAttributes(this Monster monster, MonsterAttributes attributes)
     {
+        monster.DamageToFarmer -= (int) attributes.Attack;
         monster.resilience.Value -= (int) attributes.Resilience;
         monster.MaxHealth -= (int) attributes.MaxHealth;
         monster.missChance.Value -= (int) attributes.MissChance;

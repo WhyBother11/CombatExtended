@@ -46,7 +46,7 @@ public static class MonsterStats
     {
         if (!MonsterExtensionDataAsset.Data.ContainsKey(monsterName) || !type.Defined(monsterName))
             return default;
-        var result = type.GetValue(monsterName);
+        var result = type.GetDataValue(monsterName);
         if (result.GetType() == typeof(TS)) return (TS)result;
         throw new ArgumentException($"Incorrect type was requested: expected {typeof(TS)}, got {result.GetType()}.");
     }
