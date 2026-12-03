@@ -2,7 +2,7 @@ using CombatExtended.Framework.Util;
 
 namespace CombatExtended.Framework.TriggersActionsGSQ.Monsters;
 
-[TriggerActionGSQ_Holder]
+[TriggerActionGSQToken_Holder]
 public static class MonsterBuffTriggers
 {
     [Trigger]

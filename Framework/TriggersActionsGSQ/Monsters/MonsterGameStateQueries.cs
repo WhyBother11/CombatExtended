@@ -6,7 +6,7 @@ using StardewValley.Delegates;
 
 namespace CombatExtended.Framework.TriggersActionsGSQ.Monsters;
 
-[TriggerActionGSQ_Holder]
+[TriggerActionGSQToken_Holder]
 public static class MonsterGameStateQueries
 {
     public static readonly string MonsterNameItemKey = "Monster_Name".PrependId();

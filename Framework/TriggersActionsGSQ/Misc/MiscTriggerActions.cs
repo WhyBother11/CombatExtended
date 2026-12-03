@@ -14,7 +14,7 @@ using static CombatExtended.Framework.TriggersActionsGSQ.Util.TriggerActionGSQUt
 
 namespace CombatExtended.Framework.TriggersActionsGSQ.Misc;
 
-[TriggerActionGSQ_Holder]
+[TriggerActionGSQToken_Holder]
 [HarmonyPatch]
 public static class MiscTriggerActions
 {

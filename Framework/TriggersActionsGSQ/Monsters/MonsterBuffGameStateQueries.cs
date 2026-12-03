@@ -6,7 +6,7 @@ using StardewValley.Delegates;
 
 namespace CombatExtended.Framework.TriggersActionsGSQ.Monsters;
 
-[TriggerActionGSQ_Holder]
+[TriggerActionGSQToken_Holder]
 public static class MonsterBuffGameStateQueries
 {
     public static readonly string MonsterBuffIdItemKey = "MonsterBuff_Id".PrependId();

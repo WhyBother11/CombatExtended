@@ -9,7 +9,7 @@ using StardewValley.Monsters;
 
 namespace CombatExtended.Framework.TriggersActionsGSQ.Monsters;
 
-[TriggerActionGSQ_Holder]
+[TriggerActionGSQToken_Holder]
 public static class MonsterBuffTriggerActions
 {
     

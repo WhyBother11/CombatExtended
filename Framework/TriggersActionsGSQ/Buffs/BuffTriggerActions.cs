@@ -6,7 +6,7 @@ using StardewValley.Delegates;
 
 namespace CombatExtended.Framework.TriggersActionsGSQ.Buffs;
 
-[TriggerActionGSQ_Holder]
+[TriggerActionGSQToken_Holder]
 public static class BuffTriggerActions
 {
     /// <summary>

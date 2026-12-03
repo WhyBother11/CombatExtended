@@ -2,7 +2,7 @@ using CombatExtended.Framework.Util;
 
 namespace CombatExtended.Framework.TriggersActionsGSQ.Damage;
 
-[TriggerActionGSQ_Holder]
+[TriggerActionGSQToken_Holder]
 public class DamageTriggers
 {
     [Trigger]

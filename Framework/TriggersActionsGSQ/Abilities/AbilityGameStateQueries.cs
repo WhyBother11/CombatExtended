@@ -7,7 +7,7 @@ using GameStateQuery = StardewValley.GameStateQuery;
 
 namespace CombatExtended.Framework.TriggersActionsGSQ.Abilities;
 
-[TriggerActionGSQ_Holder]
+[TriggerActionGSQToken_Holder]
 public static class AbilityGameStateQueries
 {
     

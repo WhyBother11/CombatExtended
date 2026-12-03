@@ -8,7 +8,7 @@ using Utility = CombatExtended.Framework.Util.Utility;
 
 namespace CombatExtended.Framework.TriggersActionsGSQ.Weapons;
 
-[TriggerActionGSQ_Holder]
+[TriggerActionGSQToken_Holder]
 public static class WeaponGameStateQueries
 {
 

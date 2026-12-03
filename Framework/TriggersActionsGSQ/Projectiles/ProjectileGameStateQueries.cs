@@ -6,7 +6,7 @@ using StardewValley.Delegates;
 
 namespace CombatExtended.Framework.TriggersActionsGSQ.Projectiles;
 
-[TriggerActionGSQ_Holder]
+[TriggerActionGSQToken_Holder]
 public static class ProjectileGameStateQueries
 {
     

@@ -5,7 +5,7 @@ using StardewValley.Delegates;
 
 namespace CombatExtended.Framework.TriggersActionsGSQ.Damage;
 
-[TriggerActionGSQ_Holder]
+[TriggerActionGSQToken_Holder]
 public static class DamageGameStateQueries
 {
     public static readonly string IsCritItemKey = "Damage_IsCrit".PrependId();

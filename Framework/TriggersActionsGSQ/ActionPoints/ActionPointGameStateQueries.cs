@@ -5,7 +5,7 @@ using StardewValley.Delegates;
 
 namespace CombatExtended.Framework.TriggersActionsGSQ.ActionPoints;
 
-[TriggerActionGSQ_Holder]
+[TriggerActionGSQToken_Holder]
 public class ActionPointGameStateQueries
 {
 

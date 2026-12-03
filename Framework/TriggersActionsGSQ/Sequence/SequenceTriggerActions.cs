@@ -4,7 +4,7 @@ using StardewValley.Delegates;
 
 namespace CombatExtended.Framework.TriggersActionsGSQ.Sequence;
 
-[TriggerActionGSQ_Holder]
+[TriggerActionGSQToken_Holder]
 public class SequenceTriggerActions
 {
     [TriggerAction]

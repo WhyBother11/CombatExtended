@@ -6,7 +6,7 @@ using StardewValley.Locations;
 
 namespace CombatExtended.Framework.TriggersActionsGSQ.Misc;
 
-[TriggerActionGSQ_Holder]
+[TriggerActionGSQToken_Holder]
 public static class MiscGameStateQueries
 {
 

@@ -36,7 +36,7 @@ public static class BuffExtensionEnabler
     public static void Register()
     {
         BuffsDisplay.displayAttributes.Add(new BuffAttributeDisplay(
-            texture: () => Helper.ModContent.Load<Texture2D>("assets/armour_class_buff_icon.png"),
+            texture: () => Helper.ModContent.Load<Texture2D>("assets/buff_icons.png"),
             spriteIndex: 0,
             value: buff => GetBuffArmourClass(buff),
             description: value => 

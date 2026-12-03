@@ -4,7 +4,7 @@ using StardewValley.TokenizableStrings;
 
 namespace CombatExtended.Framework.TriggersActionsGSQ.Damage;
 
-[TriggerActionGSQ_Holder]
+[TriggerActionGSQToken_Holder]
 public class DamageTokenizableStrings
 {
     [TokenizableString]

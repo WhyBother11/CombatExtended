@@ -10,7 +10,7 @@ using Utility = CombatExtended.Framework.Util.Utility;
 
 namespace CombatExtended.Framework.TriggersActionsGSQ.Projectiles;
 
-[TriggerActionGSQ_Holder]
+[TriggerActionGSQToken_Holder]
 public static class ProjectileTriggerActions
 {
 

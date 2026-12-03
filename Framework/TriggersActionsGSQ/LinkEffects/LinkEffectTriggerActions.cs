@@ -8,7 +8,7 @@ using StardewValley.Monsters;
 
 namespace CombatExtended.Framework.TriggersActionsGSQ.LinkEffects;
 
-[TriggerActionGSQ_Holder]
+[TriggerActionGSQToken_Holder]
 public class LinkEffectTriggerActions
 {
     [TriggerAction]

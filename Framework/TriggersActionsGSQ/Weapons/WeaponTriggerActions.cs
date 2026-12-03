@@ -7,7 +7,7 @@ using StardewValley.Tools;
 
 namespace CombatExtended.Framework.TriggersActionsGSQ.Weapons;
 
-[TriggerActionGSQ_Holder]
+[TriggerActionGSQToken_Holder]
 public static class WeaponTriggerActions
 {
     

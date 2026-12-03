@@ -48,7 +48,7 @@ public class ModEntry : Mod
         harmony.PatchAll();
         
         var annotatedMethods = Assembly.GetExecutingAssembly().GetTypes()
-            .Where(t => t.IsDefined(typeof(TriggerActionGSQ_Holder)))
+            .Where(t => t.IsDefined(typeof(TriggerActionGSQToken_Holder)))
             .SelectMany(t => t.GetMethods(BindingFlags.NonPublic | BindingFlags.Static)).ToList();
         RegisterMethods(annotatedMethods);
 

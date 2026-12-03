@@ -1,11 +1,15 @@
 {
     // config //
-    "config.option.no-immunities": "Disable damage immunities",
+    "config.option.no-immunities": "Disable Damage Immunities",
     "config.option.no-immunities.tooltip": "Disable any damage immunity for monsters.\nInstead they will be Resistant, taking only half of damage.",
-    "config.option.hotbar-key": "Hotbar Keys",
+    "config.option.hotbar-key": "Ability Hotbar Keys",
     "config.option.hotbar-key.toolptip": "Button(s) to interact with ability hotbar.",
+    "config.option.hotbar-key.next": "Next Hotbar Keys",
+    "config.option.hotbar-key.next.toolptip": "Button(s) to select next ability in the hotbar. Will be handled only if one of 'Ability Hotbar Keys' is also pressed.",
     "config.option.use-ability-key": "Use Ability Keys",
-    "config.option.use-ability-key.toolptip": "Button(s) to use abilities.",
+    "config.option.use-ability-key.toolptip": "Button(s) to use currently selected ability in the hotbar, if any.",
+    "config.option.show-mi-menu-key": "Show Monster Info Menu",
+    "config.option.show-mi-menu-key.tooltip": "Button(s) to show menu with detailed information on monster stats, resistances and tags.",
     // strings //
     "string.buff.armor-class.description": "+{0} Armor Class",
     /// monster info menu ///

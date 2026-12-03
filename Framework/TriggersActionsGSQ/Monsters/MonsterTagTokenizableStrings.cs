@@ -4,7 +4,7 @@ using StardewValley.TokenizableStrings;
 
 namespace CombatExtended.Framework.TriggersActionsGSQ.Monsters;
 
-[TriggerActionGSQ_Holder]
+[TriggerActionGSQToken_Holder]
 public class MonsterTagTokenizableStrings
 {
     [TokenizableString]
