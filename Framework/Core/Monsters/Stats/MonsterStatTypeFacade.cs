@@ -16,12 +16,12 @@ public static class MonsterStatTypeFacade
         action(MonsterStatType.MissChance);
         action(MonsterStatType.StunTime);
         action(MonsterStatType.Speed);
-        action(MonsterStatType.ArmourClass);
+        action(MonsterStatType.ArmorClass);
         action(MonsterStatType.Weight);
         action(MonsterStatType.HitMissRate);
     }
 
-    public static bool IsExtra(this MonsterStatType statType) => statType is MonsterStatType.ArmourClass or 
+    public static bool IsExtra(this MonsterStatType statType) => statType is MonsterStatType.ArmorClass or 
         MonsterStatType.HitMissRate or MonsterStatType.Weight;
 
     public static object? GetValue(Monster monster, MonsterStatType statType)
@@ -35,7 +35,7 @@ public static class MonsterStatTypeFacade
             MonsterStatType.MissChance => MonsterStats.MissChanceWithArmourClassDelta(monster, -monster.GetArmourClass()),
             MonsterStatType.StunTime => monster.stunTime.Value,
             MonsterStatType.Speed => monster.Speed + monster.addedSpeed,
-            MonsterStatType.ArmourClass => monster.GetArmourClass(),
+            MonsterStatType.ArmorClass => monster.GetArmourClass(),
             MonsterStatType.Weight => monster.GetWeight(),
             MonsterStatType.HitMissRate => monster.GetHitMissRate(),
             _ => null
@@ -54,7 +54,7 @@ public static class MonsterStatTypeFacade
             MonsterStatType.MissChance => "miss-chance",
             MonsterStatType.StunTime => "stun-time",
             MonsterStatType.Speed => "speed",
-            MonsterStatType.ArmourClass => "armor-class",
+            MonsterStatType.ArmorClass => "armor-class",
             MonsterStatType.Weight => "weight",
             MonsterStatType.HitMissRate => "hit-miss-rate",
             _ => null
@@ -84,7 +84,7 @@ public static class MonsterStatTypeFacade
     {
         return statType switch
         {
-            MonsterStatType.ArmourClass => MonsterExtensionDataAsset.Data[monsterName].ExtraArmorClass is not null,
+            MonsterStatType.ArmorClass => MonsterExtensionDataAsset.Data[monsterName].ExtraArmorClass is not null,
             MonsterStatType.Weight => MonsterExtensionDataAsset.Data[monsterName].ExtraWeight is not null,
             MonsterStatType.HitMissRate => MonsterExtensionDataAsset.Data[monsterName].ExtraHitMissRate is not null,
             _ => throw new ArgumentException($"Unsupported stat type: {statType.ToString()}.")
@@ -103,7 +103,7 @@ public static class MonsterStatTypeFacade
     {
         switch (statType)
         {
-            case MonsterStatType.ArmourClass:
+            case MonsterStatType.ArmorClass:
                 return MonsterExtensionDataAsset.ExtraArmourClasses[monsterName];
             case MonsterStatType.Weight:
                 return MonsterExtensionDataAsset.ExtraWeights[monsterName];

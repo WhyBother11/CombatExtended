@@ -14,7 +14,7 @@ public enum MonsterStatType
     StunTime,
     Speed,
     // extra
-    ArmourClass,
+    ArmorClass,
     Weight,
     HitMissRate
 }

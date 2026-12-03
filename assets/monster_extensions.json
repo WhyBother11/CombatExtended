@@ -109,9 +109,9 @@
         "Tags": "Undead Skeleton Ranged"
     },
     "Metal Head": {
-        "Tags": "",
+        "Tags": "Physical_Enduring",
         "ExtraArmourClass": 3,
-        "ExtraWeight": 3
+        "ExtraWeight": 2
     },
     "Bug": {
         "Tags": "Flying Animal Insect",

@@ -1,3 +1,4 @@
+using CombatExtended.Framework.Core.Monsters.Stats;
 using static CombatExtended.Framework.TriggersActionsGSQ.Util.TriggerActionGSQUtils;
 using CombatExtended.Framework.Util;
 using StardewValley;
@@ -16,25 +17,32 @@ public static class MonsterGameStateQueries
     public static readonly string MonsterStunTimeItemKey = "Monster_StunTime".PrependId();
     public static readonly string MonsterStatusesItemKey = "Monster_Statuses".PrependId();
 
-    /// <summary>
-    /// Check if monster's health is between provided arguments.
-    /// </summary>
-    /// <param name="query">The game state query.</param>
-    /// <param name="context">See <see cref="GameStateQueryContext"/>.</param>
-    /// <returns>The GSQ evaluation result</returns>
+    public static string MonsterStatItemKeyFactory(MonsterStatType statType) => $"Monster_Stat_{statType}".PrependId();
+
     [GSQ]
-    private static bool MONSTER_HEALTH(string[] query, GameStateQueryContext context)
+    private static bool MONSTER_STAT(string[] query, GameStateQueryContext context)
     {
-        if (!ArgUtility.TryGetInt(query, 1, out var minHp, out var error))
-        {
+        if (!ArgUtility.TryGet(query, 1, out var type, out var error)) 
             return GameStateQuery.Helpers.ErrorResult(query, error);
+        if (!Enum.TryParse<MonsterStatType>(type, out var statType))
+            return GameStateQuery.Helpers.ErrorResult(query, $"Cannot parse monster stat type: '{type}'.");
+        float minValue = 0;
+        if (!(statType is MonsterStatType.HitMissRate or MonsterStatType.MissChance or MonsterStatType.StunTime
+              && query.Length is 2))
+        {
+            if (!ArgUtility.TryGetFloat(query, 2, out minValue, out error))
+                return GameStateQuery.Helpers.ErrorResult(query, error);
+            if (statType is not MonsterStatType.Resilience and not MonsterStatType.Weight && minValue <= 0)
+                minValue = int.MinValue;
         }
-        if (minHp <= 0) minHp = int.MinValue;
-        ArgUtility.TryGetOptionalInt(query, 2, out var maxHp, out _, int.MaxValue);
-        if (!RequireContextModData(query, context.TargetItem?.modData, MonsterHealthItemKey, out var healthStr,
-                "Monster")) return false;
-        var monsterHealth = int.Parse(healthStr);
-        return monsterHealth >= minHp && monsterHealth <= maxHp;
+        ArgUtility.TryGetOptionalFloat(query, 2, out var maxValue, out _, int.MaxValue);
+        if (!RequireContextModData(query, context.TargetItem?.modData, MonsterStatItemKeyFactory(statType), 
+                out var statStr, "Monster")) return false;
+        var monsterStat = float.Parse(statStr);
+        if (query.Length is 2 &&
+            statType is MonsterStatType.HitMissRate or MonsterStatType.MissChance or MonsterStatType.StunTime)
+            return monsterStat > 0;
+        return monsterStat >= minValue && monsterStat <= maxValue;
     }
 
     /// <summary>
@@ -121,28 +129,7 @@ public static class MonsterGameStateQueries
         return false;
     }
 
-    /// <summary>
-    /// Check if monster's stun time matches provided arguments.
-    /// </summary>
-    /// <param name="query">The game state query.</param>
-    /// <param name="context">See <see cref="GameStateQueryContext"/>.</param>
-    /// <returns>The GSQ evaluation result</returns>
     [GSQ]
-    private static bool MONSTER_STUN_TIME(string[] query, GameStateQueryContext context)
-    {
-        var min = int.MinValue;
-        var max = int.MaxValue;
-        if (ArgUtility.TryGetFloat(query, 1, out var argMin, out _))
-            min = argMin.ToMilliseconds();
-        if (ArgUtility.TryGetFloat(query, 2, out var argMax, out _))
-            max = argMax.ToMilliseconds();
-        if (!RequireContextModData(query, context.TargetItem?.modData, MonsterStunTimeItemKey, out var modDataStunTime,
-                "Monster")) return false;
-        var stunTime = int.Parse(modDataStunTime);
-        if (query.Length == 0) return stunTime > 0;
-        return stunTime >= min && stunTime <= max;
-    }
-
     private static bool MONSTER_HAS_STATUS(string[] query, GameStateQueryContext context)
     {
         if (!TryGetMultipleTillEnd(query, 1, out var statuses, out var error))

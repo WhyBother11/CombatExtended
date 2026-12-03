@@ -42,5 +42,26 @@
     "string.item-hover.attack-mult": "+{0} Attack Mult.",
     "string.item-hover.armor-class": "+{0} Armor Class",
     "string.item-hover.flat-crit-mult": "+{0} Crit. Flat Power Mult.",
-    "string.item-hover.flat-crit-chance": "+{0} Crit. Flat Chance Mult."
+    "string.item-hover.flat-crit-chance": "+{0} Crit. Flat Chance Mult.",
+    /// monster tags ///
+    "string.tag.slime": "Slime",
+    "string.tag.flying": "Flying",
+    "string.tag.animal": "Animal",
+    "string.tag.insect": "Insect",
+    "string.tag.golem": "Golem",
+    "string.tag.iridium": "Iridium",
+    "string.tag.shadow": "Shadow",
+    "string.tag.undead": "Undead",
+    "string.tag.ghost": "Ghost",
+    "string.tag.skeleton": "Skeleton",
+    "string.tag.mummy": "Mummy",
+    "string.tag.serpent": "Serpent",
+    "string.tag.lava": "Lava",
+    "string.tag.magmasprite": "MagmaSprite",
+    "string.tag.plant": "Plant",
+    "string.tag.construct": "Construct",
+    "string.tag.ranged": "Ranged",
+    "string.tag.swamp": "Swamp",
+    "string.tag.zombie": "Zombie",
+    "string.tag.pirate": "Pirate"
 }

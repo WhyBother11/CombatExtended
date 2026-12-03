@@ -5,6 +5,7 @@ using CombatExtended.Framework.Data.Damage;
 using CombatExtended.Framework.Util;
 using CombatExtended.Integrations.Compatibility;
 using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
@@ -23,16 +24,19 @@ public class MonsterInfoMenu : IClickableMenu
     
     public Monster Monster { get; set; }
     
-    private int MonsterArmourClass { get; set; }
-    private float MonsterWeight { get; set; }
-    private float MonsterHitMissRate { get; set; }
+    private int MonsterArmourClass { get; }
+    private float MonsterWeight { get; }
+    private float MonsterHitMissRate { get; }
 
-    private CombinedResistance Resistance { get; set; }
-    private List<(string, DamageTypeData)> SortedDamageTypes { get; set; }
+    private CombinedResistance Resistance { get; }
+    private List<(string, DamageTypeData)> SortedDamageTypes { get; }
+    private string TagsStr { get; }
 
     private int Scroll { get; set; }
 
     private int ContentHeight { get; set; }
+    
+    private int MaxScroll { get; set; }
 
     public MonsterInfoMenu(Monster monster)
     {
@@ -46,6 +50,8 @@ public class MonsterInfoMenu : IClickableMenu
                 .Select(kvp => (kvp.Key, kvp.Value))
                 .OrderBy(t => t.Value.DisplayName)
                 .ToList();
+        var tagsStrList = string.Join(", ", monster.GetTags().Select(t => t.DisplayName).OfType<string>());
+        TagsStr = $"Tags: {tagsStrList}";
     }
     
     public override void draw(SpriteBatch b)
@@ -72,9 +78,13 @@ public class MonsterInfoMenu : IClickableMenu
             );
             contentBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, 
                 new RasterizerState { ScissorTestEnable = true });
-            DrawMonsterSpriteSubsection(contentBatch, font, xOffset, yOffset + Scroll, 300);
+            Scroll = Math.Max(0, Scroll);
+            Scroll = Math.Min(MaxScroll, Scroll);
+            var spriteSectionHeight = DrawMonsterSpriteSection(contentBatch, font, xOffset, yOffset - Scroll, 300);
             xOffset += 324;
-            DrawMonsterStatsSubsection(contentBatch, font, xOffset, yOffset + Scroll, MenuWidth - 348);
+            var statSectionHeight = DrawMonsterStatsSection(contentBatch, font, xOffset, yOffset - Scroll, MenuWidth - 348);
+            ContentHeight = Math.Max(statSectionHeight + 60, spriteSectionHeight + 60);
+            MaxScroll = Math.Max(0, ContentHeight - MenuHeight);
             contentBatch.End();
         }
         catch (Exception ex)
@@ -88,7 +98,20 @@ public class MonsterInfoMenu : IClickableMenu
         drawMouse(b);
     }
 
-    private void DrawMonsterStatsSubsection(SpriteBatch b, SpriteFont font, int xOffset, int yOffset, int maxWidth)
+    public override void receiveGamePadButton(Buttons button)
+    {
+        switch (button)
+        {
+            case Buttons.RightThumbstickDown:
+                Scroll += 64;
+                break;
+            case Buttons.RightThumbstickUp:
+                Scroll -= 64;
+                break;
+        }
+    }
+
+    private int DrawMonsterStatsSection(SpriteBatch b, SpriteFont font, int xOffset, int yOffset, int maxWidth)
     {
         var x = xOffset;
         var y = yOffset;
@@ -105,14 +128,14 @@ public class MonsterInfoMenu : IClickableMenu
                 // not to read from mod data on every draw
                 var statTranslationKey = statType switch
                 {
-                    MonsterStatType.ArmourClass => "string.mi-menu.stats.armor-class",
+                    MonsterStatType.ArmorClass => "string.mi-menu.stats.armor-class",
                     MonsterStatType.Weight => "string.mi-menu.stats.weight",
                     MonsterStatType.HitMissRate => "string.mi-menu.stats.hit-miss-rate",
                     _ => ""
                 };
                 var statValue = statType switch
                 {
-                    MonsterStatType.ArmourClass => MonsterArmourClass,
+                    MonsterStatType.ArmorClass => MonsterArmourClass,
                     MonsterStatType.Weight => MonsterWeight,
                     MonsterStatType.HitMissRate => MonsterHitMissRate,
                     _ => -1f
@@ -126,10 +149,10 @@ public class MonsterInfoMenu : IClickableMenu
             y += (int)textHeight + 2 * verticalOffset;
             index++;
         });
-        ContentHeight = Math.Max(ContentHeight, y - yOffset);
+        return y - yOffset;
     }
 
-    private void DrawMonsterSpriteSubsection(SpriteBatch b, SpriteFont font, int xOffset, int yOffset, int maxWidth)
+    private int DrawMonsterSpriteSection(SpriteBatch b, SpriteFont font, int xOffset, int yOffset, int maxWidth)
     {
         var x = xOffset;
         var y = yOffset;
@@ -146,8 +169,12 @@ public class MonsterInfoMenu : IClickableMenu
         SUtility.drawTextWithShadow(b, name, font, new Vector2(x + (maxWidth - 2 * localOffset) / 2f - nameWidth / 2, y), Game1.textColor);
         y += (int)(nameHeight + 16);
         DrawResistances(b, font, ref x, ref y, maxWidth);
+        var tags = Game1.parseText(TagsStr, font, maxWidth * 4 / 5);
+        var (tagsWidth, tagsHeight) = font.MeasureString(tags);
+        SUtility.drawTextWithShadow(b, tags, font, new Vector2(x + (maxWidth - 2 * localOffset) / 2f - tagsWidth / 2, y), Game1.textColor);
+        y += (int)(tagsHeight + 16);
         DrawMonsterSpriteSubsectionTextureBox(b, xOffset, yOffset, maxWidth, y - yOffset + localOffset);
-        ContentHeight = Math.Max(ContentHeight, y - yOffset + localOffset);
+        return y - yOffset;
     }
 
     private void DrawResistances(SpriteBatch b, SpriteFont font, ref int x, ref int y, int maxWidth)
@@ -243,9 +270,7 @@ public class MonsterInfoMenu : IClickableMenu
         public static void OnMouseWheelScrolled_ScrollMenu(object? sender, MouseWheelScrolledEventArgs e)
         {
             if (Game1.activeClickableMenu is not MonsterInfoMenu monsterInfoMenu) return;
-            monsterInfoMenu.Scroll = e.Delta >= 0
-                ? Math.Max(0, monsterInfoMenu.Scroll + e.Delta)
-                : Math.Min(monsterInfoMenu.ContentHeight - MenuHeight, monsterInfoMenu.Scroll + e.Delta);
+            monsterInfoMenu.Scroll -= e.Delta;
         }
 
         private static IEnumerable<Monster> GetEligibleMonsters(Vector2 tile)

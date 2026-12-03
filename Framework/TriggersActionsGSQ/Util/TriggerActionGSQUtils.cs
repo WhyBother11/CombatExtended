@@ -4,6 +4,7 @@ using CombatExtended.Framework.Core.Abilities;
 using CombatExtended.Framework.Core.Areas.Ranges;
 using CombatExtended.Framework.Core.Monsters;
 using CombatExtended.Framework.Core.Monsters.Buffs;
+using CombatExtended.Framework.Core.Monsters.Stats;
 using CombatExtended.Framework.Core.Monsters.Statuses;
 using CombatExtended.Framework.Core.Projectiles;
 using CombatExtended.Framework.Data;
@@ -32,6 +33,7 @@ public static class TriggerActionGSQUtils
         if (monster.modData.TryGetValue(MonsterBuff.MonsterModDataBuffsKey, out var monsterBuffs))
             item.modData[MonsterGameStateQueries.MonsterBuffsItemKey] = monsterBuffs;
         else item.modData[MonsterGameStateQueries.MonsterBuffsItemKey] = "";
+        
         var monsterBuffStacksSb = new StringBuilder();
         var first = true;
         foreach (var modDataKey in monster.modData.Keys)
@@ -49,10 +51,17 @@ public static class TriggerActionGSQUtils
             }
         }
         item.modData[MonsterGameStateQueries.MonsterBuffStacksItemKey] = monsterBuffStacksSb.ToString();
+        
         item.modData[MonsterGameStateQueries.MonsterStunTimeItemKey] = monster.stunTime.Value.ToString();
         if (monster.modData.TryGetValue(MonsterStatus.MonsterModDataStatusesKey, out var monsterStatuses))
             item.modData[MonsterGameStateQueries.MonsterStatusesItemKey] = monsterStatuses;
         else item.modData[MonsterGameStateQueries.MonsterStatusesItemKey] = "";
+        
+        MonsterStatTypeFacade.ForEach(statType =>
+        {
+            var stat = MonsterStatTypeFacade.GetValue(monster, statType);
+            item.modData[MonsterGameStateQueries.MonsterStatItemKeyFactory(statType)] = stat?.ToString();
+        });
     }
 
     /// <summary>

@@ -138,10 +138,10 @@ public static class Extensions
     /// <returns>Monster's armour class.</returns>
     public static int GetDataArmourClass(this Monster monster)
     {
-        return (MonsterStats.DefaultArmourClass + MonsterStats.GetMonsterStat<int>(MonsterStatType.ArmourClass, monster))
+        return (MonsterStats.DefaultArmourClass + MonsterStats.GetMonsterStat<int>(MonsterStatType.ArmorClass, monster))
             .WithCompatibility(monster,
-                m => (MonsterStats.TryGetMonsterStat(MonsterStatType.ArmourClass, m.Name, out int? armourClass), armourClass ?? -1),
-                t => (MonsterStats.TryGetMonsterStat(MonsterStatType.ArmourClass, t, out int? armourClass), armourClass ?? -1),
+                m => (MonsterStats.TryGetMonsterStat(MonsterStatType.ArmorClass, m.Name, out int? armourClass), armourClass ?? -1),
+                t => (MonsterStats.TryGetMonsterStat(MonsterStatType.ArmorClass, t, out int? armourClass), armourClass ?? -1),
                 extraAc => MonsterStats.DefaultArmourClass + extraAc
             );
     }

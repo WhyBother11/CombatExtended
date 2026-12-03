@@ -51,6 +51,7 @@ being data model described below. `assets/tags.json` already includes a lot of b
 |---------------|------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `Id`          | `string`               | The ID of this tag.                                                                                                                                                                                                                      |
 | `Priority`    | `int`                  | Used to define order in which tags are applied. Entries with lower `Priority` will be applied first, letting entries with higher priority override their changes.                                                                        |
+| `DisplayName` | `string`               | *(Optional)* The text for in-game display name of this tag. If not set, this tag will not be shown anywhere.                                                                                                                             |
 | `Condition`   | `string`               | *(Optional)* The GSQ to check if this tag should be applied. This should generally be used for the broadest tags, for example tags depending on location. This is run once per monster when it spawns or player enters location with it. |
 | `Resistances` | `List<ResistanceData>` | *(Optional)* The list of data models to define resistances. The data model is described below.                                                                                                                                           |
 
@@ -72,6 +73,7 @@ Example:
             "Entries": {
                 "CustomTag": {
                     "Id": "CustomTag",
+                    "DisplayName": "CoolTag",
                     "Priority": -100,
                     "Condition": "LOCATION_NAME Here Woods",
                     "Resistances": [
@@ -101,14 +103,22 @@ Required arguments are surrounded with `<>`, while optional with `[]`. If option
 only under certain conditions. If argument has `+` after it, then it can be added multiple times, and if argument is required,
 it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
 
-### `WhyBother11.CombatExtended_MONSTER_HEALTH`
+### `WhyBother11.CombatExtended_MONSTER_STAT`
 
-Format: `WhyBother11.CombatExtended_MONSTER_HEALTH <#Min> [#Max]`
+Format: `WhyBother11.CombatExtended_MONSTER_STAT <StatType> [%Min]* [%Max]`
 
-Can be used only in `Monster context`. Used to check monster's current health. `Min` and `Max` (defaults to `int` max value) 
-specify minimum and maximum possible amount of monster's current health. In case `Min` is less than or equal to `0`, it is 
-treated as `int` min value to check if monster health dropped below `0`. Query returns `true` if monster's health is
-between `Min` and `Max` inclusively, `false` otherwise.
+Can be used only in `Monster context`. Used to check value of particular monster stat. `StatType` corresponds to which 
+monster stat to check. Elligible stat types coincide with defined fields [here](https://github.com/WhyBother11/CombatExtended/blob/master/docs/monster-buffs.md#monsterbuffattributesdata),
+minus `DamageData` and `ResistanceData` fields. `Min` and `Max` (defaults to `int` max value) specify minimum and maximum
+possible value of monster stat.
+
+If `StatType` *IS* `MissChance`, `StunTime` or `HitMissRate`, if both `Min` and `Max` are omitted, the query will check if
+the stat value is *greater than* zero (that is, monster is stunned in case of `StunTime` or there are non-zero chances of 
+corresponding checks in case of `MissChance` and `HitMissRate`). If `StatType` *IS NOT* `Resilience` or `Weight`, any 
+*less than or equal to* zero value will be treated as `int` min value.
+
+Query will return `true` if mentioned special cases are fulfilled or if monster stat value is between `Min` and `Max` in
+non-special cases, `false` otherwise.
 
 ### `WhyBother11.CombatExtended_MONSTER_HAS_TAG`
 
@@ -149,12 +159,3 @@ Can be used only in `Monster context`. Used to check stack amount of given monst
 `MonsterBuffId` corresponds to monster buff whose stack amount should be checked. `Min` and `Max` (defaults to `int` max value) 
 specify minimum and maximum possible amount of stack for given monster buff. Query returns `true` if `MonsterBuffId` is 
 stackable and its stack amount on context monster is between `Min` and `Max` inclusively, `false` otherwise.
-
-### `WhyBother11.CombatExtended_MONSTER_STUN_TIME`
-
-Format: `WhyBother11.CombatExtended_MONSTER_STUN_TIME [%Min] [%Max]`
-
-Can be used only in `Monster context`. Used to check if context monster is currently stunned. `Min` (defaults to `int` min value)
-specifies minimum amount of stun time in seconds, `Max` (defaults to `int` max value) specifies maximum amount. If no 
-`Min` and `Max` are provided, query returns `true` if monster is currently stunned, `false` otherwise. Otherwise,
-query returns `true` if monster's stun time is between `Min` and `Max` inclusively, `false` otherwise.

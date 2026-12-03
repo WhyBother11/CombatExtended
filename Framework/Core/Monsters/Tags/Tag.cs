@@ -4,27 +4,33 @@ using CombatExtended.Framework.Data;
 using CombatExtended.Framework.Data.Monsters;
 using StardewValley;
 using StardewValley.Monsters;
+using StardewValley.TokenizableStrings;
 
 namespace CombatExtended.Framework.Core.Monsters.Tags;
 
 /// <summary>
-/// Monster tag
+/// The monster tag class to classify them and apply resistances based on them.
 /// </summary>
 public class Tag
 {
     /// <summary>
-    /// Unique id for this tag.
+    /// The unique ID for this tag.
     /// </summary>
     public string Id { get; set; } = "";
 
     /// <summary>
-    /// Tag priority.
+    /// The priority of this tag.
     /// <remarks>Tags with lesser priority will be applied first, allowing to override them for other tags.</remarks>
     /// </summary>
     public int Priority { get; set; } = -9999;
+    
+    /// <summary>
+    /// The display name of this tag, if any.
+    /// </summary>
+    public string? DisplayName { get; set; }
 
     /// <summary>
-    /// <see cref="CombinedResistance"/> that should be applied with this tag./>
+    /// The resulting <see cref="CombinedResistance"/> that should be applied with this tag./>
     /// </summary>
     public CombinedResistance Resistance { get; set; } = new (new Dictionary<string, Resistance>());
     
@@ -78,6 +84,8 @@ public class Tag
     {
         var tag = new Tag { Id = tagData.Id, Resistance = CombinedResistance.FromTag(tagData) };
         if (int.TryParse(tagData.Priority, out var priority)) tag.Priority = priority;
+        if (tagData.DisplayName is not null)
+            tag.DisplayName = TokenParser.ParseText(tagData.DisplayName);
         return tag;
     }
 }

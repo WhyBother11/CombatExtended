@@ -34,10 +34,12 @@
     },
     "Slime": {
         "Id": "Slime",
+        "DisplayName": "[WhyBother11.CombatExtended_LocalizedMonsterTag slime]",
         "Priority": "1000"
     },
     "Flying": {
         "Id": "Flying",
+        "DisplayName": "[WhyBother11.CombatExtended_LocalizedMonsterTag flying]",
         "Priority": "-1000",
         "Resistances": [
             {
@@ -48,18 +50,22 @@
     },
     "Animal": {
         "Id": "Animal",
+        "DisplayName": "[WhyBother11.CombatExtended_LocalizedMonsterTag animal]",
         "Priority": "100"
     },
     "Insect": {
         "Id": "Insect",
+        "DisplayName": "[WhyBother11.CombatExtended_LocalizedMonsterTag insect]",
         "Priority": "1000"
     },
     "Golem": {
         "Id": "Golem",
+        "DisplayName": "[WhyBother11.CombatExtended_LocalizedMonsterTag golem]",
         "Priority": "1000"
     },
     "Iridium": {
         "Id": "Iridium",
+        "DisplayName": "[WhyBother11.CombatExtended_LocalizedMonsterTag iridium]",
         "Priority": "-100",
         "Resistances": [
             {
@@ -70,6 +76,7 @@
     },
     "Shadow": {
         "Id": "Shadow",
+        "DisplayName": "[WhyBother11.CombatExtended_LocalizedMonsterTag shadow]",
         "Priority": "1000",
         "Resistances": [
             {
@@ -80,6 +87,7 @@
     },
     "Undead": {
         "Id": "Undead",
+        "DisplayName": "[WhyBother11.CombatExtended_LocalizedMonsterTag undead]",
         "Priority": "1000",
         "Resistances": [
             {
@@ -94,6 +102,7 @@
     },
     "Ghost": {
         "Id": "Ghost",
+        "DisplayName": "[WhyBother11.CombatExtended_LocalizedMonsterTag ghost]",
         "Priority": "1000",
         "Resistances": [
             {
@@ -108,6 +117,7 @@
     },
     "Skeleton": {
         "Id": "Skeleton",
+        "DisplayName": "[WhyBother11.CombatExtended_LocalizedMonsterTag skeleton]",
         "Priority": "1000",
         "Resistances": [
             {
@@ -122,6 +132,7 @@
     },
     "Mummy": {
         "Id": "Mummy",
+        "DisplayName": "[WhyBother11.CombatExtended_LocalizedMonsterTag mummy]",
         "Priority": "1000",
         "Resistances": [
             {
@@ -196,10 +207,12 @@
     },
     "Serpent": {
         "Id": "Serpent",
+        "DisplayName": "[WhyBother11.CombatExtended_LocalizedMonsterTag serpent]",
         "Priority": "1000"
     },
     "Lava": {
         "Id": "Lava",
+        "DisplayName": "[WhyBother11.CombatExtended_LocalizedMonsterTag lava]",
         "Priority": "500",
         "Resistances": [
             {
@@ -214,6 +227,7 @@
     },
     "MagmaSprite": {
         "Id": "MagmaSprite",
+        "DisplayName": "[WhyBother11.CombatExtended_LocalizedMonsterTag magmasprite]",
         "Priority": "1000",
         "Resistances": [
             {
@@ -228,6 +242,7 @@
     },
     "Plant": {
         "Id": "Plant",
+        "DisplayName": "[WhyBother11.CombatExtended_LocalizedMonsterTag plant]",
         "Priority": "100",
         "Resistances": [
             {
@@ -238,6 +253,7 @@
     },
     "Construct": {
         "Id": "Construct",
+        "DisplayName": "[WhyBother11.CombatExtended_LocalizedMonsterTag construct]",
         "Priority": "100",
         "Resistances": [
             {
@@ -248,6 +264,7 @@
     },
     "Ranged": {
         "Id": "Ranged",
+        "DisplayName": "[WhyBother11.CombatExtended_LocalizedMonsterTag ranged]",
         "Priority": "-1000"
     },
     "Poison_Immune": {
@@ -262,6 +279,7 @@
     },
     "Swamp": {
         "Id": "Swamp",
+        "DisplayName": "[WhyBother11.CombatExtended_LocalizedMonsterTag swamp]",
         "Priority": "1000",
         "Resistances": [
             {
@@ -272,6 +290,7 @@
     },
     "Zombie": {
         "Id": "Zombie",
+        "DisplayName": "[WhyBother11.CombatExtended_LocalizedMonsterTag zombie]",
         "Priority": "1000",
         "Resistances": [
             {
@@ -286,10 +305,11 @@
     },
     "Pirate": {
         "Id": "Pirate",
+        "DisplayName": "[WhyBother11.CombatExtended_LocalizedMonsterTag pirate]",
         "Priority": "1000"
     },
-    "MetalHead": {
-        "Id": "MetalHead",
+    "Physical_Enduring": {
+        "Id": "Physical_Enduring",
         "Priority": 9999,
         "Resistances": [
             {

@@ -23,6 +23,9 @@ public class TagData
 
     public string Priority;
     #nullable restore
+    
+    [ContentSerializer(Optional = true)] 
+    public string? DisplayName;
 
     [ContentSerializer(Optional = true)] 
     public List<ResistanceData>? Resistances;
