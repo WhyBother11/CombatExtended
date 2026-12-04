@@ -1,4 +1,4 @@
-using static CombatExtended.Framework.TriggersActionsGSQ.Util.TriggerActionGSQUtils;
+using static CombatExtended.Framework.TriggersActionsGSQ.Util.TriggerActionGSQTokenUtils;
 using CombatExtended.Framework.Data.Effects;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using CombatExtended.Framework.Util;

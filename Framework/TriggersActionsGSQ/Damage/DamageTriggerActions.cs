@@ -1,5 +1,5 @@
 using CombatExtended.Framework.Core.Damage;
-using static CombatExtended.Framework.TriggersActionsGSQ.Util.TriggerActionGSQUtils;
+using static CombatExtended.Framework.TriggersActionsGSQ.Util.TriggerActionGSQTokenUtils;
 using CombatExtended.Framework.Core.Monsters;
 using CombatExtended.Framework.Data.Damage;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
@@ -59,7 +59,6 @@ public static class DamageTriggerActions
             }
             else monster.currentLocation.DamageMonsterDirectly(monster, damageAmount, Game1.player, damageTypeId, 
                 DamageTypeDataAsset.DamageTypeColors[damageTypeId]);
-            //else DamageType.TakeDamageWithDamageType(monster, damageAmount, damageTypeId, player);
         }
 
         return true;

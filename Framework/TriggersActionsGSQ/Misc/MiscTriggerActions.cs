@@ -10,7 +10,7 @@ using StardewValley;
 using StardewValley.Delegates;
 using StardewValley.Monsters;
 using StardewValley.Triggers;
-using static CombatExtended.Framework.TriggersActionsGSQ.Util.TriggerActionGSQUtils;
+using static CombatExtended.Framework.TriggersActionsGSQ.Util.TriggerActionGSQTokenUtils;
 
 namespace CombatExtended.Framework.TriggersActionsGSQ.Misc;
 

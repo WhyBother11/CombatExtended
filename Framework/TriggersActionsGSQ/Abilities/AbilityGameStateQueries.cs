@@ -1,4 +1,4 @@
-using static CombatExtended.Framework.TriggersActionsGSQ.Util.TriggerActionGSQUtils;
+using static CombatExtended.Framework.TriggersActionsGSQ.Util.TriggerActionGSQTokenUtils;
 using CombatExtended.Framework.Core.Abilities;
 using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.Util;
@@ -16,24 +16,24 @@ public static class AbilityGameStateQueries
     [GSQ]
     private static bool ABILITY_ID(string[] query, GameStateQueryContext context)
     {
-        if (!TryGetMultipleTillEnd(query, 1, out var abilities, out var error))
+        if (!TryGetMultipleTillEnd(query, 1, out var abilities, out var error) ||
+            !RequireContextModData(context.TargetItem?.modData, AbilityIdItemKey, out var modDataAbilityId,
+                "Ability", out error))
         {
             return GameStateQuery.Helpers.ErrorResult(query, error);
         }
-        if (!RequireContextModData(query, context.TargetItem?.modData, AbilityIdItemKey, out var modDataAbilityId,
-                "Ability")) return false;
         return abilities.Contains(modDataAbilityId);
     }
 
     [GSQ]
     private static bool ABILITY_CONTEXT_TAG(string[] query, GameStateQueryContext context)
     {
-        if (!TryGetMultipleTillEnd(query, 1, out var contextTags, out var error))
+        if (!TryGetMultipleTillEnd(query, 1, out var contextTags, out var error) ||
+            !RequireContextModData(context.TargetItem?.modData, AbilityIdItemKey, out var modDataAbilityId,
+                "Ability", out error))
         {
             return GameStateQuery.Helpers.ErrorResult(query, error);
         }
-        if (!RequireContextModData(query, context.TargetItem?.modData, AbilityIdItemKey, out var modDataAbilityId,
-                "Ability")) return false;
         return contextTags.Any(tag => AbilityDataAsset.HasContextTag(modDataAbilityId, tag));
     }
 

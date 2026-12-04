@@ -193,9 +193,17 @@ it should be present at least one time. `int` type arguments are prefixed with `
 
 Format: `WhyBother11.CombatExtended_DAMAGE_RESULT <#Min> [#Max]`
 
-Can be used only in `Damage context`. Used to check resulting damage to monster. `Min` and `Max` (defaults to `int` max value) 
-specify minimum and maximum amount of possible damage. Query returns `true` if resulting damage is between `Min` and `Max` 
-inclusively, `false` otherwise.
+Can be used only in `Damage context`. Used to check resulting damage dealt to monster. `Min` and `Max` (defaults to `int`
+max value) specify minimum and maximum amount of possible damage. Query returns `true` if resulting damage is between `Min`
+and `Max` inclusively, `false` otherwise.
+
+### `WhyBother11.CombatExtended_DAMAGE_BY_TYPE`
+
+Format: `WhyBother11.CombatExtended_DAMAGE_BY_TYPE <DamageType> <#Min> [#Max]`
+
+Can be used only in `Damage context`. Used to check damage dealt to monster with type specified by `DamageType`. `Min` and
+`Max` (defaults to `int` max value) specify minimum and maximum amount of possible damage. Query returns `true` if damage
+value of specified damage type is between `Min` and `Max` inclusively, `false` otherwise.
 
 ### `WhyBother11.CombatExtended_DAMAGE_IS_CRIT`
 
@@ -203,3 +211,19 @@ Format: `WhyBother11.CombatExtended_DAMAGE_IS_CRIT`
 
 Can be used only in `Damage context`. Used to check if weapon attack resulted in critical hit. Query returns `true` if 
 attack resulted in critical hit, `false` otherwise.
+
+## Damage context tokens
+
+### `DamageResult`
+
+Format: `DamageResult`
+
+Can be used only in `Damage context`. Used to check total damage dealt. This context token will substitute in the value
+of total damage dealt to the monster.
+
+### `DamageByType`
+
+Format: `DamageByType <DamageType>`
+
+Can be used only in `Damage context`. Used to check damage dealt with specified type. This context token will substitute
+in the value of damage value, as specified by `DamageType`, dealt to the monster.

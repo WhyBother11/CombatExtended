@@ -1,10 +1,10 @@
-using static CombatExtended.Framework.TriggersActionsGSQ.Util.TriggerActionGSQUtils;
 using CombatExtended.Framework.Data.Monsters;
 using CombatExtended.Framework.Util;
 using StardewValley;
 using StardewValley.Delegates;
+using static CombatExtended.Framework.TriggersActionsGSQ.Util.TriggerActionGSQTokenUtils;
 
-namespace CombatExtended.Framework.TriggersActionsGSQ.Monsters;
+namespace CombatExtended.Framework.TriggersActionsGSQ.MonsterBuffs;
 
 [TriggerActionGSQToken_Holder]
 public static class MonsterBuffGameStateQueries
@@ -14,24 +14,24 @@ public static class MonsterBuffGameStateQueries
     [GSQ]
     private static bool MONSTER_BUFF_ID(string[] query, GameStateQueryContext context)
     {
-        if (!TryGetMultipleTillEnd(query, 1, out var buffs, out var error))
+        if (!TryGetMultipleTillEnd(query, 1, out var buffs, out var error) ||
+            !RequireContextModData(context.TargetItem?.modData, MonsterBuffIdItemKey, out var id,
+                "Monster buff", out error))
         {
             return GameStateQuery.Helpers.ErrorResult(query, error);
         }
-        if (!RequireContextModData(query, context.TargetItem?.modData, MonsterBuffIdItemKey, out var id,
-                "Monster buff")) return false;
         return buffs.Contains(id);
     }
 
     [GSQ]
     private static bool MONSTER_BUFF_CONTEXT_TAG(string[] query, GameStateQueryContext context)
     {
-        if (!TryGetMultipleTillEnd(query, 1, out var contextTags, out var error))
+        if (!TryGetMultipleTillEnd(query, 1, out var contextTags, out var error) ||
+            !RequireContextModData(context.TargetItem?.modData, MonsterBuffIdItemKey, out var id,
+                "Monster buff", out error))
         {
             return GameStateQuery.Helpers.ErrorResult(query, error);
         }
-        if (!RequireContextModData(query, context.TargetItem?.modData, MonsterBuffIdItemKey, out var id,
-                "Monster buff")) return false;
         return contextTags.Any(tag => MonsterBuffDataAsset.HasContextTag(id, tag));
     }
 }

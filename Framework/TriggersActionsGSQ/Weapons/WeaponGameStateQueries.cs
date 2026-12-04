@@ -22,7 +22,7 @@ public static class WeaponGameStateQueries
     private static bool CURRENT_WEAPON(string[] query, GameStateQueryContext context)
     {
         if (!Utility.TryGetCurrentWeapon(out var currentWeapon)) return false;
-        if (!TriggerActionGSQUtils.TryGetMultipleTillEnd(query, 1, out var weapons, out var error))
+        if (!TriggerActionGSQTokenUtils.TryGetMultipleTillEnd(query, 1, out var weapons, out var error))
         {
             return GameStateQuery.Helpers.ErrorResult(query, error);
         }
@@ -40,7 +40,7 @@ public static class WeaponGameStateQueries
     private static bool CURRENT_WEAPON_TYPE(string[] query, GameStateQueryContext context)
     {
         if (!Utility.TryGetCurrentWeapon(out var currentWeapon)) return false;
-        if (!TriggerActionGSQUtils.TryGetMultipleTillEnd(query, 1, out var weaponTypes, out var error))
+        if (!TriggerActionGSQTokenUtils.TryGetMultipleTillEnd(query, 1, out var weaponTypes, out var error))
         {
             return GameStateQuery.Helpers.ErrorResult(query, error);
         }
@@ -64,7 +64,7 @@ public static class WeaponGameStateQueries
     private static bool WEAPON_STATE(string[] query, GameStateQueryContext context)
     {
         if (!ArgUtility.TryGet(query, 1, out var weaponId, out var error) ||
-            !TriggerActionGSQUtils.TryGetMultipleTillEnd(query, 2, out var states, out error))
+            !TriggerActionGSQTokenUtils.TryGetMultipleTillEnd(query, 2, out var states, out error))
         {
             return GameStateQuery.Helpers.ErrorResult(query, error);
         }

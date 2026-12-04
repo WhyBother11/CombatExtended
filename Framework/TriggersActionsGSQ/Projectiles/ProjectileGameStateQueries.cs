@@ -1,4 +1,4 @@
-using static CombatExtended.Framework.TriggersActionsGSQ.Util.TriggerActionGSQUtils;
+using static CombatExtended.Framework.TriggersActionsGSQ.Util.TriggerActionGSQTokenUtils;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using CombatExtended.Framework.Util;
 using StardewValley;
@@ -16,12 +16,12 @@ public static class ProjectileGameStateQueries
     [GSQ]
     private static bool PROJECTILE_ID(string[] query, GameStateQueryContext context)
     {
-        if (!TryGetMultipleTillEnd(query, 1, out var projectiles, out var error))
+        if (!TryGetMultipleTillEnd(query, 1, out var projectiles, out var error) ||
+            !RequireContextModData(context.TargetItem?.modData, ProjectileIdItemKey, out var id,
+                "Projectile", out error))
         {
             return GameStateQuery.Helpers.ErrorResult(query, error);
         }
-        if (!RequireContextModData(query, context.TargetItem?.modData, ProjectileIdItemKey, out var id,
-                "Projectile")) return false;
         return projectiles.Contains(id);
     }
 }

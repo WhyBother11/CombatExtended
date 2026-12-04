@@ -1,4 +1,3 @@
-using static CombatExtended.Framework.TriggersActionsGSQ.Util.TriggerActionGSQUtils;
 using CombatExtended.Framework.Core.Monsters;
 using CombatExtended.Framework.Data.Monsters;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
@@ -6,8 +5,9 @@ using CombatExtended.Framework.Util;
 using StardewValley;
 using StardewValley.Delegates;
 using StardewValley.Monsters;
+using static CombatExtended.Framework.TriggersActionsGSQ.Util.TriggerActionGSQTokenUtils;
 
-namespace CombatExtended.Framework.TriggersActionsGSQ.Monsters;
+namespace CombatExtended.Framework.TriggersActionsGSQ.MonsterBuffs;
 
 [TriggerActionGSQToken_Holder]
 public static class MonsterBuffTriggerActions

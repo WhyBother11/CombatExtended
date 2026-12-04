@@ -4,7 +4,6 @@ using CombatExtended.Framework.Core.Monsters;
 using CombatExtended.Framework.Core.Weapons;
 using CombatExtended.Framework.Data.Damage;
 using CombatExtended.Framework.Events.Args;
-using CombatExtended.Framework.TriggersActionsGSQ.Damage;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using CombatExtended.Framework.Util;
 using HarmonyLib;
@@ -190,7 +189,7 @@ public static class DamageFormulaPatch
             // monster.takeDamage(damageAmount, (int)trajectory.X, (int)trajectory.Y, isBomb, (double)addedPrecision / 10.0, who);
             matcher.MatchStartForward(
                 new CodeMatch(OpCodes.Callvirt, takeDamageMethod)
-            ).ThrowIfInvalid("Cannot find Monster::takeDamage call.");
+            ).ThrowIfInvalid("Cannot find Monster.takeDamage call.");
             // before monster.takeDamage(damageAmount, (int)trajectory.X, (int)trajectory.Y, isBomb, (double)addedPrecision / 10.0, who);
             matcher.MatchStartBackwards(
                 new CodeMatch(OpCodes.Ldloc_2)
@@ -248,7 +247,7 @@ public static class DamageFormulaPatch
             // insert damageAmount = DamageFormulaPatch.RestoreDamageVariableAfterDebrisDisplay(damageAmount)
             matcher.Insert(
                 new CodeInstruction(OpCodes.Ldloc_S, 9),
-                new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(DamageFormulaPatch), nameof(RestoreDamageVariableAfterDebrisDisplay))),
+                new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(DamageFormulaPatch), nameof(CleanUp))),
                 new CodeInstruction(OpCodes.Stloc_S, 9)
             );
             matcher.FileIL();
@@ -324,7 +323,7 @@ public static class DamageFormulaPatch
         _damageModifiers = new List<DamageModifierData>();
         var item = ItemRegistry.Create("(O)168");
         item.PackMonsterInfo(monster);
-        item.modData[DamageGameStateQueries.IsCritItemKey] = isCrit.ToString();
+        item.modData[ModDataKeys.IsCritItemKey] = isCrit.ToString();
         foreach (var (_, modifiers) in DamageModifiersDataAsset.Data)
         {
             if (GameStateQuery.CheckConditions(modifiers.Condition, targetItem: item, location: loc))
@@ -368,11 +367,12 @@ public static class DamageFormulaPatch
 
     #region DamageDebrisDisplay
     /// <summary>
-    /// Once damage debris are handled for all types of damage, restore back damage amount variable.
+    /// Restore back damage amount variable once damage debris are handled for all types of damage, and clean all fields
+    /// that were used to handle damage rolls.
     /// </summary>
-    /// <param name="damageAmount"></param>
+    /// <param name="damageAmount">The damage amount, either modified by patches or left intact if damage was not from weapon.</param>
     /// <returns>Restored total damage amount.</returns>
-    private static int RestoreDamageVariableAfterDebrisDisplay(int damageAmount)
+    private static int CleanUp(int damageAmount)
     {
         if (_resultDamageAmounts is null) return damageAmount;
         var result = _resultDamageAmounts.Values.Sum();
@@ -543,12 +543,14 @@ public static class DamageFormulaPatch
     private static void TriggerMonsterAttackedEffects(Farmer farmer, MeleeWeapon? weapon, Monster monster, bool isCrit,
         int damage)
     {
-        if (weapon is null) return;
+        if (weapon is null || _resultDamageAmounts is null) return;
         var item = ItemRegistry.Create("(O)168");
         item.PackMonsterInfo(monster);
-        item.modData[DamageGameStateQueries.DamageItemKey] = damage.ToString();
-        item.modData[DamageGameStateQueries.IsCritItemKey] = isCrit.ToString();
-        object[] triggerArgs = { monster };
+        item.PackDamageInfo(isCrit, damage, _resultDamageAmounts);
+        var damageWrapper = new DamageWrapper(damage, isCrit, _resultDamageAmounts);
+        item.modData[ModDataKeys.DamageItemKey] = damage.ToString();
+        item.modData[ModDataKeys.IsCritItemKey] = isCrit.ToString();
+        object[] triggerArgs = { monster, damageWrapper };
         var trigger = damage >= 0 ? Triggers.AttackHitMonster : Triggers.AttackMissedMonster;
         TriggerActionManager.Raise(
             trigger: trigger,

@@ -7,9 +7,9 @@ using CombatExtended.Framework.Core.Monsters.Buffs;
 using CombatExtended.Framework.Core.Monsters.Stats;
 using CombatExtended.Framework.Core.Monsters.Statuses;
 using CombatExtended.Framework.Core.Projectiles;
-using CombatExtended.Framework.Data;
 using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.TriggersActionsGSQ.Abilities;
+using CombatExtended.Framework.TriggersActionsGSQ.MonsterBuffs;
 using CombatExtended.Framework.TriggersActionsGSQ.Monsters;
 using CombatExtended.Framework.TriggersActionsGSQ.Projectiles;
 using StardewValley;
@@ -18,7 +18,23 @@ using StardewValley.Monsters;
 
 namespace CombatExtended.Framework.TriggersActionsGSQ.Util;
 
-public static class TriggerActionGSQUtils
+public class DamageWrapper
+{
+    public int Damage { get; set; }
+    
+    public bool IsCrit { get; set; }
+    
+    public Dictionary<string, int> DamageByType { get; set; }
+
+    public DamageWrapper(int damage, bool isCrit, Dictionary<string, int> damageByType)
+    {
+        Damage = damage;
+        IsCrit = isCrit;
+        DamageByType = damageByType;
+    }
+}
+
+public static class TriggerActionGSQTokenUtils
 {
     /// <summary>
     /// Append <paramref name="monster"/>'s info into <paramref name="item"/>'s modData for use in related game state queries. 
@@ -89,6 +105,16 @@ public static class TriggerActionGSQUtils
         item.modData[ProjectileGameStateQueries.ProjectileIdItemKey] = projectile.Id;
         item.modData[ProjectileGameStateQueries.ProjectilePiercesItemKey] = projectile.piercesLeft.ToString();
     }
+
+    public static void PackDamageInfo(this Item item, bool isCrit, int damage, Dictionary<string, int> damageByType)
+    {
+        item.modData[ModDataKeys.DamageItemKey] = damage.ToString();
+        item.modData[ModDataKeys.IsCritItemKey] = isCrit.ToString();
+        foreach (var (damageType, value) in damageByType)
+        {
+            item.modData[ModDataKeys.DamageByTypeItemKeyFactory(damageType)] = value.ToString();
+        }
+    }
     
     /// <summary>
     /// Get multiple arguments beginning from <paramref name="initialIndex"/>, taking all arguments until end of args array.
@@ -149,14 +175,28 @@ public static class TriggerActionGSQUtils
     /// <summary>
     /// Require given <paramref name="modDataKey"/> to be presented in <paramref name="modData"/>.
     /// </summary>
-    /// <param name="query">The GSQ arguments.</param>
     /// <param name="modData">The <see cref="ModDataDictionary"/> where context key should be checked.</param>
     /// <param name="modDataKey">The key of context value in <paramref name="modData"/>.</param>
     /// <param name="result">The context value, if any.</param>
     /// <param name="contextEntity">The name of context entity that will be logged if result is <c>false</c>.</param>
+    /// <param name="error">The error, if any.</param>
     /// <returns>Whether <paramref name="modDataKey"/> is present in <paramref name="modData"/>.</returns>
-    public static bool RequireContextModData(string[] query, ModDataDictionary? modData, string modDataKey, 
-        [MaybeNullWhen(false)] out string result, string contextEntity)
+    public static bool RequireContextModData(ModDataDictionary? modData, string modDataKey, 
+        [MaybeNullWhen(false)] out string result, string contextEntity, [MaybeNullWhen(true)]out string error)
+    {
+        if (modData?.TryGetValue(modDataKey, out result) == true)
+        {
+            error = null;
+            return true;
+        }
+
+        result = null;
+        error = $"No value for {modDataKey} present in '{contextEntity} context'";
+        return false;
+    }
+
+    public static bool TryGetContextModData(ModDataDictionary? modData, string modDataKey,
+        [MaybeNullWhen(false)] out string result)
     {
         if (modData?.TryGetValue(modDataKey, out result) == true)
         {
@@ -164,7 +204,7 @@ public static class TriggerActionGSQUtils
         }
 
         result = null;
-        return GameStateQuery.Helpers.ErrorResult(query, $"No value for {modDataKey} present in '{contextEntity} context'");
+        return false;
     }
 
     /// <summary>

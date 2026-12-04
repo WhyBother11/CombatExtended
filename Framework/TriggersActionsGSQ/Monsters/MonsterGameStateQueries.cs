@@ -1,5 +1,5 @@
 using CombatExtended.Framework.Core.Monsters.Stats;
-using static CombatExtended.Framework.TriggersActionsGSQ.Util.TriggerActionGSQUtils;
+using static CombatExtended.Framework.TriggersActionsGSQ.Util.TriggerActionGSQTokenUtils;
 using CombatExtended.Framework.Util;
 using StardewValley;
 using StardewValley.Delegates;
@@ -36,8 +36,9 @@ public static class MonsterGameStateQueries
                 minValue = int.MinValue;
         }
         ArgUtility.TryGetOptionalFloat(query, 2, out var maxValue, out _, int.MaxValue);
-        if (!RequireContextModData(query, context.TargetItem?.modData, MonsterStatItemKeyFactory(statType), 
-                out var statStr, "Monster")) return false;
+        if (!RequireContextModData(context.TargetItem?.modData, MonsterStatItemKeyFactory(statType), 
+                out var statStr, "Monster", out error))
+            return GameStateQuery.Helpers.ErrorResult(query, error);
         var monsterStat = float.Parse(statStr);
         if (query.Length is 2 &&
             statType is MonsterStatType.HitMissRate or MonsterStatType.MissChance or MonsterStatType.StunTime)
@@ -54,12 +55,12 @@ public static class MonsterGameStateQueries
     [GSQ]
     private static bool MONSTER_HAS_TAG(string[] query, GameStateQueryContext context)
     {
-        if (!TryGetMultipleTillEnd(query, 1, out var tags, out var error))
+        if (!TryGetMultipleTillEnd(query, 1, out var tags, out var error) ||
+            !RequireContextModData(context.TargetItem?.modData, MonsterTagsItemKey, out var monsterTagsStr,
+                "Monster", out error))
         {
             return GameStateQuery.Helpers.ErrorResult(query, error);
         }
-        if (!RequireContextModData(query, context.TargetItem?.modData, MonsterTagsItemKey, out var monsterTagsStr,
-                "Monster")) return false;
         var monsterTags = ArgUtility.SplitBySpace(monsterTagsStr);
         return tags.Any(monsterTags.Contains);
     }
@@ -73,12 +74,12 @@ public static class MonsterGameStateQueries
     [GSQ]
     private static bool MONSTER_NAME(string[] query, GameStateQueryContext context)
     {
-        if (!TryGetMultipleTillEnd(query, 1, out var monsterNames, out var error))
+        if (!TryGetMultipleTillEnd(query, 1, out var monsterNames, out var error) ||
+            !RequireContextModData(context.TargetItem?.modData, MonsterNameItemKey, out var monsterName,
+                "Monster", out error))
         {
             return GameStateQuery.Helpers.ErrorResult(query, error);
         }
-        if (!RequireContextModData(query, context.TargetItem?.modData, MonsterNameItemKey, out var monsterName,
-                "Monster")) return false;
         return monsterNames.Contains(monsterName);
     }
     
@@ -91,13 +92,12 @@ public static class MonsterGameStateQueries
     [GSQ]
     private static bool MONSTER_HAS_BUFF(string[] query, GameStateQueryContext context)
     {
-        if (!TryGetMultipleTillEnd(query, 1, out var buffs, out var error))
+        if (!TryGetMultipleTillEnd(query, 1, out var buffs, out var error) ||
+            !RequireContextModData(context.TargetItem?.modData, MonsterBuffsItemKey, out var monsterBuffsStr,
+                "Monster", out error))
         {
             return GameStateQuery.Helpers.ErrorResult(query, error);
         }
-
-        if (!RequireContextModData(query, context.TargetItem?.modData, MonsterBuffsItemKey, out var monsterBuffsStr,
-                "Monster")) return false;
         var itemMonsterBuffs = ArgUtility.SplitBySpace(monsterBuffsStr);
         return buffs.Any(itemMonsterBuffs.Contains);
     }
@@ -111,13 +111,12 @@ public static class MonsterGameStateQueries
     [GSQ]
     private static bool MONSTER_BUFF_STACKS(string[] query, GameStateQueryContext context)
     {
-        if (!ArgUtility.TryGet(query, 1, out var monsterBuffId, out var error))
-            return GameStateQuery.Helpers.ErrorResult(query, error);
-        if (!ArgUtility.TryGetInt(query, 2, out var min, out error))
+        if (!ArgUtility.TryGet(query, 1, out var monsterBuffId, out var error) ||
+            !ArgUtility.TryGetInt(query, 2, out var min, out error))
             return GameStateQuery.Helpers.ErrorResult(query, error);
         ArgUtility.TryGetOptionalInt(query, 3, out var max, out _, int.MaxValue);
-        if (!RequireContextModData(query, context.TargetItem?.modData, MonsterBuffStacksItemKey, out var monsterBuffsStacksStr,
-                "Monster")) return false;
+        if (!RequireContextModData(context.TargetItem?.modData, MonsterBuffStacksItemKey, out var monsterBuffsStacksStr,
+                "Monster", out error)) return GameStateQuery.Helpers.ErrorResult(query, error);
         var itemMonsterBuffStacks = monsterBuffsStacksStr.Split(' ');
         for (var i = 0; i < itemMonsterBuffStacks.Length; i+=2)
         {
@@ -132,12 +131,12 @@ public static class MonsterGameStateQueries
     [GSQ]
     private static bool MONSTER_HAS_STATUS(string[] query, GameStateQueryContext context)
     {
-        if (!TryGetMultipleTillEnd(query, 1, out var statuses, out var error))
+        if (!TryGetMultipleTillEnd(query, 1, out var statuses, out var error) ||
+            !RequireContextModData(context.TargetItem?.modData, MonsterStatusesItemKey, out var monsterStatusesStr,
+                "Monster", out error))
         {
             return GameStateQuery.Helpers.ErrorResult(query, error);
         }
-        if (!RequireContextModData(query, context.TargetItem?.modData, MonsterStatusesItemKey, out var monsterStatusesStr,
-                "Monster")) return false;
         var itemMonsterStatuses = ArgUtility.SplitBySpace(monsterStatusesStr);
         return statuses.Any(itemMonsterStatuses.Contains);
     }

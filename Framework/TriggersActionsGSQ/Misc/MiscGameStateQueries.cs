@@ -35,7 +35,7 @@ public static class MiscGameStateQueries
     [GSQ]
     private static bool HAS_EQUIPPED(string[] query, GameStateQueryContext context)
     {
-        if (TriggerActionGSQUtils.TryGetMultipleTillEnd(query, 1, out var items, out var error))
+        if (TriggerActionGSQTokenUtils.TryGetMultipleTillEnd(query, 1, out var items, out var error))
             return GameStateQuery.Helpers.ErrorResult(query, error);
         return Game1.player.GetEquippedItems()
             .Select(i => i.QualifiedItemId)

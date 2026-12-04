@@ -1,6 +1,8 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using CombatExtended.Framework.Managers;
 using CombatExtended.Framework.Managers.MonsterBuffs;
+using CombatExtended.Framework.TriggersActionsGSQ.ContextTokens;
 using CombatExtended.Framework.TriggersActionsGSQ.Sequence;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using CombatExtended.Framework.UI.Interface;
@@ -38,6 +40,7 @@ public class ModEntry : Mod
     #nullable restore
 
     private static readonly Dictionary<string, List<string>> ContextAwareTriggerActionArgumentsOrders = new ();
+    private static readonly Dictionary<string, List<string>> ContextAwareContextTokenArgumentsOrders = new ();
 
     public override void Entry(IModHelper helper)
     {
@@ -104,6 +107,7 @@ public class ModEntry : Mod
                 case var _ when method.IsDefined(typeof(Trigger)): RegisterTrigger(method); break;
                 case var _ when method.IsDefined(typeof(TriggerAction)): RegisterTriggerAction(method); break;
                 case var _ when method.IsDefined(typeof(TokenizableString)): RegisterTokenizableString(method); break;
+                case var _ when method.IsDefined(typeof(ContextToken)): RegisterContextToken(method); break;
             }
         }
     }
@@ -151,14 +155,17 @@ public class ModEntry : Mod
         bool ContextAwareDelegate(string[] args, TriggerActionContext ctx, out string error)
         {
             List<object?> arguments = new();
-            string? resError = null;
+            var errorIdx = 0;
             ContextAwareTriggerActionArgumentsOrders[args[0]].ForEach(argName =>
             {
                 switch (argName)
                 {
                     case "args": arguments.Add(args); break;
                     case "ctx": arguments.Add(ctx); break;
-                    case "error": arguments.Add(resError); break;
+                    case "error":
+                        errorIdx = arguments.Count;
+                        arguments.Add(null);
+                        break;
                     case "sequenceOrchestrator": 
                         var orchestratorId = (int?) ctx.CustomFields.GetValueOrDefault("orchestratorId".PrependId());
                         var orchestrator = orchestratorId is not null
@@ -172,8 +179,9 @@ public class ModEntry : Mod
                         break;
                 }
             });
-            var res = (bool)method.Invoke(null, arguments.ToArray())!;
-            error = resError;
+            var argArray = arguments.ToArray();
+            var res = (bool)method.Invoke(null, argArray)!;
+            error = (string?)argArray[errorIdx];
             return res;
         }
     }
@@ -181,6 +189,66 @@ public class ModEntry : Mod
     private static void RegisterTokenizableString(MethodInfo method)
     {
         TokenParser.RegisterParser(method.Name.PrependId(), method.CreateDelegate<TokenParserDelegate>());
+    }
+
+    private static void RegisterContextToken(MethodInfo method)
+    {
+        var tokenName = method.Name;
+        if (!method.IsDefined(typeof(MonsterContextAware)) && !method.IsDefined(typeof(DamageContextAware))) 
+            ContextTokenParser.RegisterParser(tokenName, method.CreateDelegate<ContextTokenParserDelegate>());
+        else
+        {
+            if (!ContextAwareContextTokenArgumentsOrders.TryGetValue(tokenName, out var args))
+            {
+                args = new List<string>();
+                foreach (var parameterInfo in method.GetParameters())
+                {
+                    if (parameterInfo.ParameterType == typeof(string[]))
+                        args.Add("query");
+                    if (parameterInfo.ParameterType == typeof(string).MakeByRefType())
+                        args.Add("replacement");
+                    if (parameterInfo.ParameterType == typeof(ContextTokenContext))
+                        args.Add("ctx");
+                    if (parameterInfo.ParameterType == typeof(Monster))
+                        args.Add("monster");
+                    if (parameterInfo.ParameterType == typeof(DamageWrapper)) 
+                        args.Add("damage");
+                }
+                ContextAwareTriggerActionArgumentsOrders[tokenName] = args;
+            }
+            ContextTokenParser.RegisterParser(tokenName, ContextAwareDelegate);
+        }
+        return;
+        bool ContextAwareDelegate(string[] query, out string replacement, 
+            ContextTokenContext context)
+        {
+            List<object?> arguments = new();
+            var replacementIdx = 0;
+            ContextAwareTriggerActionArgumentsOrders[query[0]].ForEach(argName =>
+            {
+                switch (argName)
+                {
+                    case "query": arguments.Add(query); break;
+                    case "replacement":
+                        replacementIdx = arguments.Count;
+                        arguments.Add(null); 
+                        break;
+                    case "ctx": arguments.Add(context); break;
+                    case "monster":
+                        var monster = context.TriggerArgs?.FirstOrDefault(obj => obj is Monster);
+                        arguments.Add(monster);
+                        break;
+                    case "damage":
+                        var damageWrapper = context.TriggerArgs?.FirstOrDefault(obj => obj is DamageWrapper);
+                        arguments.Add(damageWrapper);
+                        break;
+                }
+            });
+            var argArray = arguments.ToArray();
+            var res = (bool)method.Invoke(null, argArray)!;
+            replacement = (string?)argArray[replacementIdx];
+            return res;
+        }
     }
     
     private void OnDayStarted_RegisterManagers(object? sender, DayStartedEventArgs e)

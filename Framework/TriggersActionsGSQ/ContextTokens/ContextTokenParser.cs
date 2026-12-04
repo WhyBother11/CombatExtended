@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using StardewValley;
 
@@ -10,36 +11,40 @@ public class ContextTokenContext
     public readonly Item? TargetItem;
 
     public readonly Item? InputItem;
+
+    public readonly object[]? TriggerArgs;
     
-    public readonly Dictionary<string, object>? CustomFields;
+    public readonly Dictionary<string, object?>? CustomFields;
     
     public ContextTokenContext(Farmer player, Item? targetItem = null, Item? inputItem = null,
-        Dictionary<string, object>? customFields = null)
+        object[]? triggerArgs = null, Dictionary<string, object?>? customFields = null)
     {
         Player = player;
         CustomFields = customFields;
         TargetItem = targetItem;
         InputItem = inputItem;
+        TriggerArgs = triggerArgs;
     }
 }
 
 // just a shameless copy (mostly) of TokenParser
 public class ContextTokenParser
 {
-    public static class DefaultDelegates
+    public static class DefaultTokens
     {
-        public static bool Query(string[] query, out string replacement, ContextTokenContext ctx)
+        public static bool Query(string[] query, out string? replacement, ContextTokenContext ctx)
         {
             var num = float.Parse(query[1]);
             for (var i = 2; i < query.Length; i+=2)
             {
-                var op = query[i].ToLower();
+                var op = query[i];
                 switch (op)
                 {
                     case "Add": num += float.Parse(query[i + 1]); break;
                     case "Sub": num -= float.Parse(query[i + 1]); break;
                     case "Mul": num *= float.Parse(query[i + 1]); break;
                     case "Div": num /= float.Parse(query[i + 1]); break;
+                    case "Pow": num = MathF.Pow(num, float.Parse(query[i + 1])); break;
                 }
             }
 
@@ -47,36 +52,34 @@ public class ContextTokenParser
             return true;
         }
         
-        public static bool Int(string[] query, out string replacement, ContextTokenContext ctx)
+        public static bool Int(string[] query, out string? replacement, ContextTokenContext ctx)
         {
-            if (ArgUtility.TryGetFloat(query, 1, out var value, out var error))
-                return LogStringDelegateError(query, error, out replacement);
+            if (!ArgUtility.TryGetFloat(query, 1, out var value, out var error))
+                return LogContextTokenError(query, error, out replacement);
             replacement = ((int) value).ToString();
             return true;
         }
 
-        public static bool Max(string[] query, out string replacement, ContextTokenContext ctx)
+        public static bool Max(string[] query, out string? replacement, ContextTokenContext ctx)
         {
-            if (!ArgUtility.TryGetFloat(query, 1, out var num1, out var error))
-                return LogStringDelegateError(query, error, out replacement);
-            if (!ArgUtility.TryGetFloat(query, 2, out var num2, out error))
-                return LogStringDelegateError(query, error, out replacement);
+            if (!ArgUtility.TryGetFloat(query, 1, out var num1, out var error) ||
+                !ArgUtility.TryGetFloat(query, 2, out var num2, out error))
+                return LogContextTokenError(query, error, out replacement);
             replacement = ((int) Math.Max(num1, num2)).ToString();
             return true;
         }
         
-        public static bool Min(string[] query, out string replacement, ContextTokenContext ctx)
+        public static bool Min(string[] query, out string? replacement, ContextTokenContext ctx)
         {
-            if (!ArgUtility.TryGetFloat(query, 1, out var num1, out var error))
-                return LogStringDelegateError(query, error, out replacement);
-            if (!ArgUtility.TryGetFloat(query, 1, out var num2, out error))
-                return LogStringDelegateError(query, error, out replacement);
+            if (!ArgUtility.TryGetFloat(query, 1, out var num1, out var error) ||
+                !ArgUtility.TryGetFloat(query, 1, out var num2, out error))
+                return LogContextTokenError(query, error, out replacement);
             replacement = ((int) Math.Max(num1, num2)).ToString();
             return true;
         }
     }
     
-    private static readonly Dictionary<string, ContextTokenParserDelegate> Delegates;
+    private static readonly Dictionary<string, ContextTokenParserDelegate> Parsers;
     
     private const char EscapedSpace = '\u00a0';
 
@@ -90,30 +93,30 @@ public class ContextTokenParser
 
     static ContextTokenParser()
     {
-        Delegates = new Dictionary<string, ContextTokenParserDelegate>(StringComparer.OrdinalIgnoreCase);
+        Parsers = new Dictionary<string, ContextTokenParserDelegate>(StringComparer.OrdinalIgnoreCase);
         EscapedEmptyStr = EscapedEmpty.ToString();
-        var methods = typeof(DefaultDelegates).GetMethods(BindingFlags.Static | BindingFlags.Public);
+        var methods = typeof(DefaultTokens).GetMethods(BindingFlags.Static | BindingFlags.Public);
         foreach (var methodInfo in methods)
         {
             var value = (ContextTokenParserDelegate)Delegate.CreateDelegate(typeof(ContextTokenParserDelegate), methodInfo);
-            Delegates[methodInfo.Name] = value;
+            Parsers[methodInfo.Name] = value;
         }
     }
     
-    public static void RegisterDelegate(string tokenKey, ContextTokenParserDelegate parserDelegate)
+    public static void RegisterParser(string tokenKey, ContextTokenParserDelegate parserDelegate)
     {
         if (string.IsNullOrWhiteSpace(tokenKey))
         {
-            throw new ArgumentException("The string delegate key can't be empty.", nameof(tokenKey));
+            throw new ArgumentException("The context token key can't be empty.", nameof(tokenKey));
         }
         if (parserDelegate is null)
         {
-            throw new ArgumentException("The parser callback for string delegate key '" + tokenKey + "' can't be null.", nameof(parserDelegate));
+            throw new ArgumentException("The parser callback for context token key '" + tokenKey + "' can't be null.", nameof(parserDelegate));
         }
         tokenKey = tokenKey.Trim();
-        if (!Delegates.TryAdd(tokenKey, parserDelegate))
+        if (!Parsers.TryAdd(tokenKey, parserDelegate))
         {
-            throw new ArgumentException("Can't add string delegate parser for key '" + tokenKey + "' because one is already registered for it.");
+            throw new ArgumentException("Can't add context token parser for key '" + tokenKey + "' because one is already registered for it.");
         }
     }
     
@@ -126,7 +129,7 @@ public class ContextTokenParser
         return text.Replace(' ', EscapedSpace);
     }
 
-    public static bool LogStringDelegateError(string[] query, string error, out string replacement)
+    public static bool LogContextTokenError(string[] query, string error, out string? replacement)
     {
         Log.Error($"Failed parsing <{string.Join(" ", query)}>: {error}.");
         replacement = null;
@@ -182,7 +185,8 @@ public class ContextTokenParser
         {
             array[i] = UnescapeText(array[i]);
         }
-        if (Delegates.TryGetValue(array[0], out var value) && value(array, out replacement, ctx))
+
+        if (Parsers.TryGetValue(array[0], out var value) && value(array, out replacement, ctx))
         {
             return true;
         }
@@ -192,8 +196,9 @@ public class ContextTokenParser
     
     private static string UnescapeText(string text)
     {
-        return text.Replace('\u00a0', ' ').Replace(EscapedEmptyStr, "");
+        return text.Replace(EscapedSpace, ' ').Replace(EscapedEmptyStr, "");
     }
 }
 
-public delegate bool ContextTokenParserDelegate(string[] query, out string replacement, ContextTokenContext contextTokenContext);
+public delegate bool ContextTokenParserDelegate(string[] query, out string replacement, 
+    ContextTokenContext contextTokenContext);
