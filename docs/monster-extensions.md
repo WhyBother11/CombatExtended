@@ -108,14 +108,15 @@ it should be present at least one time. `int` type arguments are prefixed with `
 Format: `WhyBother11.CombatExtended_MONSTER_STAT <StatType> [%Min]* [%Max]`
 
 Can be used only in `Monster context`. Used to check value of particular monster stat. `StatType` corresponds to which 
-monster stat to check. Elligible stat types coincide with defined fields [here](https://github.com/WhyBother11/CombatExtended/blob/master/docs/monster-buffs.md#monsterbuffattributesdata),
+monster stat to check. Elligible stat types are the same as defined fields [here](https://github.com/WhyBother11/CombatExtended/blob/master/docs/monster-buffs.md#monsterbuffattributesdata),
 minus `DamageData` and `ResistanceData` fields. `Min` and `Max` (defaults to `int` max value) specify minimum and maximum
 possible value of monster stat.
 
 If `StatType` *IS* `MissChance`, `StunTime` or `HitMissRate`, if both `Min` and `Max` are omitted, the query will check if
 the stat value is *greater than* zero (that is, monster is stunned in case of `StunTime` or there are non-zero chances of 
 corresponding checks in case of `MissChance` and `HitMissRate`). If `StatType` *IS NOT* `Resilience` or `Weight`, any 
-*less than or equal to* zero value will be treated as `int` min value.
+*less than or equal to* zero value will be treated as `int` min value. `MissChance` and `HitMissRate` values are in range
+of `[0, 1]`, `StunTime` is in milliseconds.
 
 Query will return `true` if mentioned special cases are fulfilled or if monster stat value is between `Min` and `Max` in
 non-special cases, `false` otherwise.
@@ -159,3 +160,22 @@ Can be used only in `Monster context`. Used to check stack amount of given monst
 `MonsterBuffId` corresponds to monster buff whose stack amount should be checked. `Min` and `Max` (defaults to `int` max value) 
 specify minimum and maximum possible amount of stack for given monster buff. Query returns `true` if `MonsterBuffId` is 
 stackable and its stack amount on context monster is between `Min` and `Max` inclusively, `false` otherwise.
+
+## Context tokens
+
+### `MonsterStat`
+
+Format: `MonsterStat <MonsterStat>`
+
+Can be used only in `Monster context`. This context token will substitute in the value of context monster stat, as specified
+by `MonsterStat`. Elligible stat types are the same as defined fields [here](https://github.com/WhyBother11/CombatExtended/blob/master/docs/monster-buffs.md#monsterbuffattributesdata),
+minus `DamageData` and `ResistanceData` fields. `MissChance` and `HitMissRate` values will be in range of `[0, 1]`,
+`StunTime` will be in milliseconds.
+
+### `MonsterBuffStacks`
+
+Format: `MonsterBuffStacks <MonsterBuffId>`
+
+Can be used only in `Monster context`. This context token will substitute in the stack amount of monster buff specified
+by `MonsterBuffId`, currently applied on context monster. If monster buff is not applied, token will substitute in `0`, if
+monster buff is not stackable but applied, token will substityte in `1`.

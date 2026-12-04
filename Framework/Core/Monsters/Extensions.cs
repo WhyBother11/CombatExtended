@@ -98,10 +98,11 @@ public static class Extensions
         Justification = "Not displayed, for internal use.")]
     public static float GetHitMissRate(this Monster monster)
     {
-        return float.Parse(
+        var value = float.Parse(
             monster.modData.GetValueOrDefault(MonsterStats.HitMissRateModDataKey,
                 MonsterStats.DefaultHitMissRate.ToString())
         );
+        return Math.Clamp(value, 0f, 1f);
     }
     
     /// <summary>

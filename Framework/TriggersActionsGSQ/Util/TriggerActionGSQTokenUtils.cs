@@ -10,7 +10,6 @@ using CombatExtended.Framework.Core.Projectiles;
 using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.TriggersActionsGSQ.Abilities;
 using CombatExtended.Framework.TriggersActionsGSQ.MonsterBuffs;
-using CombatExtended.Framework.TriggersActionsGSQ.Monsters;
 using CombatExtended.Framework.TriggersActionsGSQ.Projectiles;
 using StardewValley;
 using StardewValley.Mods;
@@ -43,12 +42,12 @@ public static class TriggerActionGSQTokenUtils
     /// <param name="monster">The monster whose info should be handled.</param>
     public static void PackMonsterInfo(this Item item, Monster monster)
     {
-        item.modData[MonsterGameStateQueries.MonsterHealthItemKey] = monster.Health.ToString();
-        item.modData[MonsterGameStateQueries.MonsterNameItemKey] = monster.Name;
-        item.modData[MonsterGameStateQueries.MonsterTagsItemKey] = string.Join(' ', monster.GetTags().Select(tag => tag.Id));
+        item.modData[ModDataKeys.MonsterHealthItemKey] = monster.Health.ToString();
+        item.modData[ModDataKeys.MonsterNameItemKey] = monster.Name;
+        item.modData[ModDataKeys.MonsterTagsItemKey] = string.Join(' ', monster.GetTags().Select(tag => tag.Id));
         if (monster.modData.TryGetValue(MonsterBuff.MonsterModDataBuffsKey, out var monsterBuffs))
-            item.modData[MonsterGameStateQueries.MonsterBuffsItemKey] = monsterBuffs;
-        else item.modData[MonsterGameStateQueries.MonsterBuffsItemKey] = "";
+            item.modData[ModDataKeys.MonsterBuffsItemKey] = monsterBuffs;
+        else item.modData[ModDataKeys.MonsterBuffsItemKey] = "";
         
         var monsterBuffStacksSb = new StringBuilder();
         var first = true;
@@ -66,17 +65,17 @@ public static class TriggerActionGSQTokenUtils
                 monsterBuffStacksSb.Append(monster.modData[modDataKey]);
             }
         }
-        item.modData[MonsterGameStateQueries.MonsterBuffStacksItemKey] = monsterBuffStacksSb.ToString();
+        item.modData[ModDataKeys.MonsterBuffStacksItemKey] = monsterBuffStacksSb.ToString();
         
-        item.modData[MonsterGameStateQueries.MonsterStunTimeItemKey] = monster.stunTime.Value.ToString();
+        item.modData[ModDataKeys.MonsterStunTimeItemKey] = monster.stunTime.Value.ToString();
         if (monster.modData.TryGetValue(MonsterStatus.MonsterModDataStatusesKey, out var monsterStatuses))
-            item.modData[MonsterGameStateQueries.MonsterStatusesItemKey] = monsterStatuses;
-        else item.modData[MonsterGameStateQueries.MonsterStatusesItemKey] = "";
+            item.modData[ModDataKeys.MonsterStatusesItemKey] = monsterStatuses;
+        else item.modData[ModDataKeys.MonsterStatusesItemKey] = "";
         
         MonsterStatTypeFacade.ForEach(statType =>
         {
             var stat = MonsterStatTypeFacade.GetValue(monster, statType);
-            item.modData[MonsterGameStateQueries.MonsterStatItemKeyFactory(statType)] = stat?.ToString();
+            item.modData[ModDataKeys.MonsterStatItemKeyFactory(statType)] = stat?.ToString();
         });
     }
 

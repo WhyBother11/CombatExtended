@@ -178,7 +178,7 @@ public class ContextTokenParser
         return text.Length - 1;
     }
     
-    private static bool ParseTag(string tag, out string replacement, ContextTokenContext ctx)
+    private static bool ParseTag(string tag, [NotNullWhen(true)] out string? replacement, ContextTokenContext ctx)
     {
         string[] array = ArgUtility.SplitBySpace(tag);
         for (var i = 0; i < array.Length; i++)
@@ -200,5 +200,5 @@ public class ContextTokenParser
     }
 }
 
-public delegate bool ContextTokenParserDelegate(string[] query, out string replacement, 
+public delegate bool ContextTokenParserDelegate(string[] query, [NotNullWhen(true)] out string? replacement, 
     ContextTokenContext contextTokenContext);

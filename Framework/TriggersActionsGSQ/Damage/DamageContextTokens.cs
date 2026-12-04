@@ -12,7 +12,7 @@ public class DamageContextTokens
 {
     [ContextToken]
     [DamageContextAware]
-    private static bool DamageResult(string[] query, out string replacement, ContextTokenContext ctx,
+    private static bool DamageResult(string[] query, [NotNullWhen(true)] out string? replacement, ContextTokenContext ctx,
         DamageWrapper? damage)
     {
         if (damage is not null)
@@ -29,7 +29,7 @@ public class DamageContextTokens
     
     [ContextToken]
     [DamageContextAware]
-    private static bool DamageByType(string[] query, out string replacement, ContextTokenContext ctx,
+    private static bool DamageByType(string[] query, [NotNullWhen(true)] out string? replacement, ContextTokenContext ctx,
         DamageWrapper? damage)
     {
         if (!ArgUtility.TryGet(query, 1, out var damageType, out var error))

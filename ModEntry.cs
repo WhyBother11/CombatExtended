@@ -219,8 +219,7 @@ public class ModEntry : Mod
             ContextTokenParser.RegisterParser(tokenName, ContextAwareDelegate);
         }
         return;
-        bool ContextAwareDelegate(string[] query, out string replacement, 
-            ContextTokenContext context)
+        bool ContextAwareDelegate(string[] query, [NotNullWhen(true)] out string? replacement, ContextTokenContext context)
         {
             List<object?> arguments = new();
             var replacementIdx = 0;

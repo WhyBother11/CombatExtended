@@ -218,12 +218,13 @@ attack resulted in critical hit, `false` otherwise.
 
 Format: `DamageResult`
 
-Can be used only in `Damage context`. Used to check total damage dealt. This context token will substitute in the value
-of total damage dealt to the monster.
+Can be used only in `Damage context`. This context token will substitute in the value of total damage dealt by weapon attack
+to the monster.
 
 ### `DamageByType`
 
 Format: `DamageByType <DamageType>`
 
-Can be used only in `Damage context`. Used to check damage dealt with specified type. This context token will substitute
-in the value of damage value, as specified by `DamageType`, dealt to the monster.
+Can be used only in `Damage context`. This context token will substitute in the value of damage amount of given type, as
+specified by `DamageType`, that was dealt to the monster. If damage with given type was not dealt, token will substitute
+in `0`.

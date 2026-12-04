@@ -32,7 +32,8 @@ public static class MonsterStatTypeFacade
             MonsterStatType.Resilience => monster.resilience.Value,
             MonsterStatType.Health => monster.Health,
             MonsterStatType.MaxHealth => monster.MaxHealth,
-            MonsterStatType.MissChance => MonsterStats.MissChanceWithArmourClassDelta(monster, -monster.GetArmourClass()),
+            MonsterStatType.MissChance => Math.Clamp(
+                MonsterStats.MissChanceWithArmourClassDelta(monster, -monster.GetArmourClass()), 0f, 1f),
             MonsterStatType.StunTime => monster.stunTime.Value,
             MonsterStatType.Speed => monster.Speed + monster.addedSpeed,
             MonsterStatType.ArmorClass => monster.GetArmourClass(),
