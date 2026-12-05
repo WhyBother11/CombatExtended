@@ -125,7 +125,9 @@ Raised when monster buff is applied on monster. Provides `Monster context` and `
 
 ### `WhyBother11.CombatExtended_MonsterBuffExpired`
 
-Raised when monster buff on monster expires. Provides `Monster context` and `MonsterBuffContext`.
+Raised when monster buff on monster expires. Provides `Monster context` and `MonsterBuffContext`. In multiplayer, if
+monster buff was applied by farmhand player, this trigger is handled by them. For stackable buffs this player would be whoever
+applied the first stack.
 
 ### `WhyBother11.CombatExtended_MonsterBuffRemoved`
 
@@ -135,7 +137,8 @@ and `MonsterBuffContext`. When buff is removed `MonsterBuffExpired` is also rais
 ### `WhyBother11.CombatExtended_MonsterBuffEffectTriggered`
 
 Raised when monster buff triggers its effects (as per `DoEffectEverySec` in its data). Provides `Monster context` and 
-`MonsterBuffContext`.
+`MonsterBuffContext`. In multiplayer, if monster buff was applied by farmhand player, this trigger is handled by them.
+For stackable buffs this player would be whoever applied the first stack.
 
 ## Monster buff trigger actions
 

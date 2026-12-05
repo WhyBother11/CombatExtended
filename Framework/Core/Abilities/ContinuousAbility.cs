@@ -46,6 +46,8 @@ public class ContinuousAbility : Ability
     /// The list of trigger actions to execute when this ability's effect is triggered.
     /// </summary>
     public List<string>? ActionsOnEffect { get; set; }
+    
+    public int EffectTicksElapsed { get; set; }
 
     public bool IsEndHandled { get; set; } = true;
 

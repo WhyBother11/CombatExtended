@@ -7,6 +7,7 @@ global using Vector2 = Microsoft.Xna.Framework.Vector2;
 global using Point = Microsoft.Xna.Framework.Point;
 global using Event = CombatExtended.Framework.Events.Events;
 using CombatExtended.Framework.Managers;
+using CombatExtended.Framework.Managers.EffectAreas;
 using CombatExtended.Framework.Managers.MonsterBuffs;
 using StardewModdingAPI;
 
@@ -45,6 +46,8 @@ public static class ModBindings
     public static SequenceOrchestratorManager SequenceOrchestratorManager => SequenceOrchestratorManager.Instance;
     
     public static LinkEffectManager LinkEffectManager => LinkEffectManager.Instance;
+    
+    public static IEffectAreaManager EffectAreaManager => ModEntry.Instance.EffectAreaManager;
     
     public static string Id => ModEntry.Instance.ModManifest.UniqueID;
 }

@@ -1,10 +1,11 @@
 # Abilities
 
 Abilities are actions that can have cooldowns, duration, different effects. Ability data is located in
-`Mods/WhyBother11.CombatExtended/Abilities`. This is a dictionary with key being ability id and value being data model described below.
+`Mods/WhyBother11.CombatExtended/Abilities`. This is a dictionary with key being ability ID and value being data model
+described below.
 
-For use with weapons, abilities were designed with the intention of being tied to only one weapon. They can be added to multiple
-weapons but the stability of doing so is not guaranteed.
+For use with weapons, abilities were designed with the intention of being tied to only one weapon. They can be added to
+multiple weapons, but the stability of doing so is not guaranteed.
 
 ## AbilityData
 

@@ -43,13 +43,8 @@ public class AbilityManager
     /// </summary>
     private MeleeWeapon? _weapon;
     
-    public readonly Dictionary<string, int> CooldownTicksOverrides = new();
-    public readonly Dictionary<string, int> DurationTicksOverrides = new();
-    
-    /// <summary>
-    /// Cache for <see cref="ContinuousAbility.DoEffectEveryTick"/>, adjusted for base ticks amount and converted to uint.
-    /// </summary>
-    private readonly Dictionary<string, int> _doContinuousEffectAdjustedTicks = new();
+    private readonly Dictionary<string, int> _cooldownTicksOverrides = new();
+    private readonly Dictionary<string, int> _durationTicksOverrides = new();
     
     public static void Register()
     {
@@ -80,13 +75,11 @@ public class AbilityManager
         else if (PreviousWeaponAbilities.TryGetValue(weaponId, out var prevAbilities))
             prevAbilities[ability.Id] = ability;
         AbilityHotbar.Hotbar().NotifyAbilitiesUpdated();
-        if (CooldownTicksOverrides.TryGetValue(abilityId, out var cooldownTicks))
+        if (_cooldownTicksOverrides.TryGetValue(abilityId, out var cooldownTicks))
             ability.CooldownTicks = cooldownTicks;
         if (ability is ContinuousAbility continuousAbility)
         {
-            _doContinuousEffectAdjustedTicks[continuousAbility.Id] =
-                Math.Max(BaseTicks, continuousAbility.DoEffectEveryTick / BaseTicks * BaseTicks);
-            if (DurationTicksOverrides.TryGetValue(continuousAbility.Id, out var durationTicks))
+            if (_durationTicksOverrides.TryGetValue(continuousAbility.Id, out var durationTicks))
                 continuousAbility.DurationTicks = durationTicks;
         }
     }
@@ -113,7 +106,7 @@ public class AbilityManager
     public void SetCooldown(string abilityId, float cooldown)
     {
         var cooldownTicks = cooldown.ToTicks();
-        CooldownTicksOverrides[abilityId] = cooldownTicks;
+        _cooldownTicksOverrides[abilityId] = cooldownTicks;
         UpdateAbilityCooldowns(abilityId, cooldownTicks);
     }
 
@@ -123,7 +116,7 @@ public class AbilityManager
     /// <param name="abilityId">The ability point ID.</param>
     public void RestoreCooldown(string abilityId)
     {
-        CooldownTicksOverrides.Remove(abilityId);
+        _cooldownTicksOverrides.Remove(abilityId);
         var dataCooldownTicks = AbilityDataAsset.Data[abilityId].Cooldown.ToTicks();
         UpdateAbilityCooldowns(abilityId, dataCooldownTicks);
     }
@@ -142,7 +135,7 @@ public class AbilityManager
             return;
         }
         var durationTicks = duration.ToTicks();
-        DurationTicksOverrides[abilityId] = durationTicks;
+        _durationTicksOverrides[abilityId] = durationTicks;
         UpdateAbilityDurations(abilityId, durationTicks);
     }
     
@@ -158,7 +151,7 @@ public class AbilityManager
             Log.Error("Adding to ability duration when it is not continuous");
             return;
         }
-        DurationTicksOverrides.Remove(abilityId);
+        _durationTicksOverrides.Remove(abilityId);
         var durationTicks = data.ContinuousAbilityData!.Duration.ToTicks();
         UpdateAbilityDurations(abilityId, durationTicks);
     }
@@ -222,15 +215,9 @@ public class AbilityManager
         }
         else
         {
-            var weaponAbilities = _weapon.GetAbilityDictionary();
             // weapon was not equipped yet or its cooldowns were reset
+            var weaponAbilities = _weapon.GetAbilityDictionary();
             WeaponAbilities = weaponAbilities;
-            foreach (var ability in weaponAbilities.Values)
-            {
-                if (ability is ContinuousAbility continuousAbility)
-                    _doContinuousEffectAdjustedTicks[continuousAbility.Id] =
-                        Math.Max(BaseTicks, continuousAbility.DoEffectEveryTick / BaseTicks * BaseTicks);
-            }
         }
         AbilityHotbar.Hotbar().NotifyAbilitiesUpdated();
     }
@@ -242,7 +229,7 @@ public class AbilityManager
             // stop effect if ability is attached to the weapon
             if (continuousAbility.EffectAttachedToWeapon)
             {
-                if (DurationTicksOverrides.TryGetValue(continuousAbility.Id, out var durationTicks))
+                if (_durationTicksOverrides.TryGetValue(continuousAbility.Id, out var durationTicks))
                     continuousAbility.DurationTicksElapsed = durationTicks;
                 else continuousAbility.DurationTicksElapsed = continuousAbility.DurationTicks;
             }
@@ -283,7 +270,7 @@ public class AbilityManager
         actions.ForEach(a => a.Invoke());
     }
 
-    private void HandleAbility(Ability ability, Farmer player,
+    private static void HandleAbility(Ability ability, Farmer player,
         List<(string, Ability, Farmer)> triggers,
         List<Action> actions, bool activeWeapon = false)
     {
@@ -291,11 +278,15 @@ public class AbilityManager
         {
             var isActive = continuousAbility.DurationTicksElapsed < continuousAbility.DurationTicks;
             if (isActive && continuousAbility.DoEffectEveryTick > 0 &&
-                (!activeWeapon || !continuousAbility.EffectAttachedToWeapon) &&
-                continuousAbility.DurationTicksElapsed % _doContinuousEffectAdjustedTicks[continuousAbility.Id] == 0)
+                (!activeWeapon || !continuousAbility.EffectAttachedToWeapon))
             {
-                actions.Add(() => continuousAbility.DoEffect(player, player.currentLocation));
-                triggers.Add((Triggers.AbilityEffectTriggered, continuousAbility, player));
+                if (continuousAbility.EffectTicksElapsed >= continuousAbility.DoEffectEveryTick)
+                {
+                    actions.Add(() => continuousAbility.DoEffect(player, player.currentLocation));
+                    triggers.Add((Triggers.AbilityEffectTriggered, continuousAbility, player));
+                    continuousAbility.EffectTicksElapsed = 0;
+                }
+                continuousAbility.EffectTicksElapsed += BaseTicks;
             }
             // if end was not handled, handle it and start cooldown elapsing
             if (!isActive && !continuousAbility.IsEndHandled)

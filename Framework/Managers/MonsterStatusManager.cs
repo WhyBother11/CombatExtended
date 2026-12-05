@@ -22,14 +22,9 @@ public class MonsterStatusManager
     public const int ConditionCheckTicks = 30;
     
     /// <summary>
-    /// Single source of truth for all monster buffs.
+    /// Single source of truth for all conditional monster statuses.
     /// </summary>
-    private readonly ConditionalWeakTable<Monster, Dictionary<string, MonsterStatus>> _statuses = new();
-    
-    /// <summary>
-    /// Cache for <see cref="MonsterStatus.DoEffectEveryTick"/>, adjusted for base ticks amount and converted to uint.
-    /// </summary>
-    private readonly Dictionary<string, int> _doEffectAdjustedTicks = new();
+    public readonly ConditionalWeakTable<Monster, Dictionary<string, MonsterStatus>> MonsterStatuses = new();
     
     public void Register()
     {
@@ -45,13 +40,19 @@ public class MonsterStatusManager
     {
         if (!e.IsMultipleOf(BaseTicks) || !Context.IsPlayerFree || !Context.IsMainPlayer) return;
         // handle status effects
-        foreach (var (monster, statuses) in _statuses)
+        foreach (var (monster, statuses) in MonsterStatuses)
         {
             foreach (var (id, status) in statuses)
             {
-                status.TicksElapsed += BaseTicks;
-                if (status.TicksElapsed % _doEffectAdjustedTicks[id] == 0)
-                    status.DoEffect(monster, monster.currentLocation);
+                if (status.DoEffectEveryTick > 0)
+                {
+                    if (status.EffectTicksElapsed >= status.DoEffectEveryTick)
+                    {
+                        status.DoEffect(monster, monster.currentLocation);
+                        status.EffectTicksElapsed = 0;
+                    }
+                    status.EffectTicksElapsed += BaseTicks;
+                }
             }
         }
         
@@ -60,31 +61,55 @@ public class MonsterStatusManager
         // check status apply and removal conditions
         foreach (var loc in Helper.Multiplayer.GetActiveLocations())
         {
-            foreach (var monster in loc.characters.OfType<Monster>())
+            // kinda culling
+            foreach (var farmer in loc.farmers)
             {
-                var monsterStatuses = _statuses.GetValue(monster, _ => new Dictionary<string, MonsterStatus>());
-                var allStatuses = monster.GetDataMonsterStatuses();
-                var item = ItemRegistry.Create("(O)168");
-                item.PackMonsterInfo(monster);
-                foreach (var (id, statusData) in allStatuses)
+                var bounds = new Rectangle(
+                    (int)farmer.Position.X - 1920, (int)farmer.Position.Y - 1080, 
+                    2 * 1920, 2 * 1080
+                );
+                var monsters = new List<Monster>();
+                foreach (var monster in loc.characters.OfType<Monster>())
                 {
-                    var conditionCheck = GameStateQuery.CheckConditions(statusData.Condition,
-                        location: monster.currentLocation, player: Game1.player, targetItem: item);
-                    var hasStatus = monsterStatuses.ContainsKey(id);
-                    if (conditionCheck && !hasStatus)
+                    if (!ShouldMonsterStatusCheckBeHandled(monster, bounds))
                     {
-                        var status = MonsterStatus.Create(id);
-                        monsterStatuses.Add(id, status);
-                        status.Apply(monster, monster.currentLocation);
-                        _doEffectAdjustedTicks[id] = Math.Max(BaseTicks, status.DoEffectEveryTick / BaseTicks * BaseTicks);
+                        MonsterStatuses.Remove(monster);
+                        continue;
                     }
-                    else if (!conditionCheck && hasStatus)
+                    monsters.Add(monster);
+                }
+                foreach (var monster in monsters)
+                {
+                    var monsterStatuses = MonsterStatuses.GetValue(monster, _ => new Dictionary<string, MonsterStatus>());
+                    var allStatuses = monster.GetDataMonsterStatuses();
+                    var item = ItemRegistry.Create("(O)168");
+                    item.PackMonsterInfo(monster);
+                    foreach (var (id, statusData) in allStatuses)
                     {
-                        if (monsterStatuses.Remove(id, out var status)) 
-                            status.Remove(monster, monster.currentLocation);
+                        var conditionCheck = GameStateQuery.CheckConditions(statusData.Condition,
+                            location: monster.currentLocation, player: Game1.player, targetItem: item);
+                        var hasStatus = monsterStatuses.ContainsKey(id);
+                        if (conditionCheck && !hasStatus)
+                        {
+                            var status = MonsterStatus.Create(id);
+                            monsterStatuses.Add(id, status);
+                            status.Apply(monster, monster.currentLocation);
+                        }
+                        else if (!conditionCheck && hasStatus)
+                        {
+                            if (monsterStatuses.Remove(id, out var status)) 
+                                status.Remove(monster, monster.currentLocation);
+                        }
                     }
                 }
             }
+        }
+        return;
+
+        bool ShouldMonsterStatusCheckBeHandled(Monster monster, Rectangle bounds)
+        {
+            var monsterPosition = monster.Position;
+            return bounds.Contains(monsterPosition);
         }
     }
 }

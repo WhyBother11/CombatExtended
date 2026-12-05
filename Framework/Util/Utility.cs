@@ -214,6 +214,11 @@ public static class Utility
             targetItem: item
         );
     }
+
+    public static void RaiseEffectAreaTrigger(string trigger, GameLocation loc, Monster? monster = null)
+    {
+        
+    }
     
     /// <summary>
     /// Try to find monster with given <paramref name="monsterId"/> on <paramref name="loc"/>.

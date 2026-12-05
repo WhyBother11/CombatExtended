@@ -19,22 +19,28 @@ public class MonsterBuff
     public string Id { get; }
     
     /// <summary>
-    /// The name of this buff.
+    /// The name that should be displayed for this monster buff.
     /// </summary>
     public string DisplayName { get; set; }
     
     /// <summary>
-    /// The description for this buff.
+    /// The description for this monster buff.
     /// </summary>
     public string Description { get; set; }
     
-    public int DurationTicks { get; private set; }
+    /// <summary>
+    /// The duration time, measured in ticks.
+    /// </summary>
+    public int DurationTicks { get; set; }
     
     /// <summary>
     /// Whether this buff should be considered a debuff.
     /// </summary>
     public bool IsDebuff { get; set; }
     
+    /// <summary>
+    /// The elapsed amount of ticks while applied.
+    /// </summary>
     public int TicksElapsed { get; set; }
 
     /// <summary>
@@ -43,13 +49,23 @@ public class MonsterBuff
     /// </summary>
     public int DoEffectEveryTick { get; set; }
     
+    /// <summary>
+    /// The elapsed amount of ticks since last effect triggered.
+    /// </summary>
+    public int EffectTicksElapsed { get; set; }
+    
     protected int EffectTimesTriggered { get; set; }
     
     /// <summary>
-    /// For animations that may not be properly implemented in <see cref="Apply"/>.
+    /// How often should repeated animations be started.
     /// <remarks>0 means buff has no such animation.</remarks>
     /// </summary>
     public int DoAnimationEveryTick { get; set; }
+    
+    /// <summary>
+    /// The elapsed amount of ticks since last animation started.
+    /// </summary>
+    public int AnimationTicksElapsed { get; set; }
     
     public List<string>? AnimationTemporaryAnimatedSprite { get; set; }
     
@@ -60,7 +76,7 @@ public class MonsterBuff
     public MonsterBuffAttributes EffectAttributes { get; set; }
     
     /// <summary>
-    /// Character that applied this buff.
+    /// The character that applied this buff.
     /// </summary>
     public Character? AppliedBy { get; set; }
     
@@ -272,7 +288,7 @@ public class MonsterBuff
             var time = data.Interval / 1000 * data.Frames * data.Loops * 64;
             var motion = data.Movement switch
             {
-                "Down" => new Vector2(0f, (monsterY + monster.Sprite.getHeight() - position.Y) / time),
+                "Down" => new Vector2(0f, -(monsterY + monster.Sprite.getHeight() - position.Y) / time),
                 "Up" => new Vector2(0f, (monsterY + monster.Sprite.getHeight() - position.Y) / time),
                 "Right" => new Vector2((monsterX + monster.Sprite.getWidth() - position.X) / time, 0f),
                 "Left" => new Vector2(-(monsterX + monster.Sprite.getWidth() - position.X), 0f),

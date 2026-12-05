@@ -31,15 +31,6 @@ public class HostMonsterBuffManager : IMonsterBuffManager
     /// Single source of truth for all monster buffs.
     /// </summary>
     private readonly ConditionalWeakTable<Monster, Dictionary<string, MonsterBuff>> _buffs = new();
-    
-    /// <summary>
-    /// Cache for <see cref="MonsterBuff.DoEffectEveryTick"/>, adjusted for base ticks amount and converted to uint.
-    /// </summary>
-    private readonly Dictionary<string, int> _doEffectAdjustedTicks = new();
-    /// <summary>
-    /// Cache for <see cref="MonsterBuff.DoAnimationEveryTick"/>, adjusted for base ticks amount and converted to uint.
-    /// </summary>
-    private readonly Dictionary<string, int> _doAnimationAdjustedTicks = new();
 
     public void Register()
     {
@@ -89,14 +80,24 @@ public class HostMonsterBuffManager : IMonsterBuffManager
                     continue;
                 }
 
-                if (monsterBuff.DoEffectEveryTick > 0 && monsterBuff.TicksElapsed % _doEffectAdjustedTicks[monsterBuffId] == 0)
+                if (monsterBuff.DoEffectEveryTick > 0)
                 {
-                    monsterBuff.DoEffect(monster, monster.currentLocation);
-                    HandleMonsterBuffTrigger(Triggers.MonsterBuffEffectTriggered, monsterBuff, monster, monster.currentLocation);
+                    if (monsterBuff.EffectTicksElapsed >= monsterBuff.DoEffectEveryTick)
+                    {
+                        monsterBuff.DoEffect(monster, monster.currentLocation);
+                        HandleMonsterBuffTrigger(Triggers.MonsterBuffEffectTriggered, monsterBuff, monster, monster.currentLocation);
+                        monsterBuff.EffectTicksElapsed = 0;
+                    }
+                    monsterBuff.EffectTicksElapsed += BaseTicks;
                 }
-                if (monsterBuff.DoAnimationEveryTick > 0 && monsterBuff.TicksElapsed % _doAnimationAdjustedTicks[monsterBuffId] == 0)
+                if (monsterBuff.DoAnimationEveryTick > 0)
                 {
-                    monsterBuff.DoAnimation(monster, monster.currentLocation);
+                    if (monsterBuff.AnimationTicksElapsed >= monsterBuff.DoAnimationEveryTick)
+                    {
+                        monsterBuff.DoAnimation(monster, monster.currentLocation);
+                        monsterBuff.AnimationTicksElapsed = 0;
+                    }
+                    monsterBuff.AnimationTicksElapsed += BaseTicks;
                 }
 
                 // tick elapsing
@@ -244,18 +245,13 @@ public class HostMonsterBuffManager : IMonsterBuffManager
                 {
                     "player" => Game1.GetPlayer(long.Parse(applierId)),
                     "monster" => loc.characters.FirstOrDefault(npc => npc is Monster mon && mon.GetCharacterId() == applierId),
-                    _ => throw new ArgumentException($"Unknown buff applier type {applier}")
+                    _ => throw new ArgumentException($"Unknown buff applier type '{applier}'.")
                 };
                 buff.AppliedBy = charApplier;
             }
             buffs[buffId] = buff;
-            Log.Trace($"Applied buff {buffId} for Monster {monster.Name}_{monster.GetCharacterId()} on location {loc.Name}");
+            Log.Trace($"Applied buff '{buffId}' for Monster '{monster.Name}_{monster.GetCharacterId()}' on location '{loc.Name}'.");
             buff.Apply(monster, loc);
-            // cache to not calculate the same tick amount that accounts for BaseTicks divisibility
-            if (buff.DoEffectEveryTick > 0)
-                _doEffectAdjustedTicks[buffId] = Math.Max(BaseTicks, buff.DoEffectEveryTick / BaseTicks * BaseTicks);
-            if (buff.DoAnimationEveryTick > 0)
-                _doAnimationAdjustedTicks[buffId] = Math.Max(BaseTicks, buff.DoAnimationEveryTick / BaseTicks * BaseTicks);
         }
     }
 }

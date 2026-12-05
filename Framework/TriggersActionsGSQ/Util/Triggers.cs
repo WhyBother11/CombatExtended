@@ -28,4 +28,11 @@ public static class Triggers
     
     public static readonly string LinkEffectTriggered = "LinkEffectTriggered".PrependId();
     public static readonly string MonsterTouchedLink = "MonsterTouchedLink".PrependId();
+    
+    public static readonly string EffectAreaCreated = "EffectAreaCreated".PrependId();
+    public static readonly string MonsterInEffectAreaOnCreated = "MonsterInEffectAreaOnCreated".PrependId();
+    public static readonly string EffectAreaTriggered = "EffectAreaTriggered".PrependId();
+    public static readonly string MonsterInEffectAreaOnTriggered = "MonsterInEffectAreaOnTriggered".PrependId();
+    public static readonly string EffectAreaEnded = "EffectAreaEnded".PrependId();
+    public static readonly string MonsterInEffectAreaOnEnded = "MonsterInEffectAreaOnEnded".PrependId();
 }

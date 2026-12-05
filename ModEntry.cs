@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using CombatExtended.Framework.Managers;
+using CombatExtended.Framework.Managers.EffectAreas;
 using CombatExtended.Framework.Managers.MonsterBuffs;
 using CombatExtended.Framework.TriggersActionsGSQ.ContextTokens;
 using CombatExtended.Framework.TriggersActionsGSQ.Sequence;
@@ -37,6 +38,8 @@ public class ModEntry : Mod
     public IMonsterBuffManager MonsterBuffManager { get; private set; }
     
     public MonsterStatusManager MonsterStatusManager { get; private set; }
+    
+    public IEffectAreaManager EffectAreaManager { get; private set; }
     #nullable restore
 
     private static readonly Dictionary<string, List<string>> ContextAwareTriggerActionArgumentsOrders = new ();
@@ -214,7 +217,7 @@ public class ModEntry : Mod
                     if (parameterInfo.ParameterType == typeof(DamageWrapper)) 
                         args.Add("damage");
                 }
-                ContextAwareTriggerActionArgumentsOrders[tokenName] = args;
+                ContextAwareContextTokenArgumentsOrders[tokenName] = args;
             }
             ContextTokenParser.RegisterParser(tokenName, ContextAwareDelegate);
         }
@@ -262,6 +265,16 @@ public class ModEntry : Mod
             MonsterBuffManager = new FarmhandMonsterBuffManager();
             MonsterBuffManager.Register();
         }
+        if (Context.IsMainPlayer)
+        {
+            EffectAreaManager = new HostEffectAreaManager();
+            EffectAreaManager.Register();
+        } 
+        else if (!Context.IsOnHostComputer)
+        {
+            EffectAreaManager = new FarmhandEffectAreaManager();
+            EffectAreaManager.Register();
+        }
 
         if (Context.IsMainPlayer)
         {
@@ -279,6 +292,7 @@ public class ModEntry : Mod
     private void UnregisterManagers()
     {
         MonsterBuffManager.Unregister();
+        EffectAreaManager.Unregister();
         if (Context.IsMainPlayer)
             MonsterStatusManager.Unregister();
         

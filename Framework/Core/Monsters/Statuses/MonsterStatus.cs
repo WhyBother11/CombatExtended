@@ -12,21 +12,21 @@ public class MonsterStatus
     public static readonly string MonsterModDataStatusesKey = $"{ModBindings.Id}_Statuses";
     
     /// <summary>
-    /// Unique ID for this monster condition.
+    /// Unique ID for this monster status.
     /// </summary>
     public string Id { get; }
     
     /// <summary>
-    /// The name of this condition.
+    /// The name that should be displayed for monster status.
     /// </summary>
     public string DisplayName { get; set; }
     
     /// <summary>
-    /// The description for this condition.
+    /// The description for this monster status.
     /// </summary>
     public string Description { get; set; }
     
-    public int TicksElapsed { get; set; }
+    public string? Condition;
 
     /// <summary>
     /// How often should be condition effect triggered in ticks.
@@ -34,8 +34,16 @@ public class MonsterStatus
     /// </summary>
     public int DoEffectEveryTick { get; set; }
     
+    /// <summary>
+    /// The elapsed amount of ticks since last effect triggered.
+    /// </summary>
+    public int EffectTicksElapsed { get; set; }
+    
     protected int EffectTimesTriggered { get; set; }
     
+    /// <summary>
+    /// The elapsed amount of ticks since last animation started.
+    /// </summary>
     public int DoAnimationEveryTick { get; set; }
     
     public List<string>? AnimationTemporaryAnimatedSprite { get; set; }
@@ -133,7 +141,7 @@ public class MonsterStatus
     public static MonsterStatus Create(string id)
     {
         if (!MonsterStatusDataAsset.Data.TryGetValue(id, out var data))
-            throw new ArgumentException($"Unknown monster status ID {id}");
+            throw new ArgumentException($"Unknown monster status ID '{id}'.");
         return new MonsterStatus(id, data);
     }
     

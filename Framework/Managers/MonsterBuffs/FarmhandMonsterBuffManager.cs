@@ -19,7 +19,10 @@ public class FarmhandMonsterBuffManager : IMonsterBuffManager
         Helper.Events.Multiplayer.ModMessageReceived += OnMessageReceived_CheckHostMonsterBuffManagerMessages;
     }
 
-    public void Unregister() { }
+    public void Unregister()
+    {
+        Helper.Events.Multiplayer.ModMessageReceived -= OnMessageReceived_CheckHostMonsterBuffManagerMessages;
+    }
 
     public void ApplyBuff(Monster monster, GameLocation loc, string buffId, string? applier = null, string? applierId = null)
     {

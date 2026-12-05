@@ -23,8 +23,6 @@ public class LinkEffectManager
     public readonly Dictionary<object, Dictionary<string, LinkEffect>> Links = new();
     
     private readonly ConditionalWeakTable<Monster, Dictionary<string, int>> _monsterTouchEffectTimers = new();
-    
-    private readonly Dictionary<string, int> _doEffectAdjustedTicks = new();
 
     public static void Register()
     {
@@ -63,8 +61,6 @@ public class LinkEffectManager
     public void BeginMonsterLink(Monster monster, string linkId, LinkEffectData data)
     {
         var link = new MonsterLinkEffect(monster, linkId, data);
-        if (link.DoMonsterEffectEveryTick > 0) 
-            _doEffectAdjustedTicks[linkId] = Math.Max(BaseTicks, link.DoMonsterEffectEveryTick / BaseTicks * BaseTicks);
         if (!Links.TryAdd(monster, new Dictionary<string, LinkEffect> { { linkId, link } }))
         {
             var index = Links.Count % 5;
@@ -102,10 +98,14 @@ public class LinkEffectManager
             foreach (var (_, link) in links)
             {
                 link.TicksElapsed += BaseTicks;
-                if (_doEffectAdjustedTicks.TryGetValue(link.Id, out var adjustedTicks))
+                if (link is MonsterLinkEffect { DoMonsterEffectEveryTick: > 0 } monsterLink)
                 {
-                    if (link.TicksElapsed % adjustedTicks == 0)
+                    if (monsterLink.MonsterEffectTicksElapsed >= monsterLink.DoMonsterEffectEveryTick)
+                    {
                         RaiseLinkEffectTrigger(Triggers.LinkEffectTriggered, link.Id, monster);
+                        monsterLink.MonsterEffectTicksElapsed = 0;
+                    }
+                    monsterLink.MonsterEffectTicksElapsed += BaseTicks;
                 }
             }
         }

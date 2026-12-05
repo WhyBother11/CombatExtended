@@ -15,6 +15,8 @@ public class MonsterLinkEffect : LinkEffect
     
     public Vector2? Offset { get; set; }
     
+    public int MonsterEffectTicksElapsed { get; set; }
+    
     public MonsterLinkEffect(Monster monster, string id, LinkEffectData data) : base(id, data)
     {
         Monster = monster;
