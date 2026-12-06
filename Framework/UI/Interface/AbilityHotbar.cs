@@ -1,11 +1,12 @@
+using System.Diagnostics.CodeAnalysis;
 using CombatExtended.Framework.Core.Abilities;
+using CombatExtended.Framework.UI.Interface.Components;
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
 using StardewValley.Menus;
-using Utility = CombatExtended.Framework.Util.Utility;
 
 namespace CombatExtended.Framework.UI.Interface;
 
@@ -16,17 +17,19 @@ public class AbilityHotbar : IClickableMenu
     public static AbilityHotbar Hotbar () => _hotbar ??= new AbilityHotbar();
 
     private const int Size = 28;
-    private const int AbilitySize = 16;
-    private const int AbilityPositionDelta = (Size - AbilitySize)/2;
 
     private const int ScaledSize = Size * 4;
-    private const int ScaledAbilityPositionDelta = AbilityPositionDelta * 4;
     
     private const float HotbarHeightRatio = 0.6f;
+
+    private List<AbilityComponent> _abilityComponents = new ();
     
     private int Selected { get; set; } = -1;
     
     private int Hovered { get; set; } = -1;
+
+    private int _hoverPositionX;
+    private int _hoverPositionY;
 
     private List<Ability> _weaponAbilities = new ();
     private List<Ability> _farmerAbilities = new ();
@@ -37,17 +40,8 @@ public class AbilityHotbar : IClickableMenu
 
     private AbilityHotbar()
     {
-        UpdatePosition();
-    }
-
-    private void UpdatePosition()
-    {
-        xPositionOnScreen = 16;
-        _rowAmount = (int) Math.Min(_abilities.Count, Game1.uiViewport.Height * HotbarHeightRatio / ScaledSize);
-        _colAmount = _rowAmount == 0 ? 0 : (int)MathF.Ceiling((float)_abilities.Count / _rowAmount);
-        yPositionOnScreen = Game1.uiViewport.Height / 2 - _rowAmount * ScaledSize / 2;
-        width = ScaledSize * _colAmount;
-        height = ScaledSize * _rowAmount;
+        UpdateBounds();
+        UpdateAbilityComponents(_abilities);
     }
 
     public void NotifyAbilitiesUpdated()
@@ -62,7 +56,8 @@ public class AbilityHotbar : IClickableMenu
         abilities.AddRange(_weaponAbilities);
         abilities.AddRange(_farmerAbilities);
         _abilities = abilities;
-        UpdatePosition();
+        UpdateBounds();
+        UpdateAbilityComponents(_abilities);
     }
     
     public Ability Current => _abilities[Selected];
@@ -70,62 +65,98 @@ public class AbilityHotbar : IClickableMenu
     public override void draw(SpriteBatch b)
     {
         if (Game1.activeClickableMenu != null || _abilities.Count <= 0) return;
-        foreach (var (ability, index) in _abilities.Select((ability, index) => (ability, index)))
+        foreach (var abilityComponent in _abilityComponents)
         {
-            var xOffset = index / _rowAmount * ScaledSize;
-            DrawAbility(b, ability, index, xOffset);
+            abilityComponent.Draw(b, Game1.smallFont, 0, 0);
         }
         if (Hovered != -1)
         {
-            var description = Game1.parseText(_abilities[Hovered].Description, Game1.smallFont, DrawUtil.TooltipWidth);
-            var displayName = Game1.parseText(_abilities[Hovered].DisplayName, Game1.smallFont, DrawUtil.TooltipWidth);
-            drawToolTip(b, description, displayName, null);
+            _abilityComponents[Hovered].OnHover(b, _hoverPositionX, _hoverPositionY);
         }
     }
 
     public override void receiveLeftClick(int x, int y, bool playSound = true)
     {
-        var yIndex = (y - yPositionOnScreen) / ScaledSize;
-        var xIndex = (x - xPositionOnScreen) / ScaledSize;
-        var index = _rowAmount * xIndex + yIndex;
-        if (Selected == index)
+        if (!TryFindAbilityComponent(x, y, out var component))
+        {
             Selected = -1;
-        else Selected = index;
+            DeselectComponents();
+            return;
+        }
+        if (component.IsSelected) 
+            Selected = -1;
+        else 
+            Selected = component.Index;
+        component.IsSelected = !component.IsSelected;
+        DeselectComponents(component);
     }
 
     public override void performHoverAction(int x, int y)
     {
-        if (!isWithinBounds(x, y))
+        if (!isWithinBounds(x, y) || !TryFindAbilityComponent(x, y, out var abilityComponent))
         {
             Hovered = -1;
             return;
         }
-        var yIndex = (y - yPositionOnScreen) / ScaledSize;
-        var xIndex = (x - xPositionOnScreen) / ScaledSize;
-        var index = _rowAmount * xIndex + yIndex;
-        if (index < 0 || index >= _abilities.Count)
-        {
-            Hovered = -1;
-            return;
-        }
-
-        Hovered = index;
+        Hovered = abilityComponent.Index;
+        _hoverPositionX = x;
+        _hoverPositionY = y;
         base.performHoverAction(x, y);
     }
 
-    public void Next() => Selected = (Selected + 1) % _abilities.Count;
+    private void Next() => Selected = (Selected + 1) % _abilityComponents.Count;
     
-    public void Previous() => Selected = (Selected - 1 + _abilities.Count) % _abilities.Count;
+    private void Previous() => Selected = (Selected - 1 + _abilityComponents.Count) % _abilityComponents.Count;
 
-    public bool IsSelected() => Selected != -1 && Selected < _abilities.Count;
+    private bool IsSelected() => Selected != -1 && Selected < _abilityComponents.Count;
     
-    private void DrawAbility(SpriteBatch b, Ability ability, int index, int xOffset)
+    private void UpdateBounds()
     {
-        var yIndex = index % _rowAmount;
-        var position = new Vector2(xPositionOnScreen + xOffset, yPositionOnScreen + yIndex * ScaledSize);
-        b.Draw(Utility.ModCursorsTexture, position, new Rectangle(index == Selected ? 96 + Size : 96, 0, Size, Size), 
-            Color.White, scale: 4f);
-        ability.DrawInHotbar(b, (int)(position.X + ScaledAbilityPositionDelta), (int)(position.Y + ScaledAbilityPositionDelta));
+        xPositionOnScreen = 16;
+        _rowAmount = (int) Math.Min(_abilities.Count, Game1.uiViewport.Height * HotbarHeightRatio / ScaledSize);
+        _colAmount = _rowAmount == 0 ? 0 : (int)MathF.Ceiling((float)_abilities.Count / _rowAmount);
+        yPositionOnScreen = Game1.uiViewport.Height / 2 - _rowAmount * ScaledSize / 2;
+        width = ScaledSize * _colAmount;
+        height = ScaledSize * _rowAmount;
+    }
+
+    private void UpdateAbilityComponents(List<Ability> updatedAbilities)
+    {
+        var updated = new List<AbilityComponent>();
+        foreach (var (ability, index) in updatedAbilities.Select((ability, index) => (ability, index)))
+        {
+            var xOffset = index / _rowAmount * ScaledSize;
+            var yIndex = index % _rowAmount;
+            var bounds = new Rectangle(xPositionOnScreen + xOffset, yPositionOnScreen + yIndex * ScaledSize, ScaledSize,
+                ScaledSize);
+            updated.Add(new AbilityComponent(ability, bounds, index));
+        }
+        _abilityComponents = updated;
+        Selected = -1;
+        Hovered = -1;
+    }
+
+    private void DeselectComponents(AbilityComponent? ignore = null)
+    {
+        foreach (var abilityComponent in _abilityComponents)
+        {
+            if (abilityComponent == ignore) continue;
+            abilityComponent.IsSelected = false;
+        }
+    }
+
+    private bool TryFindAbilityComponent(int x, int y, [MaybeNullWhen(false)]out AbilityComponent abilityComponent)
+    {
+        foreach (var component in _abilityComponents)
+        {
+            if (component.Contains(x, y))
+            {
+                abilityComponent = component;
+                return true;
+            }
+        }
+        abilityComponent = null;
+        return false;
     }
 
     public static void Register()
@@ -163,7 +194,7 @@ public class AbilityHotbar : IClickableMenu
         public static void OnWindowResized_UpdatePosition(object? sender, WindowResizedEventArgs e)
         {
             if (!Context.IsPlayerFree) return;
-            Hotbar().UpdatePosition();
+            Hotbar().UpdateBounds();
         }
 
         public static void OnButtonPressed(object? sender, ButtonPressedEventArgs e)

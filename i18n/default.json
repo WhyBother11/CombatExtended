@@ -23,6 +23,7 @@
     "string.mi-menu.stats.armor-class": "Armor class: {0}",
     "string.mi-menu.stats.weight": "Weight: {0}",
     "string.mi-menu.stats.hit-miss-rate": "Hit miss rate: {0}%",
+    "string.mi-menu.damage-type": "{0} Damage",
     /// damage types ///
     "string.damage-type.physical": "Physical",
     "string.damage-type.ice": "Ice",
@@ -37,6 +38,12 @@
     "string.resistance.normal": "Normal",
     "string.resistance.weak": "Weak",
     "string.resistance.vulnerable": "Vulnerable",
+    "string.resistance.immune.description": "Immune to dealt with this type damage.",
+    "string.resistance.resistant.description": "Takes 50% of dealt with this type damage.",
+    "string.resistance.enduring.description": "Takes 75% of dealt with this type damage.",
+    "string.resistance.normal.description": "No changes to the dealt with this type damage.",
+    "string.resistance.weak.description": "Takes 150% of dealt with this type damage.",
+    "string.resistance.vulnerable.description": "Takes 200% of dealt with this type damage.",
     /// buff attributes //
     "string.item-hover.knockback-mult": "+{0} Knockback Mult.",
     "string.item-hover.speed-mult": "+{0} Speed Mult.",

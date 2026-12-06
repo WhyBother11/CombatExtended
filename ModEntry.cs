@@ -226,7 +226,7 @@ public class ModEntry : Mod
         {
             List<object?> arguments = new();
             var replacementIdx = 0;
-            ContextAwareTriggerActionArgumentsOrders[query[0]].ForEach(argName =>
+            ContextAwareContextTokenArgumentsOrders[query[0]].ForEach(argName =>
             {
                 switch (argName)
                 {

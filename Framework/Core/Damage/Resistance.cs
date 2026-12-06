@@ -131,10 +131,18 @@ public static class ResistanceExtensions
     /// <summary>
     /// Get display name of given <paramref name="resistance"/>.
     /// </summary>
-    /// <param name="resistance">The resistance which display name to get.</param>
+    /// <param name="resistance">The resistance whose display name to get.</param>
     /// <returns>The display name of <paramref name="resistance"/>.</returns>
     public static string GetDisplayName(this Resistance resistance) =>
         Helper.Translation.Get($"string.resistance.{resistance.ToString().ToLower()}");
+    
+    /// <summary>
+    /// Get description of given <paramref name="resistance"/>.
+    /// </summary>
+    /// <param name="resistance">The resistance whose description to get.</param>
+    /// <returns>The description of <paramref name="resistance"/>.</returns>
+    public static string GetDescription(this Resistance resistance) => 
+        Helper.Translation.Get($"string.resistance.{resistance.ToString().ToLower()}.description");
 
 }
 
