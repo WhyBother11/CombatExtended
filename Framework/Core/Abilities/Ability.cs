@@ -7,6 +7,9 @@ using StardewValley;
 
 namespace CombatExtended.Framework.Core.Abilities;
 
+/// <summary>
+/// The base class for abilities.
+/// </summary>
 public class Ability
 {
     
@@ -103,7 +106,7 @@ public class Ability
         Vector2 playerTile) => RangeUtil.GetTilesFromRelative(GetRelativeTiles(), cursorTile, playerTile);
 
     /// <summary>
-    /// Do ability's effects when this ability is triggered.
+    /// Trigger this ability, starting cooldown elapsing and doing actions on trigger.
     /// </summary>
     /// <param name="player">The player instance.</param>
     /// <param name="location">The player's location.</param>
@@ -143,6 +146,12 @@ public class Ability
     /// <param name="location">The player's location.</param>
     protected virtual void OnCooldownEnded(Farmer player, GameLocation location) {}
 
+    /// <summary>
+    /// Draw icon for this ability in the hotbar.
+    /// </summary>
+    /// <param name="spriteBatch"><see cref="SpriteBatch"/>.</param>
+    /// <param name="x">The screen X coordinate for top left corner of ability icon.</param>
+    /// <param name="y">The screen Y coordinate for top left corner of ability icon.</param>
     public virtual void DrawInHotbar(SpriteBatch spriteBatch, int x, int y)
     {
         const int abilitySize = 16;
@@ -153,6 +162,14 @@ public class Ability
         DrawOverlay(spriteBatch, x, y, Color.Red);
     }
 
+    /// <summary>
+    /// Draw overlay on top of this ability's icon.
+    /// </summary>
+    /// <param name="spriteBatch"><see cref="SpriteBatch"/>.</param>
+    /// <param name="x">The screen X coordinate for top left corner of ability icon.</param>
+    /// <param name="y">The screen Y coordinate for top left corner of ability icon.</param>
+    /// <param name="color">The default overlay of static colour.</param>
+    /// <param name="partToFill">How much of ability rectangle should be overlayed with <paramref name="color"/>.</param>
     public virtual void DrawOverlay(SpriteBatch spriteBatch, int x, int y, Color? color = null, float partToFill = -1)
     {
         if (IsCooldownEndHandled || color is null) return;
@@ -175,11 +192,11 @@ public class Ability
     }
 
     /// <summary>
-    /// Create ability instance from its data, as specified by <paramref name="abilityId"/>.
+    /// Create <see cref="Ability"/> instance based on given <paramref name="abilityId"/>.
     /// </summary>
-    /// <param name="abilityId">The ID of ability defined in the data.</param>
-    /// <returns>The created <see cref="Ability"/> instance.</returns>
-    /// <exception cref="ArgumentException"><paramref name="abilityId"/> is not present in the data.</exception>
+    /// <param name="abilityId">The ID of ability to create.</param>
+    /// <returns>The created instance of ability.</returns>
+    /// <exception cref="ArgumentException">Unknown ability ID.</exception>
     public static Ability Create(string abilityId)
     {
         if (!AbilityDataAsset.Data.TryGetValue(abilityId, out var abilityData))

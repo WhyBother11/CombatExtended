@@ -1,28 +1,36 @@
 using CombatExtended.Framework.Data.Monsters;
 using CombatExtended.Framework.Util;
-using StardewValley;
 using StardewValley.Monsters;
 
 namespace CombatExtended.Framework.Core.Monsters.Buffs;
 
-
+/// <summary>
+/// The implementation of monster buff that can be stacked.
+/// </summary>
 public class StackableMonsterBuff : MonsterBuff
 {
     
     public const string StackableMonsterBuffType = "Stackable";
     
     /// <summary>
-    /// Current buff stacks amount.
+    /// The current amount of this monster buff's stacks.
     /// </summary>
     public int Stacks { get; private set; }
     
     /// <summary>
-    /// Maximum amount of stacks possible.
+    /// The maximum possible amount of this monster buff's stacks.
     /// </summary>
     public int MaxStacks { get; private set; }
     
+    /// <summary>
+    /// The buff attributes to apply to affected monster for every additional stack (that is, not the first one).
+    /// </summary>
     public MonsterBuffAttributes AttributesPerStack { get; set; }
     
+    /// <summary>
+    /// The buff attributes to apply to affected monster for every additional stack (that is, not the first one), whenever
+    /// this monster buff's effect is triggered.
+    /// </summary>
     public MonsterBuffAttributes EffectsPerStack { get; set; }
 
     protected StackableMonsterBuff(string id, MonsterBuffData data) : base(id, data)
@@ -43,31 +51,26 @@ public class StackableMonsterBuff : MonsterBuff
             ? MonsterBuffAttributes.Create(stackableData.EffectsPerStack) : MonsterBuffAttributes.CreateEmpty();
     }
 
-    protected override void OnApplied(Monster monster, GameLocation location)
+    protected override void OnApplied(Monster monster)
     {
         Stacks += 1;
         monster.modData[$"{ModBindings.Id}_Stacks_{Id}"] = Stacks.ToString();
     }
 
-    public override void DoEffect(Monster monster, GameLocation location)
+    public override void DoEffect(Monster monster)
     {
-        base.DoEffect(monster, location);
+        base.DoEffect(monster);
         var effectiveStacks = Stacks - 1;
         if (effectiveStacks <= 0) return;
         monster.ApplyMonsterBuffAttributes(GetAttributesWithStacks(EffectsPerStack, effectiveStacks));
     }
 
-    /// <summary>
-    /// Apply additional stack.
-    /// </summary>
-    /// <param name="monster">The monster to apply stack to.</param>
-    /// <param name="location">The monster location.</param>
-    public void ApplyAdditionalStack(Monster monster, GameLocation location)
+    public override void OnRenewed(Monster monster)
     {
-        TicksElapsed = 0;
+        base.OnRenewed(monster);
         if (Stacks != MaxStacks) 
             UpdateMonsterBuffAttributesForExtraStacks(monster, 1);
-        OnNewStack(monster, location);
+        OnStackApplied(monster);
     }
 
     protected override void AddBuffToMonster(Monster monster)
@@ -83,6 +86,12 @@ public class StackableMonsterBuff : MonsterBuff
         monster.modData[$"{ModBindings.Id}_Stacks_{Id}"] = null;
     }
 
+    /// <summary>
+    /// Recalculate total monster buff effects for given <paramref name="monster"/> once the amount of stacks of this monster
+    /// buff is changed by <paramref name="delta"/>.
+    /// </summary>
+    /// <param name="monster">The monster to which this monster buff was applied.</param>
+    /// <param name="delta">The difference between previous and current amount of stacks.</param>
     protected void UpdateMonsterBuffAttributesForExtraStacks(Monster monster, int delta)
     {
         var effectiveStacks = Stacks - 1;
@@ -107,15 +116,14 @@ public class StackableMonsterBuff : MonsterBuff
     }
 
     /// <summary>
-    /// Raised after additional stack is applied.
+    /// Raised when additional stack of this monster buff is applied.
     /// </summary>
-    /// <param name="monster">The monster.</param>
-    /// <param name="location">The monster location.</param>
-    protected virtual void OnNewStack(Monster monster, GameLocation location) {}
+    /// <param name="monster">The monster to which this monster buff was applied.</param>
+    protected virtual void OnStackApplied(Monster monster) {}
 
-    protected override void OnEnd(Monster monster, GameLocation location)
+    protected override void OnEnd(Monster monster)
     {
-        base.OnEnd(monster, location);
+        base.OnEnd(monster);
         UpdateMonsterBuffAttributesForExtraStacks(monster, -Stacks);
     }
 

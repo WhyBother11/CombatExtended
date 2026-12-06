@@ -8,13 +8,16 @@ using StardewValley.Monsters;
 
 namespace CombatExtended.Framework.Core.Monsters.Buffs;
 
+/// <summary>
+/// The base class for monster buffs.
+/// </summary>
 public class MonsterBuff
 {
 
     public static readonly string MonsterModDataBuffsKey = $"{ModBindings.Id}_Buffs";
 
     /// <summary>
-    /// Unique ID for this monster buff.
+    /// The unique ID for this monster buff.
     /// </summary>
     public string Id { get; }
     
@@ -34,7 +37,7 @@ public class MonsterBuff
     public int DurationTicks { get; set; }
     
     /// <summary>
-    /// Whether this buff should be considered a debuff.
+    /// Whether this monster buff should be considered a debuff.
     /// </summary>
     public bool IsDebuff { get; set; }
     
@@ -44,8 +47,8 @@ public class MonsterBuff
     public int TicksElapsed { get; set; }
 
     /// <summary>
-    /// How often should be buff effect triggered in ticks.
-    /// <remarks>0 means buff has no additional effects.</remarks>
+    /// How often should monster buff's effect be triggered, measured in ticks.
+    /// <remarks>0 means monster buff has no additional effects.</remarks>
     /// </summary>
     public int DoEffectEveryTick { get; set; }
     
@@ -54,11 +57,14 @@ public class MonsterBuff
     /// </summary>
     public int EffectTicksElapsed { get; set; }
     
+    /// <summary>
+    /// The amount of times this monster buff's effect was triggered.
+    /// </summary>
     protected int EffectTimesTriggered { get; set; }
     
     /// <summary>
-    /// How often should repeated animations be started.
-    /// <remarks>0 means buff has no such animation.</remarks>
+    /// How often should monster buff repeated animations be started.
+    /// <remarks>0 means monster buff has no such animation.</remarks>
     /// </summary>
     public int DoAnimationEveryTick { get; set; }
     
@@ -67,12 +73,24 @@ public class MonsterBuff
     /// </summary>
     public int AnimationTicksElapsed { get; set; }
     
+    /// <summary>
+    /// The list of temporary animates sprites to start every <see cref="DoAnimationEveryTick"/> ticks.
+    /// </summary>
     public List<string>? AnimationTemporaryAnimatedSprite { get; set; }
     
+    /// <summary>
+    /// The list of temporary animates sprites to start when this monster buff is applied.
+    /// </summary>
     public List<string>? TemporaryAnimatedSprites { get; set; }
     
+    /// <summary>
+    /// The buff attributes to apply to affected monster when this monster buff is applied.
+    /// </summary>
     public MonsterBuffAttributes Attributes { get; set; }
     
+    /// <summary>
+    /// The buff attributes to apply to affected monster whenever this monster buff's effect is triggered.
+    /// </summary>
     public MonsterBuffAttributes EffectAttributes { get; set; }
     
     /// <summary>
@@ -80,8 +98,14 @@ public class MonsterBuff
     /// </summary>
     public Character? AppliedBy { get; set; }
     
+    /// <summary>
+    /// Whether the end of this monster buff was already handled.
+    /// </summary>
     public bool IsDurationEndHandled { get; set; }
     
+    /// <summary>
+    /// The list of temporary animated sprites to remove once this monster buff is ended.
+    /// </summary>
     protected readonly List<TemporaryAnimatedSprite> TasList = new ();
 
     protected MonsterBuff(string id, MonsterBuffData data)
@@ -104,11 +128,10 @@ public class MonsterBuff
     }
 
     /// <summary>
-    /// Handle applying this monster buff to <paramref name="monster"/>.
+    /// Apply this monster buff to the given <paramref name="monster"/>.
     /// </summary>
-    /// <param name="monster">The monster instance.</param>
-    /// <param name="location">The monster location.</param>
-    public void Apply(Monster monster, GameLocation location)
+    /// <param name="monster">The monster to apply this monster buff to.</param>
+    public void Apply(Monster monster)
     {
         IsDurationEndHandled = false;
         monster.ApplyMonsterBuffAttributes(Attributes);
@@ -117,29 +140,35 @@ public class MonsterBuff
             foreach (var tas in TemporaryAnimatedSprites)
             {
                 if (CombatTemporaryAnimatedSpriteDataAsset.Data.TryGetValue(tas, out var data))
-                    StartTemporaryAnimatedSprite(monster, location, data);
+                    StartTemporaryAnimatedSprite(monster, monster.currentLocation, data);
                 else Log.Warn($"Unknown temporary animated sprite {tas}.");
             }
         }
-        OnApplied(monster, location);
+        OnApplied(monster);
         AddBuffToMonster(monster);
     }
 
     /// <summary>
-    /// Raised when buff is applied.
+    /// Raised when this monster buff is applied.
     /// </summary>
-    /// <param name="monster">The monster instance.</param>
-    /// <param name="location">The monster location.</param>
-    protected virtual void OnApplied(Monster monster, GameLocation location) {}
-    
-    public virtual void OnRenewed(Monster monster, GameLocation location) {}
+    /// <param name="monster">The monster to which this monster buff was applied.</param>
+    protected virtual void OnApplied(Monster monster) {}
+
+    /// <summary>
+    /// Raised when this monster buff is applied and <paramref name="monster"/> has another instance of this monster buff
+    /// applied.
+    /// </summary>
+    /// <param name="monster">The monster to which this monster buff was applied.</param>
+    public virtual void OnRenewed(Monster monster)
+    {
+        TicksElapsed = 0;
+    }
 
     /// <summary>
     /// Do effect of this monster buff every <see cref="MonsterBuff.DoEffectEveryTick"/> ticks.
     /// </summary>
-    /// <param name="monster">The monster instance.</param>
-    /// <param name="location">The monster location.</param>
-    public virtual void DoEffect(Monster monster, GameLocation location)
+    /// <param name="monster">The monster to which this monster buff was applied.</param>
+    public virtual void DoEffect(Monster monster)
     {
         monster.ApplyMonsterBuffAttributes(EffectAttributes);
         EffectTimesTriggered++;
@@ -148,25 +177,23 @@ public class MonsterBuff
     /// <summary>
     /// Do monster buff's animations every <see cref="MonsterBuff.DoAnimationEveryTick"/> ticks.
     /// </summary>
-    /// <param name="monster">The monster instance.</param>
-    /// <param name="location">The monster location.</param>
-    public virtual void DoAnimation(Monster monster, GameLocation location)
+    /// <param name="monster">The monster to which this monster buff was applied.</param>
+    public virtual void DoAnimation(Monster monster)
     {
         if (DoAnimationEveryTick <= 0 || AnimationTemporaryAnimatedSprite is null) return;
         foreach (var tas in AnimationTemporaryAnimatedSprite)
         {
             if (CombatTemporaryAnimatedSpriteDataAsset.Data.TryGetValue(tas, out var data))
-                StartTemporaryAnimatedSprite(monster, location, data);
+                StartTemporaryAnimatedSprite(monster, monster.currentLocation, data);
             else Log.Warn($"Unknown animation temporary animated sprite {tas}");
         }
     }
 
     /// <summary>
-    /// End this monster buff.
+    /// End this monster buff for given <paramref name="monster"/>.
     /// </summary>
-    /// <param name="monster">The monster instance.</param>
-    /// <param name="location">The monster location.</param>
-    public void End(Monster monster, GameLocation location)
+    /// <param name="monster">The monster for which this monster buff ended.</param>
+    public void End(Monster monster)
     {
         RemoveBuffFromMonster(monster);
         IsDurationEndHandled = true;
@@ -175,28 +202,26 @@ public class MonsterBuff
         {
             monster.RemoveMonsterBuffAttributes(EffectAttributes);
         }
-        OnEnd(monster, location);
+        OnEnd(monster);
     }
 
     /// <summary>
-    /// Raised when buff expires.
+    /// Raised when this monster buff ends.
     /// </summary>
-    /// <param name="monster">The monster instance.</param>
-    /// <param name="location">The monster location.</param>
-    protected virtual void OnEnd(Monster monster, GameLocation location) {}
+    /// <param name="monster">The monster for which this monster buff ended.</param>
+    protected virtual void OnEnd(Monster monster) {}
 
     /// <summary>
-    /// Raised when monster with this buff dies.
+    /// Raised when <paramref name="monster"/> with this monster buff dies.
     /// </summary>
-    /// <param name="monster">The monster instance.</param>
-    /// <param name="location">The monster location.</param>
-    public virtual void OnMonsterDeath(Monster monster, GameLocation location) {}
+    /// <param name="monster">The monster with this monster buff applied.</param>
+    public virtual void OnMonsterDeath(Monster monster) {}
 
     /// <summary>
-    /// Used after <see cref="OnMonsterDeath"/> or <see cref="End"/> to stop buff animations.
+    /// Stop this monster buff's animations once affected monster dies or this monster buff ends.
     /// </summary>
-    /// <param name="monster">The monster instance.</param>
-    /// <param name="location">The monster location.</param>
+    /// <param name="monster">The monster with this monster buff applied.</param>
+    /// <param name="location">The location of affected <paramref name="monster"/>.</param>
     public virtual void StopAnimating(Monster monster, GameLocation location)
     {
         foreach (var temporaryAnimatedSprite in TasList)
@@ -206,9 +231,9 @@ public class MonsterBuff
     }
 
     /// <summary>
-    /// Add buff into <paramref name="monster"/> modData.
+    /// Add monster buff into given <paramref name="monster"/>'s modData.
     /// </summary>
-    /// <param name="monster">The monster instance.</param>
+    /// <param name="monster">The monster with this monster buff applied.</param>
     protected virtual void AddBuffToMonster(Monster monster)
     {
         if (!monster.modData.TryGetValue(MonsterModDataBuffsKey, out var buffsStr))
@@ -225,9 +250,9 @@ public class MonsterBuff
     }
 
     /// <summary>
-    /// Remove buff from <paramref name="monster"/>'s modData.
+    /// Remove monster buff from given <paramref name="monster"/>'s modData.
     /// </summary>
-    /// <param name="monster">The monster instance.</param>
+    /// <param name="monster">The monster with this monster buff applied.</param>
     protected virtual void RemoveBuffFromMonster(Monster monster)
     {
         if (!monster.modData.TryGetValue(MonsterModDataBuffsKey, out var buffsStr))
@@ -301,12 +326,12 @@ public class MonsterBuff
     }
 
     /// <summary>
-    /// Create <see cref="MonsterBuff"/> instance based on buff id.
+    /// Create <see cref="MonsterBuff"/> instance based on given <paramref name="buffId"/>.
     /// </summary>
-    /// <param name="buffId"><see cref="MonsterBuff.Id"/></param>
-    /// <param name="durationSecondsOverride">Overriden duration of buff.</param>
-    /// <returns>Created instance of monster buff.</returns>
-    /// <exception cref="ArgumentException">Buff id is unknown.</exception>
+    /// <param name="buffId">The ID of monster buff to create.</param>
+    /// <param name="durationSecondsOverride">The overriding duration of monster buff, if any.</param>
+    /// <returns>The created instance of monster buff.</returns>
+    /// <exception cref="ArgumentException">Unknown monster buff ID.</exception>
     public static MonsterBuff Create(string buffId, float durationSecondsOverride = 0)
     {
         if (!MonsterBuffDataAsset.Data.TryGetValue(buffId, out var data))

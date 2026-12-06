@@ -52,7 +52,7 @@ public class HostMonsterBuffManager : IMonsterBuffManager
         foreach (var monsterBuff in buffs.Values)
         {
             Utility.RaiseMonsterDeathTrigger(__instance, location);
-            monsterBuff.OnMonsterDeath(__instance, location);
+            monsterBuff.OnMonsterDeath(__instance);
             monsterBuff.StopAnimating(__instance, location);
         }
         _buffs.Remove(__instance);
@@ -75,7 +75,7 @@ public class HostMonsterBuffManager : IMonsterBuffManager
                 {
                     if (monsterBuff.IsDurationEndHandled) continue;
                     HandleMonsterBuffTrigger(Triggers.MonsterBuffExpired, monsterBuff, monster, monster.currentLocation);
-                    monsterBuff.End(monster, monster.currentLocation);
+                    monsterBuff.End(monster);
                     monsterBuff.StopAnimating(monster, monster.currentLocation);
                     continue;
                 }
@@ -84,7 +84,7 @@ public class HostMonsterBuffManager : IMonsterBuffManager
                 {
                     if (monsterBuff.EffectTicksElapsed >= monsterBuff.DoEffectEveryTick)
                     {
-                        monsterBuff.DoEffect(monster, monster.currentLocation);
+                        monsterBuff.DoEffect(monster);
                         HandleMonsterBuffTrigger(Triggers.MonsterBuffEffectTriggered, monsterBuff, monster, monster.currentLocation);
                         monsterBuff.EffectTicksElapsed = 0;
                     }
@@ -94,7 +94,7 @@ public class HostMonsterBuffManager : IMonsterBuffManager
                 {
                     if (monsterBuff.AnimationTicksElapsed >= monsterBuff.DoAnimationEveryTick)
                     {
-                        monsterBuff.DoAnimation(monster, monster.currentLocation);
+                        monsterBuff.DoAnimation(monster);
                         monsterBuff.AnimationTicksElapsed = 0;
                     }
                     monsterBuff.AnimationTicksElapsed += BaseTicks;
@@ -225,14 +225,7 @@ public class HostMonsterBuffManager : IMonsterBuffManager
         // buff is present and active
         if (buffs.TryGetValue(buffId, out var existingBuff) && !existingBuff.IsDurationEndHandled)
         {
-            // check stacks and update
-            if (existingBuff is StackableMonsterBuff stackable)
-            {
-                stackable.ApplyAdditionalStack(monster, loc);
-            }
-
-            existingBuff.TicksElapsed = 0;
-            existingBuff.OnRenewed(monster, loc);
+            existingBuff.OnRenewed(monster);
             Log.Trace($"Updated buff {buffId} for Monster {monster.Name}_{monster.GetCharacterId()} on location {loc.Name}");
         }
         // buff is not present or ended but not removed yet
@@ -251,7 +244,7 @@ public class HostMonsterBuffManager : IMonsterBuffManager
             }
             buffs[buffId] = buff;
             Log.Trace($"Applied buff '{buffId}' for Monster '{monster.Name}_{monster.GetCharacterId()}' on location '{loc.Name}'.");
-            buff.Apply(monster, loc);
+            buff.Apply(monster);
         }
     }
 }

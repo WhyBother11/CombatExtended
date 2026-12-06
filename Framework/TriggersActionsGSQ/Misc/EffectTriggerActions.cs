@@ -69,7 +69,7 @@ public static class EffectTriggerActions
                 positions.AddRange(tiles.Select(t => t * 64f));
             else
             {
-                RangeUtil.GetAffectedByRange(Game1.player, tiles, out var affectedFarmers, out var affectedMonsters);
+                RangeUtil.GetAffectedByRange(Game1.player.currentLocation, tiles, out var affectedFarmers, out var affectedMonsters);
                 switch (spawnArea)
                 {
                     case "monsters": positions.AddRange(affectedMonsters.Select(m => m.Position)); break;

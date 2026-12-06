@@ -15,7 +15,7 @@ public static class RangeUtil
         var specialTile = monster?.Tile;
         var parsedTiles = RangeBuilder.BuildRange(rangeId, RangeDataAsset.Data[rangeId]);
         var tiles = GetTilesFromRelative(parsedTiles, cursorTile, playerTile, specialTile);
-        GetAffectedByRange(player, tiles, out affectedFarmers, out affectedMonsters);
+        GetAffectedByRange(player.currentLocation, tiles, out affectedFarmers, out affectedMonsters);
     }
     
     
@@ -49,17 +49,17 @@ public static class RangeUtil
     /// <summary>
     /// Utility method to get affected tiles and affected entities.
     /// </summary>
-    /// <param name="player">Player instance.</param>
+    /// <param name="location">The location containing given <paramref name="tiles"/>.</param>
     /// <param name="tiles">List of affected by this skill tiles.</param>
     /// <param name="affectedFarmers">List of affected (including the one who triggered skill) farmers.</param>
     /// <param name="affectedMonsters">List of affected by this skill monsters.</param>
-    public static void GetAffectedByRange(Farmer player, HashSet<Vector2> tiles,
+    public static void GetAffectedByRange(GameLocation location, HashSet<Vector2> tiles,
         out List<Farmer> affectedFarmers, out List<Monster> affectedMonsters)
     {
         affectedMonsters = new List<Monster>();
         affectedFarmers = new List<Farmer>();
-        var monsters = player.currentLocation.characters.OfType<Monster>().ToList();
-        var farmers = player.currentLocation.farmers;
+        var monsters = location.characters.OfType<Monster>().ToList();
+        var farmers = location.farmers;
         foreach (var vector2 in tiles)
         {
             var tileX = (int)vector2.X;

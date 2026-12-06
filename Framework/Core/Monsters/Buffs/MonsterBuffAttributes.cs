@@ -3,6 +3,9 @@ using CombatExtended.Framework.Data.Monsters;
 namespace CombatExtended.Framework.Core.Monsters.Buffs;
 
 #pragma warning disable CS8618
+/// <summary>
+/// The class encapsulating monster attributes altered by monster buff.
+/// </summary>
 public class MonsterBuffAttributes : MonsterAttributes
 {
 

@@ -9,6 +9,9 @@ using StardewValley.Monsters;
 
 namespace CombatExtended.Framework.Core.Monsters.Stats;
 
+/// <summary>
+/// The class encapsulating all extra monster stats added by mod.
+/// </summary>
 public static class MonsterStats
 {
     
@@ -100,9 +103,9 @@ public static class MonsterStats
     }
 
     /// <summary>
-    /// Check if damage dealt to player should be missed.
+    /// Check if damage to player should be missed based on <paramref name="damager"/>'s hit miss rate stat.
     /// </summary>
-    /// <param name="player">Damaged player.</param>
+    /// <param name="player">The damaged player.</param>
     /// <param name="damager">Monster that dealt damage, if any.</param>
     /// <returns><c>true</c> if damage should be missed, <c>false</c> otherwise.</returns>
     private static bool HandleDamageMiss(Farmer player, Monster? damager)

@@ -6,6 +6,9 @@ using StardewValley;
 
 namespace CombatExtended.Framework.Core.Abilities.Impl;
 
+/// <summary>
+/// The implementation of ability that can launch thrown item projectiles and handles them.
+/// </summary>
 public class ThrowAbilityImpl : Ability
 {
     

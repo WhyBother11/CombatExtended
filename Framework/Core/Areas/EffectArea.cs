@@ -27,7 +27,7 @@ public class EffectArea
     
     public GameLocation? Location { get; set; }
     
-    private List<Character> AffectedCharacters { get; set; } = new();
+    public List<Monster> AffectedMonsters { get; set; } = new();
     
     public bool IsDurationEndHandled { get; set; }
     
@@ -54,10 +54,19 @@ public class EffectArea
         );
     }
 
+    public void Start()
+    {
+        IsDurationEndHandled = false;
+        OnStarted();
+    }
+    
+    public virtual void OnStarted() {}
+
     public virtual void DoEffect(List<Farmer> affectedFarmers, List<Monster> affectedMonsters) {}
 
     public void End()
     {
+        IsDurationEndHandled = true;
         OnEnd();
     }
     

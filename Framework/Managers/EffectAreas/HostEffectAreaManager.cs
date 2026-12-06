@@ -20,9 +20,9 @@ public class HostEffectAreaManager : IEffectAreaManager
     /// </summary>
     public const int BaseTicks = 10;
     
-    public readonly Dictionary<string, List<EffectArea>> _effectAreas = new();
+    private readonly Dictionary<string, List<EffectArea>> _effectAreas = new();
     
-    public readonly ConditionalWeakTable<Monster, Dictionary<string, MonsterStatus>> MonsterStatuses = new();
+    private readonly ConditionalWeakTable<Monster, Dictionary<string, MonsterStatus>> _monsterStatuses = new();
      
     public void Register()
     {
@@ -49,7 +49,10 @@ public class HostEffectAreaManager : IEffectAreaManager
             area.CreatedBy = charCreator;
         }
         area.Location = loc;
-        RangeUtil.GetAffectedByRange(Game1.player, area.Range, out var affectedFarmers, 
+        if (!_effectAreas.TryAdd(areaId, new List<EffectArea> { area })) 
+            _effectAreas[areaId].Add(area);
+        area.Start();
+        RangeUtil.GetAffectedByRange(loc, area.Range, out var affectedFarmers, 
             out var affectedMonsters);
         RaiseTriggersForEffectArea(Triggers.EffectAreaCreated, Triggers.MonsterInEffectAreaOnCreated,
             area, affectedMonsters);
@@ -64,7 +67,7 @@ public class HostEffectAreaManager : IEffectAreaManager
             foreach (var effectArea in effectAreas)
             {
                 if (effectArea.IsDurationEndHandled) continue;
-                RangeUtil.GetAffectedByRange(Game1.player, effectArea.Range, out var affectedFarmers, 
+                RangeUtil.GetAffectedByRange(effectArea.Location!, effectArea.Range, out var affectedFarmers, 
                     out var affectedMonsters);
                 if (effectArea.TicksElapsed >= effectArea.DurationTicks)
                 {
@@ -73,6 +76,7 @@ public class HostEffectAreaManager : IEffectAreaManager
                     effectArea.End();
                     continue;
                 }
+                effectArea.TicksElapsed += BaseTicks;
                 if (effectArea.DoEffectEveryTick > 0)
                 {
                     if (effectArea.EffectTicksElapsed >= effectArea.DoEffectEveryTick)
@@ -84,7 +88,7 @@ public class HostEffectAreaManager : IEffectAreaManager
                     }
                     effectArea.EffectTicksElapsed += BaseTicks;
                 }
-                // check monster statuses to monsters in area
+                // check monster statuses to apply to monsters in area
                 if (effectArea.MonsterStatuses.Count is 0) return;
                 foreach (var monster in affectedMonsters)
                 {
@@ -92,7 +96,7 @@ public class HostEffectAreaManager : IEffectAreaManager
                     foreach (var monsterStatus in effectArea.MonsterStatuses)
                     {
                         var monsterStatuses = 
-                            MonsterStatuses.GetValue(monster, _ => new Dictionary<string, MonsterStatus>());
+                            _monsterStatuses.GetValue(monster, _ => new Dictionary<string, MonsterStatus>());
                         if (monsterStatuses.ContainsKey(monsterStatus.Id)) continue;
                         if (monsterStatus.Condition is not null)
                         {
@@ -101,17 +105,29 @@ public class HostEffectAreaManager : IEffectAreaManager
                             var player = effectArea.CreatedBy as Farmer ?? Game1.player;
                             if (GameStateQuery.CheckConditions(monsterStatus.Condition, monster.currentLocation, player, item))
                             {
-                                monsterStatus.Apply(monster, monster.currentLocation);
+                                monsterStatus.Apply(monster);
                                 monsterStatuses.Add(monsterStatus.Id, monsterStatus);
                             }
                             continue;
                         }
-                        monsterStatus.Apply(monster, monster.currentLocation);
+                        monsterStatus.Apply(monster);
                         monsterStatuses.Add(monsterStatus.Id, monsterStatus);
                     }
-                    // todo: remove monster statuses
-                    //effectArea.
                 }
+                foreach (var prevAffectedMonster in effectArea.AffectedMonsters)
+                {
+                    if (!affectedMonsters.Contains(prevAffectedMonster))
+                    {
+                        foreach (var monsterStatus in effectArea.MonsterStatuses)
+                        {
+                            var monsterStatuses =
+                                _monsterStatuses.GetValue(prevAffectedMonster, _ => new Dictionary<string, MonsterStatus>());
+                            if (monsterStatuses.Remove(monsterStatus.Id)) 
+                                monsterStatus.Remove(prevAffectedMonster);
+                        }
+                    }
+                }
+                effectArea.AffectedMonsters = affectedMonsters;
             }
         }
     }

@@ -1,7 +1,7 @@
 namespace CombatExtended.Framework.Core.Monsters.Stats;
 
 /// <summary>
-/// The enum storing values for monster stats.
+/// The enum storing names of all monster stats.
 /// </summary>
 public enum MonsterStatType
 {

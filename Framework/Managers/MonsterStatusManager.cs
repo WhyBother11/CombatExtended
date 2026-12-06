@@ -48,7 +48,7 @@ public class MonsterStatusManager
                 {
                     if (status.EffectTicksElapsed >= status.DoEffectEveryTick)
                     {
-                        status.DoEffect(monster, monster.currentLocation);
+                        status.DoEffect(monster);
                         status.EffectTicksElapsed = 0;
                     }
                     status.EffectTicksElapsed += BaseTicks;
@@ -93,12 +93,12 @@ public class MonsterStatusManager
                         {
                             var status = MonsterStatus.Create(id);
                             monsterStatuses.Add(id, status);
-                            status.Apply(monster, monster.currentLocation);
+                            status.Apply(monster);
                         }
                         else if (!conditionCheck && hasStatus)
                         {
                             if (monsterStatuses.Remove(id, out var status)) 
-                                status.Remove(monster, monster.currentLocation);
+                                status.Remove(monster);
                         }
                     }
                 }

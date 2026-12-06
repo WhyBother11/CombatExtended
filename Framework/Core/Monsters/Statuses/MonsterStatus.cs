@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using CombatExtended.Framework.Data.Monsters;
 using CombatExtended.Framework.Util;
 using StardewValley;
@@ -7,17 +6,20 @@ using StardewValley.Monsters;
 
 namespace CombatExtended.Framework.Core.Monsters.Statuses;
 
+/// <summary>
+/// The base class of monster statuses.
+/// </summary>
 public class MonsterStatus
 {
     public static readonly string MonsterModDataStatusesKey = $"{ModBindings.Id}_Statuses";
     
     /// <summary>
-    /// Unique ID for this monster status.
+    /// The unique ID for this monster status.
     /// </summary>
     public string Id { get; }
     
     /// <summary>
-    /// The name that should be displayed for monster status.
+    /// The name that should be displayed for this monster status.
     /// </summary>
     public string DisplayName { get; set; }
     
@@ -26,11 +28,14 @@ public class MonsterStatus
     /// </summary>
     public string Description { get; set; }
     
+    /// <summary>
+    /// The GSQ condition to check if this monster status should be applied, if any.
+    /// </summary>
     public string? Condition;
 
     /// <summary>
-    /// How often should be condition effect triggered in ticks.
-    /// <remarks>0 means condition has no additional effects.</remarks>
+    /// How often should effect of this monster status be triggered in ticks.
+    /// <remarks>0 means monster status has no additional effects.</remarks>
     /// </summary>
     public int DoEffectEveryTick { get; set; }
     
@@ -39,6 +44,9 @@ public class MonsterStatus
     /// </summary>
     public int EffectTicksElapsed { get; set; }
     
+    /// <summary>
+    /// The amount of times effect of this monster status was triggered.
+    /// </summary>
     protected int EffectTimesTriggered { get; set; }
     
     /// <summary>
@@ -46,12 +54,24 @@ public class MonsterStatus
     /// </summary>
     public int DoAnimationEveryTick { get; set; }
     
+    /// <summary>
+    /// The list of temporary animates sprites to start every <see cref="DoAnimationEveryTick"/> ticks.
+    /// </summary>
     public List<string>? AnimationTemporaryAnimatedSprite { get; set; }
     
+    /// <summary>
+    /// The list of temporary animates sprites to start when this monster status is applied.
+    /// </summary>
     public List<string>? TemporaryAnimatedSprites { get; set; }
     
+    /// <summary>
+    /// The status attributes to apply to affected monster when this monster status is applied.
+    /// </summary>
     public MonsterStatusAttributes Attributes { get; set; }
     
+    /// <summary>
+    /// The status attributes to apply to affected monster whenever effect of this monster status is triggered.
+    /// </summary>
     public MonsterStatusAttributes EffectAttributes { get; set; }
     
     protected readonly List<TemporaryAnimatedSprite> TasList = new ();
@@ -75,7 +95,11 @@ public class MonsterStatus
         TemporaryAnimatedSprites = data.TemporaryAnimatedSprites;
     }
 
-    public virtual void Apply(Monster monster, GameLocation location)
+    /// <summary>
+    /// Apply this monster status to the given <paramref name="monster"/>.
+    /// </summary>
+    /// <param name="monster">The monster to apply this monster status to.</param>
+    public virtual void Apply(Monster monster)
     {
         AddStatusToMonster(monster);
         monster.ApplyMonsterStatusAttributes(Attributes);
@@ -91,11 +115,10 @@ public class MonsterStatus
     }
     
     /// <summary>
-    /// Remove this monster status.
+    /// Remove this monster status from given <paramref name="monster"/>.
     /// </summary>
-    /// <param name="monster">The monster instance.</param>
-    /// <param name="location">The monster location.</param>
-    public virtual void Remove(Monster monster, GameLocation location)
+    /// <param name="monster">The monster for which this monster status should be removed.</param>
+    public virtual void Remove(Monster monster)
     {
         RemoveStatusFromMonster(monster);
         monster.RemoveMonsterStatusAttributes(Attributes);
@@ -105,12 +128,20 @@ public class MonsterStatus
         }
     }
     
-    public virtual void DoEffect(Monster monster, GameLocation location)
+    /// <summary>
+    /// Do effect of this monster status every <see cref="MonsterStatus.DoEffectEveryTick"/> ticks.
+    /// </summary>
+    /// <param name="monster">The monster to which this monster status was applied.</param>
+    public virtual void DoEffect(Monster monster)
     {
         monster.ApplyMonsterStatusAttributes(EffectAttributes);
         EffectTimesTriggered++;
     }
     
+    /// <summary>
+    /// Add monster status into given <paramref name="monster"/>'s modData.
+    /// </summary>
+    /// <param name="monster">The monster with this monster status applied.</param>
     protected virtual void AddStatusToMonster(Monster monster)
     {
         if (!monster.modData.TryGetValue(MonsterModDataStatusesKey, out var statusesStr))
@@ -126,6 +157,10 @@ public class MonsterStatus
         monster.modData[MonsterModDataStatusesKey] = string.Join(' ', statuses);
     }
 
+    /// <summary>
+    /// Remove monster status from given <paramref name="monster"/>'s modData.
+    /// </summary>
+    /// <param name="monster">The monster with this monster status applied.</param>
     protected virtual void RemoveStatusFromMonster(Monster monster)
     {
         if (!monster.modData.TryGetValue(MonsterModDataStatusesKey, out var statusesStr))
@@ -143,51 +178,5 @@ public class MonsterStatus
         if (!MonsterStatusDataAsset.Data.TryGetValue(id, out var data))
             throw new ArgumentException($"Unknown monster status ID '{id}'.");
         return new MonsterStatus(id, data);
-    }
-    
-    public static List<MonsterStatus> GetMonsterStatuses(Monster monster)
-    {
-        return GetMonsterStatuses(monster.Name);
-    }
-
-    public static List<MonsterStatus> GetMonsterStatuses(string monsterName)
-    {
-        if (!MonsterExtensionDataAsset.Data.ContainsKey(monsterName) || MonsterExtensionDataAsset.Data[monsterName].Statuses == null)
-            return new List<MonsterStatus>();
-        var monsterStatuses = ArgUtility.SplitBySpace(MonsterExtensionDataAsset.Statuses[monsterName]);
-        return monsterStatuses
-            .Select(id =>
-            {
-                if (string.IsNullOrEmpty(id)) return null;
-                var res = GetMonsterStatus(id);
-                if (res == null)
-                {
-                    Log.Warn($"Unknown monster status {id} for {monsterName} was ignored");
-                }
-                return res;
-            })
-            .OfType<MonsterStatus>()
-            .ToList();
-    }
-    
-    public static bool TryGetMonsterStatuses(string monsterId, [NotNullWhen(true)] out List<MonsterStatus>? monsterStatuses)
-    {
-        if (!MonsterExtensionDataAsset.Data.ContainsKey(monsterId) || MonsterExtensionDataAsset.Data[monsterId].Statuses == null)
-        {
-            monsterStatuses = null;
-            return false;
-        }
-
-        monsterStatuses = GetMonsterStatuses(monsterId);
-        return true;
-    }
-    
-    private static MonsterStatus? GetMonsterStatus(string id)
-    {
-        if (MonsterStatusDataAsset.Data.ContainsKey(id))
-        {
-            return Create(id);
-        }
-        return null;
     }
 }
