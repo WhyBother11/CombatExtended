@@ -20,7 +20,6 @@ public class CombatTemporaryAnimatedSpriteData
     [ContentSerializer(Optional = true)]
     public string SpawnType = "Static";
     
-    
     [ContentSerializer(Optional = true)]
     public float Interval = 100f;
 

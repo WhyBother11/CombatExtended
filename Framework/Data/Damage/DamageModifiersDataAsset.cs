@@ -20,10 +20,10 @@ public class DamageModifierData
     
     public string Stage;
 
-    public float MinValue;
+    public string MinValue;
     
     [ContentSerializer(Optional = true)] 
-    public float? MaxValue;
+    public string? MaxValue;
 
     [ContentSerializer(Optional = true)] 
     public string DamageType = Core.Damage.DamageType.Physical;

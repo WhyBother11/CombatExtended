@@ -37,7 +37,7 @@ public class TextureTemporaryAnimatedSprite : TemporaryAnimatedSprite
             animationInterval: data.Interval,
             animationLength: data.Frames,
             numberOfLoops: data.Loops,
-            position: position,
+            position: position + data.Delta,
             layerDepth: layerDepth,
             color: color ?? Color.White,
             scale: data.Scale,

@@ -93,10 +93,24 @@ public class RangeTileData
     }
 }
 
+public class RangeAnimationTileData
+{
+    #nullable disable
+    public string Id;
+
+    public string RelativeTo;
+    #nullable restore
+    
+    [ContentSerializer(Optional = true)]
+    public RangeTileData.Coordinate Delta = new ();
+}
+
 public class RangeData
 {
     #nullable disable
     public List<RangeTileData> Tiles = new ();
+    
+    public List<RangeAnimationTileData> AnimationTiles = new ();
     #nullable restore
 }
 

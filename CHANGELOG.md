@@ -7,8 +7,14 @@
 - Context tokens to substitute different values, based on the context, into trigger actions, game state queries and in certain
 data model fields. As well as `WhyBother11.CombatExtended_ResolveContextTokens` trigger action and `WhyBother11.CombatExtended_RESOLVE_CONTEXT_TOKENS`
 game state query to resolve such tokens.
-- `Query`, `Int`, `Max`, `Min`, `DamageResult`, `DamageByType` context tokens.
+- `Query`, `Int`, `Max`, `Min`, `DamageResult`, `DamageByType`, `MonsterStat` and `MonsterBuffStacks` context tokens.
+- `WhyBother11.CombatExtended_BuffStacks` and `WhyBother11.CombatExtended_ActionPoints` tokenizable strings.
 - `WhyBother11.CombatExtended_DAMAGE_BY_TYPE` game state query to check dealt damage by damage type.
+- `WhyBother11.CombatExtended_HAS_EFFECT_OF_RING` game state query to check if player rings have effect of certain rings.
+
+### Changed
+
+- `MinValue` and `MaxValue` fields in `DamageModifierData` now support context tokens and tokenizable strings.
 
 ## 0.9.0
 

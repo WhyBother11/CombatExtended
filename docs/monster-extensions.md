@@ -178,4 +178,4 @@ Format: `MonsterBuffStacks <MonsterBuffId>`
 
 Can be used only in `Monster context`. This context token will substitute in the stack amount of monster buff specified
 by `MonsterBuffId`, currently applied on context monster. If monster buff is not applied, token will substitute in `0`, if
-monster buff is not stackable but applied, token will substityte in `1`.
+monster buff is not stackable but applied, token will substitute in `1`.

@@ -3,6 +3,7 @@ using CombatExtended.Framework.Util;
 using StardewValley;
 using StardewValley.Delegates;
 using StardewValley.Locations;
+using StardewValley.Objects;
 
 namespace CombatExtended.Framework.TriggersActionsGSQ.Misc;
 
@@ -40,5 +41,18 @@ public static class MiscGameStateQueries
         return Game1.player.GetEquippedItems()
             .Select(i => i.QualifiedItemId)
             .Any(items.Contains);
+    }
+
+    [GSQ]
+    private static bool HAS_EFFECT_OF_RING(string[] query, GameStateQueryContext context)
+    {
+        if (TriggerActionGSQTokenUtils.TryGetMultipleTillEnd(query, 1, out var rings, out var error))
+            return GameStateQuery.Helpers.ErrorResult(query, error);
+        var playerRings = Game1.player.GetEquippedItems().OfType<Ring>().ToList();
+        foreach (var ring in rings)
+        {
+            if (playerRings.Any(r => r.GetsEffectOfRing(ring))) return true;
+        }
+        return false;
     }
 }

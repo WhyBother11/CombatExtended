@@ -98,4 +98,14 @@ public static class RangeUtil
                 break;
         }
     }
+
+    public static HashSet<Vector2> GetAnimationTiles(string rangeId, Vector2 cursorTile,
+        Vector2 playerTile, Vector2? specialTile = null)
+    {
+        var data = RangeDataAsset.Data[rangeId];
+        var parsedVectors = data.AnimationTiles.Select(animationTile =>
+            new ParsedVector(Enum.Parse<RelativeToType>(animationTile.RelativeTo),
+                new Vector2(animationTile.Delta.X, animationTile.Delta.Y))).ToHashSet();
+        return GetTilesFromRelative(parsedVectors, cursorTile, playerTile, specialTile);
+    }
 }

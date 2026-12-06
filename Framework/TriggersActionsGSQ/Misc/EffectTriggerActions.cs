@@ -1,5 +1,6 @@
 using CombatExtended.Framework.Core.Areas.Ranges;
-using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Core.Misc.Animations;
+using CombatExtended.Framework.Data.Effects;
 using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using CombatExtended.Framework.Util;
@@ -47,11 +48,17 @@ public static class EffectTriggerActions
     }
 
     [TriggerAction]
-    private static bool AnimatedSprite(string[] args, TriggerActionContext ctx, out string error)
+    [MonsterContextAware]
+    private static bool StartAnimatedSprite(string[] args, TriggerActionContext ctx, Monster? monster, out string error)
     {
         if (!ArgUtility.TryGet(args, 1, out var spriteId, out error))
             return false;
-        var positions = new List<Vector2>();
+        if (!CombatTemporaryAnimatedSpriteDataAsset.Data.TryGetValue(spriteId, out var spriteData))
+        {
+            error = $"Unknown temporary sprite ID: '{spriteId}'";
+            return false;
+        }
+        var positions = new List<(Vector2, Character?)>();
         if (ArgUtility.TryGet(args, 2, out var rangeId, out error))
         {
             if (!RangeDataAsset.Data.TryGetValue(rangeId, out var rangeData))
@@ -63,36 +70,52 @@ public static class EffectTriggerActions
                 return false;
             var playerTile = Game1.player.Tile;
             var cursorTile = Helper.Input.GetCursorPosition().Tile;
-            var tiles = 
-                RangeUtil.GetTilesFromRelative(RangeBuilder.BuildRange(rangeId, rangeData), cursorTile, playerTile);
+            var tiles = RangeUtil.GetTilesFromRelative(
+                RangeBuilder.BuildRange(rangeId, rangeData), cursorTile, playerTile, monster?.Tile);
             if (spawnArea is "tiles")
-                positions.AddRange(tiles.Select(t => t * 64f));
+                positions.AddRange(tiles.Select(t => (t * 64f, (Character?)null)));
             else
             {
                 RangeUtil.GetAffectedByRange(Game1.player.currentLocation, tiles, out var affectedFarmers, out var affectedMonsters);
                 switch (spawnArea)
                 {
-                    case "monsters": positions.AddRange(affectedMonsters.Select(m => m.Position)); break;
-                    case "players": positions.AddRange(affectedFarmers.Select(f => f.Position)); break;
+                    case "monsters": positions.AddRange(GetPositionsWithCharacter(affectedMonsters)); break;
+                    case "players": positions.AddRange(GetPositionsWithCharacter(affectedFarmers)); break;
                     case "allEntities":
-                        positions.AddRange(affectedMonsters.Select(m => m.Position));
-                        positions.AddRange(affectedFarmers.Select(f => f.Position));
+                        positions.AddRange(GetPositionsWithCharacter(affectedMonsters));
+                        positions.AddRange(GetPositionsWithCharacter(affectedFarmers));
                         break;
-                    case "monsterTiles": positions.AddRange(affectedMonsters.Select(m => m.Tile * 64f)); break;
-                    case "playerTiles": positions.AddRange(affectedFarmers.Select(f => f.Tile * 64f)); break;
+                    case "monsterTiles": positions.AddRange(GetPositionsWithCharacterForTiles(affectedMonsters)); break;
+                    case "playerTiles": positions.AddRange(GetPositionsWithCharacterForTiles(affectedFarmers)); break;
                     case "allEntityTiles":
-                        positions.AddRange(affectedMonsters.Select(m => m.Tile * 64f));
-                        positions.AddRange(affectedFarmers.Select(f => f.Tile * 64f));
+                        positions.AddRange(GetPositionsWithCharacterForTiles(affectedMonsters));
+                        positions.AddRange(GetPositionsWithCharacterForTiles(affectedFarmers));
+                        break;
+                    case "rangeAnimationTiles":
+                        positions.AddRange(
+                            RangeUtil.GetAnimationTiles(rangeId, cursorTile, playerTile, monster?.Tile)
+                                .Select(t => (t * 64f, (Character?)null))
+                        );
                         break;
                 }
             }
         }
-        else if (ctx.TriggerArgs.Length == 1 && ctx.TriggerArgs[0] is Monster monster)
+        else if (RequireContext(monster, out error, contextName: "TAS monster"))
         {
-            positions.Add(monster.Position);
+            positions.Add((monster.Position, monster));
         }
-        
-        if (!positions.Any()) error = "No range was used in a context that does not have a single monster for spawning TAS.";
-        return positions.Any();
+        foreach (var (position, character) in positions)
+        {
+            var tas = spriteData.Attached && character is not null
+                ? AttachedTextureTemporaryAnimatedSprite.FromData(spriteData, position, character)
+                : TextureTemporaryAnimatedSprite.FromData(spriteData, position);
+            Game1.player.currentLocation.temporarySprites.Add(tas);
+        }
+        return true;
+
+        IEnumerable<(Vector2, Character?)> GetPositionsWithCharacter<TC>(List<TC> characters) where TC : Character =>
+            characters.Select(c => (c.Position, (Character?)c));
+        IEnumerable<(Vector2, Character?)> GetPositionsWithCharacterForTiles<TC>(List<TC> characters) where TC : Character =>
+            characters.Select(c => (c.Tile * 64f, (Character?)null));
     }
 }

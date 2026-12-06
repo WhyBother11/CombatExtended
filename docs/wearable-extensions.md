@@ -110,3 +110,11 @@ Format: `WhyBother11.CombatExtended_HAS_EQUIPPED <ItemId>+`
 Used to check if player has currently equipped items. Those items include equipped tools, hats, shirts, boots and rings.
 `ItemId` corresponds to multiple possible *qualified* item IDs to check against. Query returns `true` if player has any
 equipped item with qualified ID equal to one of `ItemId`, `false` otherwise.
+
+### `WhyBother11.CombatExtended_HAS_EFFECT_OF_RING`
+
+Format: `WhyBother11.CombatExtended_HAS_EFFECT_OF_RING <RingId>+`
+
+Used to check if one of player's equipped rings has effect of given ring. `RindId` corresponds to multiple possible
+*unqualified* ring IDs to check against. Query returns `true` if any of equipped rings has effect of one of `RingId`, `false`
+otherwise.

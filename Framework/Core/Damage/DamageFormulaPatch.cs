@@ -4,12 +4,14 @@ using CombatExtended.Framework.Core.Monsters;
 using CombatExtended.Framework.Core.Weapons;
 using CombatExtended.Framework.Data.Damage;
 using CombatExtended.Framework.Events.Args;
+using CombatExtended.Framework.TriggersActionsGSQ.Tokenizables;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using CombatExtended.Framework.Util;
 using HarmonyLib;
 using Netcode;
 using StardewValley;
 using StardewValley.Monsters;
+using StardewValley.TokenizableStrings;
 using StardewValley.Tools;
 using StardewValley.Triggers;
 using Utility = CombatExtended.Framework.Util.Utility;
@@ -28,10 +30,10 @@ public static class DamageFormulaPatch
     private static List<DamageModifierData>? _damageModifiers;
     private static int _prevStageResultAmount;
 
-    private const string DamageRollStage = "damageRoll";
-    private const string DamageRollMultStage = "damageRollMultiplier";
-    private const string AdditiveModifierStage = "additiveModifier";
-    private const string MultiplicativeModifierStage = "multiplicativeModifier";
+    private const string DamageRollStage = "DamageRoll";
+    private const string DamageRollMultStage = "DamageRollMultiplier";
+    private const string AdditiveModifierStage = "AdditiveModifier";
+    private const string MultiplicativeModifierStage = "MultiplicativeModifier";
 
     #region DamageMonsterPatches
     /// <summary>
@@ -147,6 +149,7 @@ public static class DamageFormulaPatch
             // insert damageAmount = DamageFormulaPatch.MultiplyDamageRolls(damageAmount);
             matcher.InsertAndAdvance(
                 new CodeInstruction(OpCodes.Ldloc_S, 9).WithLabels(labels),
+                new CodeInstruction(OpCodes.Ldloc_S, 2),
                 new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(DamageFormulaPatch), nameof(MultiplyDamageRolls))),
                 new CodeInstruction(OpCodes.Stloc_S, 9)
             );
@@ -162,6 +165,7 @@ public static class DamageFormulaPatch
             labels = matcher.Instruction.ExtractLabels();
             matcher.InsertAndAdvance(
                 new CodeInstruction(OpCodes.Ldloc_S, 9).WithLabels(labels),
+                new CodeInstruction(OpCodes.Ldloc_S, 2),
                 new CodeInstruction(OpCodes.Call,
                     AccessTools.Method(typeof(DamageFormulaPatch), nameof(AddAdditiveModifiers))),
                 new CodeInstruction(OpCodes.Stloc_S, 9));
@@ -179,6 +183,7 @@ public static class DamageFormulaPatch
             // insert damageAmount = DamageFormulaPatch.MultiplyDamage(damageAmount);
             matcher.InsertAndAdvance(
                 new CodeInstruction(OpCodes.Ldloc_S, 9),
+                new CodeInstruction(OpCodes.Ldloc_S, 2),
                 new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(DamageFormulaPatch), nameof(MultiplyDamage))),
                 new CodeInstruction(OpCodes.Stloc_S, 9)
             );
@@ -336,29 +341,29 @@ public static class DamageFormulaPatch
             .ToList();
         _damageModifiers = grouped;
         _prevStageResultAmount = totalDamage;
-        totalDamage = AddDamageForStage(DamageRollStage, totalDamage);
+        totalDamage = AddDamageForStage(DamageRollStage, totalDamage, monster);
         _prevStageResultAmount = totalDamage;
         return totalDamage;
     }
 
-    private static int MultiplyDamageRolls(int damageAmount)
+    private static int MultiplyDamageRolls(int damageAmount, Monster monster)
     {
         if (_damageModifiers is null || _damageTypeRolls is null) return damageAmount;
-        var result = MultiplyDamageForStage(DamageRollMultStage, damageAmount);
+        var result = MultiplyDamageForStage(DamageRollMultStage, damageAmount, monster);
         return result;
     }
 
-    private static int MultiplyDamage(int damageAmount)
+    private static int MultiplyDamage(int damageAmount, Monster monster)
     {
         if (_damageModifiers is null || _damageTypeRolls is null) return damageAmount;
-        var result = MultiplyDamageForStage(MultiplicativeModifierStage, damageAmount);
+        var result = MultiplyDamageForStage(MultiplicativeModifierStage, damageAmount, monster);
         return result;
     }
 
-    private static int AddAdditiveModifiers(int damageAmount)
+    private static int AddAdditiveModifiers(int damageAmount, Monster monster)
     {
         if (_damageModifiers is null || _damageTypeRolls is null) return damageAmount;
-        var result = AddDamageForStage(AdditiveModifierStage, damageAmount);
+        var result = AddDamageForStage(AdditiveModifierStage, damageAmount, monster);
         _prevStageResultAmount = result;
         return result;
     }
@@ -402,7 +407,7 @@ public static class DamageFormulaPatch
     }
     #endregion
 
-    private static int MultiplyDamageForStage(string stage, int damage)
+    private static int MultiplyDamageForStage(string stage, int damage, Monster monster)
     {
         if (_damageModifiers is null || _damageTypeRolls is null) return damage;
         if (damage != _prevStageResultAmount)
@@ -424,10 +429,10 @@ public static class DamageFormulaPatch
                 Log.Error($"Unknown damage type: {damageModifierData.DamageType}.");
                 continue;
             }
-
-            var maxValue = damageModifierData.MaxValue ?? damageModifierData.MinValue;
+            GetMinAndMaxValuesForDamageModifier(monster, damageModifierData, out var minValue, out var maxValue);
+            //var maxValue = damageModifierData.MaxValue ?? damageModifierData.MinValue;
             // to be added with 1 for a proper group modifier value
-            var additiveMult = Utility.InclusiveFloatSemiRandom(damageModifierData.MinValue, maxValue, Game1.random) - 1;
+            var additiveMult = Utility.InclusiveFloatSemiRandom(minValue, maxValue, Game1.random) - 1;
             // group ended, apply group modifier
             if (damageModifierData.Group != prevGroup)
             {
@@ -465,7 +470,7 @@ public static class DamageFormulaPatch
         return result;
     }
 
-    private static int AddDamageForStage(string stage, int damage)
+    private static int AddDamageForStage(string stage, int damage, Monster monster)
     {
         if (_damageModifiers is null || _damageTypeRolls is null) return damage;
         var result = damage;
@@ -492,8 +497,7 @@ public static class DamageFormulaPatch
                 Log.Error($"Unknown damage type: {damageModifierData.DamageType}.");
                 continue;
             }
-            var minDamage = (int)damageModifierData.MinValue;
-            var maxDamage = (int)(damageModifierData.MaxValue ?? minDamage);
+            GetMinAndMaxValuesForDamageModifier(monster, damageModifierData, out var minDamage, out var maxDamage);
             var randDamage = Game1.random.Next(minDamage, maxDamage + 1);
             result += randDamage;
             if (!_damageTypeRolls.TryAdd(damageModifierData.DamageType, randDamage)) 
@@ -501,6 +505,22 @@ public static class DamageFormulaPatch
         }
         _prevStageResultAmount = result;
         return result;
+    }
+
+    private static void GetMinAndMaxValuesForDamageModifier(Monster monster, DamageModifierData damageModifierData,
+        out int minDamage, out int maxDamage)
+    {
+        var item = ItemRegistry.Create("(O)168");
+        item.PackMonsterInfo(monster);
+        var context = new ContextTokenContext(Game1.player, item);
+        var minDamageStr = ContextTokenParser.Resolve(damageModifierData.MinValue, context);
+        minDamage = (int)float.Parse(TokenParser.ParseText(minDamageStr));
+        maxDamage = minDamage;
+        if (damageModifierData.MaxValue is not null)
+        {
+            var maxDamageStr = ContextTokenParser.Resolve(damageModifierData.MaxValue, context);
+            maxDamage = (int)float.Parse(TokenParser.ParseText(maxDamageStr));
+        }
     }
 
     /// <summary>

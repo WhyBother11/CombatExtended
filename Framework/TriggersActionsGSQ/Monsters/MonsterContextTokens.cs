@@ -1,7 +1,7 @@
 using static CombatExtended.Framework.TriggersActionsGSQ.Util.TriggerActionGSQTokenUtils;
 using System.Diagnostics.CodeAnalysis;
 using CombatExtended.Framework.Core.Monsters.Stats;
-using CombatExtended.Framework.TriggersActionsGSQ.ContextTokens;
+using CombatExtended.Framework.TriggersActionsGSQ.Tokenizables;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using CombatExtended.Framework.Util;
 using StardewValley;

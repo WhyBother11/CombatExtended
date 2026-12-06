@@ -117,3 +117,12 @@ Used to check current maximum amount of action points. `ActionPointId` correspon
 should be checked. `Min` and `Max` (defaults to `int` max value) are used to define minimum and maximum possible amount of 
 maximum amount of action points, respectively. Query returns `true` if maximum action point amount is between `Min` and `Max` 
 inclusively, `false` otherwise.
+
+## Tokenizable strings
+
+### `WhyBother11.CombatExtended_ActionPoints`
+
+Format: `WhyBother11.CombatExtended_ActionPoints <ActionPointId>`
+
+This tokenizable string will substitute in the amount of action points specified by `ActionPointId`. If this action point
+was not enabled, tokenizable string will substitute in `0`.

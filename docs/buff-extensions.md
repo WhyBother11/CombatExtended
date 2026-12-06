@@ -149,3 +149,16 @@ Used to check current maximum amount of stacks for given buff. `BuffId` correspo
 should be checked. `Min` and `Max` (defaults to `int` max value) are used to define minimum and maximum possible amount of 
 max stacks respectively. Query returns `true` if buff's current maximum stack amount is between `Min` and `Max` inclusively, 
 `false` otherwise.
+
+## Buff tokenizable strings
+
+Required arguments are surrounded with `<>`, while optional with `[]`. If optional argument has `*` after it, it is optional
+only under certain conditions. If argument has `+` after it, then it can be added multiple times, and if argument is required,
+it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
+
+### `WhyBother11.CombatExtended_BuffStacks`
+
+Format: `WhyBother11.CombatExtended_BuffStacks <BuffId>`
+
+This tokenizable string will substitute in the stack amount of buff specified by `BuffId`. If buff is not applied, tokenizable
+string will substitute in `0`, if buff is not stackable but applied, tokenizable string will substitute in `1`.

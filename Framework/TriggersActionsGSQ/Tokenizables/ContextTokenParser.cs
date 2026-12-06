@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using StardewValley;
 
-namespace CombatExtended.Framework.TriggersActionsGSQ.ContextTokens;
+namespace CombatExtended.Framework.TriggersActionsGSQ.Tokenizables;
 
 public class ContextTokenContext
 {

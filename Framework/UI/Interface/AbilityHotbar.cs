@@ -30,41 +30,34 @@ public class AbilityHotbar : IClickableMenu
 
     private int _hoverPositionX;
     private int _hoverPositionY;
-
-    private List<Ability> _weaponAbilities = new ();
-    private List<Ability> _farmerAbilities = new ();
-    private List<Ability> _abilities = new ();
     
     private int _colAmount;
     private int _rowAmount;
 
     private AbilityHotbar()
     {
-        UpdateBounds();
-        UpdateAbilityComponents(_abilities);
+        xPositionOnScreen = 16;
+        yPositionOnScreen = Game1.uiViewport.Height / 2;
     }
 
     public void NotifyAbilitiesUpdated()
     {
         Hovered = -1;
-        _weaponAbilities = AbilityManager.WeaponAbilities.Values.ToList();
         // some stability ig
         //_weaponAbilities.Sort((a1, a2) => a1.Id.CompareTo(a2.Id));
-        _farmerAbilities = AbilityManager.FarmerAbilities.Values.ToList();
         //_farmerAbilities.Sort((a1, a2) => a1.Id.CompareTo(a2.Id));
         var abilities = new List<Ability>();
-        abilities.AddRange(_weaponAbilities);
-        abilities.AddRange(_farmerAbilities);
-        _abilities = abilities;
-        UpdateBounds();
-        UpdateAbilityComponents(_abilities);
+        abilities.AddRange(AbilityManager.WeaponAbilities.Values.ToList());
+        abilities.AddRange(AbilityManager.FarmerAbilities.Values.ToList());
+        UpdateBounds(abilities.Count);
+        UpdateAbilityComponents(abilities);
     }
     
-    public Ability Current => _abilities[Selected];
+    public Ability Current => _abilityComponents[Selected].Ability;
 
     public override void draw(SpriteBatch b)
     {
-        if (Game1.activeClickableMenu != null || _abilities.Count <= 0) return;
+        if (Game1.activeClickableMenu != null || _abilityComponents.Count <= 0) return;
         foreach (var abilityComponent in _abilityComponents)
         {
             abilityComponent.Draw(b, Game1.smallFont, 0, 0);
@@ -110,11 +103,11 @@ public class AbilityHotbar : IClickableMenu
 
     private bool IsSelected() => Selected != -1 && Selected < _abilityComponents.Count;
     
-    private void UpdateBounds()
+    private void UpdateBounds(int abilityCount)
     {
         xPositionOnScreen = 16;
-        _rowAmount = (int) Math.Min(_abilities.Count, Game1.uiViewport.Height * HotbarHeightRatio / ScaledSize);
-        _colAmount = _rowAmount == 0 ? 0 : (int)MathF.Ceiling((float)_abilities.Count / _rowAmount);
+        _rowAmount = (int) Math.Min(abilityCount, Game1.uiViewport.Height * HotbarHeightRatio / ScaledSize);
+        _colAmount = _rowAmount == 0 ? 0 : (int)MathF.Ceiling((float)abilityCount / _rowAmount);
         yPositionOnScreen = Game1.uiViewport.Height / 2 - _rowAmount * ScaledSize / 2;
         width = ScaledSize * _colAmount;
         height = ScaledSize * _rowAmount;
@@ -122,6 +115,7 @@ public class AbilityHotbar : IClickableMenu
 
     private void UpdateAbilityComponents(List<Ability> updatedAbilities)
     {
+        if (updatedAbilities.Count is 0) return;
         var updated = new List<AbilityComponent>();
         foreach (var (ability, index) in updatedAbilities.Select((ability, index) => (ability, index)))
         {
@@ -194,7 +188,7 @@ public class AbilityHotbar : IClickableMenu
         public static void OnWindowResized_UpdatePosition(object? sender, WindowResizedEventArgs e)
         {
             if (!Context.IsPlayerFree) return;
-            Hotbar().UpdateBounds();
+            Hotbar().UpdateBounds(Hotbar()._abilityComponents.Count);
         }
 
         public static void OnButtonPressed(object? sender, ButtonPressedEventArgs e)
@@ -207,7 +201,7 @@ public class AbilityHotbar : IClickableMenu
                 var scaled = SUtility.ModifyCoordinatesForUIScale(e.Cursor.ScreenPixels);
                 var x = (int)scaled.X;
                 var y = (int)scaled.Y;
-                if (hotbar.isWithinBounds(x, y) && hotbar._abilities.Any())
+                if (hotbar.isWithinBounds(x, y) && hotbar._abilityComponents.Any())
                 {
                     Log.Trace("Registered click on ability hotbar.");
                     hotbar.receiveLeftClick(x, y);

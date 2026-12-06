@@ -6,9 +6,10 @@ data model described below.
 
 ## RangeData
 
-| Field   | Type                  | Description                                                                                       |
-|---------|-----------------------|---------------------------------------------------------------------------------------------------|
-| `Tiles` | `List<RangeTileData>` | Describe adding or removing tiles for this range. Mechanisms and data models are described below. |
+| Field            | Type                           | Description                                                                                                                                                                                |
+|------------------|--------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Tiles`          | `List<RangeTileData>`          | Describe adding or removing tiles for this range. Mechanisms and data models are described below.                                                                                          |
+| `AnimationTiles` | `List<RangeAnimationTileData>` | Describe tiles where animated sprites should be started. The sprites are not started whenever range is used, use `WhyBother11.CombatExtended_StartAnimatedSprite` trigger action for this. |
 
 ### RangeTileData
 
@@ -16,7 +17,7 @@ data model described below.
 |---------------|---------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `Id`          | `string`                        | The unique ID of this range builder within the list.                                                                                                       |
 | `Type`        | `string`                        | The type of this range builder. Can be `Add`, in which case tiles that match described parameters below should be added to range, or `Remove`, if removed. |
-| `RelativeTo`  | `string`                        | Relative to what tile should this data be calculated. Can be one of `cursor`, `player`, `special`.                                                         |
+| `RelativeTo`  | `string`                        | Relative to what tile should this data be calculated. Can be one of `Cursor`, `Player`, `Special`.                                                         |
 | `Rectangles`  | `List<RangeTileData_Rectangle>` | *(Optional)* The list of rectangles that should be used to calculate tiles.                                                                                |
 | `Radius`      | `List<RangeTileData_Circle>`    | *(Optional)* The list of circles that should be used to calculate tiles.                                                                                   |
 | `Lines`       | `List<RangeTileData_Line>`      | *(Optional)* The list of lines that should be used to calculate tiles.                                                                                     |
@@ -64,6 +65,14 @@ data model described below.
 |-------|--------------|-------------------------------------------------|
 | `X`   | `int`        | *(Optional)* The X coordinate. Defaults to `0`. |
 | `Y`   | `int`        | *(Optional)* The Y coordinate. Defaults to `0`. |
+
+### RangeAnimationTileData
+
+| Field        | Type         | Description                                                                                                  |
+|--------------|--------------|--------------------------------------------------------------------------------------------------------------|
+| `Id`         | `string`     | The unique ID of this range animation tile within the list.                                                  |
+| `RelativeTo` | `string`     | Relative to what tile should this animation tile be calculated. Can be one of `Cursor`, `Player`, `Special`. |
+| `Delta`      | `Coordinate` | *(Optional)* The delta to apply to this animation tile.                                                      |
 
 Example:
 
