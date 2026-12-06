@@ -9,6 +9,10 @@ public class MonsterStatusData
     public string DisplayName;
 
     public string Description;
+    
+    public string Texture;
+    
+    public int SpriteIndex;
     #nullable restore
     
     [ContentSerializer(Optional = true)]

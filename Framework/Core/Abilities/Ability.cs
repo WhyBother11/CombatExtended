@@ -39,7 +39,7 @@ public class Ability
     public Texture2D Texture { get; set; }
     
     /// <summary>
-    /// The sprite index for icon of this ability withing <see cref="Texture"/>.
+    /// The sprite index for icon of this ability within <see cref="Texture"/>.
     /// </summary>
     public int SpriteIndex { get; set; }
     

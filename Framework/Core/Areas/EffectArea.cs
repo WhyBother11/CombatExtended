@@ -57,6 +57,7 @@ public class EffectArea
     public void Start()
     {
         IsDurationEndHandled = false;
+        StartTemporaryAnimatedSprites();
         OnStarted();
     }
     
@@ -71,6 +72,11 @@ public class EffectArea
     }
     
     protected virtual void OnEnd() {}
+
+    private void StartTemporaryAnimatedSprites()
+    {
+        
+    }
 
     public static EffectArea Create(string id, Vector2? specialTile = null)
     {

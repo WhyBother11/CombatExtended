@@ -12,6 +12,10 @@ public class MonsterBuffData
 
     public string Description;
 
+    public string Texture;
+    
+    public int SpriteIndex;
+
     public float Duration;
 
     public bool IsDebuff;

@@ -10,6 +10,9 @@ public class EffectAreaData
 
     public string RangeId;
     #nullable restore
+
+    [ContentSerializer(Optional = true)]
+    public Dictionary<string, CombatTemporaryAnimatedSpriteData>? Tiles;
     
     [ContentSerializer(Optional = true)]
     public int DoEffectEverySec = 0;

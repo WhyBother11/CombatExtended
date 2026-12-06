@@ -1,5 +1,6 @@
 using CombatExtended.Framework.Data.Monsters;
 using CombatExtended.Framework.Util;
+using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
 using StardewValley.Extensions;
 using StardewValley.Monsters;
@@ -27,6 +28,16 @@ public class MonsterStatus
     /// The description for this monster status.
     /// </summary>
     public string Description { get; set; }
+    
+    /// <summary>
+    /// The texture used to draw icon for this monster buff.
+    /// </summary>
+    public Texture2D Texture;
+    
+    /// <summary>
+    /// The sprite index for icon of this monster buff within <see cref="Texture"/>.
+    /// </summary>
+    public int SpriteIndex;
     
     /// <summary>
     /// The GSQ condition to check if this monster status should be applied, if any.
@@ -81,6 +92,8 @@ public class MonsterStatus
         Id = id;
         DisplayName = data.DisplayName;
         Description = data.Description;
+        Texture = Helper.GameContent.Load<Texture2D>(data.Texture);
+        SpriteIndex = data.SpriteIndex;
         
         if (data.Attributes is not null)
             Attributes = MonsterStatusAttributes.Create(data.Attributes);
