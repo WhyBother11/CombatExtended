@@ -40,9 +40,9 @@ public class MonsterAttributes
     {
         public string DamageType { get; set; }
         
-        public float MinDamage { get; set; }
+        public string MinDamage { get; set; }
         
-        public float MaxDamage { get; set; }
+        public string MaxDamage { get; set; }
     }
     #nullable restore
 
@@ -52,7 +52,7 @@ public class MonsterAttributes
         {
             DamageType = attributesData.DamageType,
             MinDamage = attributesData.Damage,
-            MaxDamage = attributesData.MaxDamage.GetValueOrDefault(attributesData.Damage)
+            MaxDamage = attributesData.MaxDamage ?? attributesData.Damage,
         };
     }
 

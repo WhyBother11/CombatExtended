@@ -12,6 +12,7 @@ using CombatExtended.Framework.Util;
 using CombatExtended.Integrations.Compatibility;
 using StardewValley;
 using StardewValley.Monsters;
+using Utility = CombatExtended.Framework.Util.Utility;
 
 namespace CombatExtended.Framework.Core.Monsters;
 
@@ -209,6 +210,30 @@ public static class Extensions
                Math.Abs(monsterTile.Y - tile.Y) <= monster.Sprite.SpriteHeight / 16f;
     }
 
+    /// <summary>
+    /// Get list of monster's buff from <paramref name="monster"/>'s mod data, taking most values from monster buff data,
+    /// with only stack amount being actual value if the monster buff is stackable. That is, duration ticks elapsed and
+    /// other values managed directly by <see cref="Managers.MonsterBuffs.HostMonsterBuffManager"/>.
+    /// </summary>
+    /// <param name="monster"></param>
+    /// <returns></returns>
+    public static List<MonsterBuff> GetMonsterBuffs(this Monster monster)
+    {
+        if (!monster.modData.TryGetValue(MonsterBuff.MonsterModDataBuffsKey, out var buffsStr))
+            return new List<MonsterBuff>();
+        var buffsIds = buffsStr.Split(' ');
+        return buffsIds.Select(id =>
+        {
+            var buff = MonsterBuff.Create(id);
+            if (buff is StackableMonsterBuff stackableMonsterBuff && monster.modData.TryGetValue(
+                    $"{Id}_Stacks_{stackableMonsterBuff.Id}", out var stacks))
+            {
+                stackableMonsterBuff.Stacks = int.Parse(stacks);
+            }
+            return buff;
+        }).ToList();
+    }
+
     #region MonsterAttributes
     /// <summary>
     /// Apply monster buff <paramref name="attributes"/> to given <paramref name="monster"/>.
@@ -310,8 +335,9 @@ public static class Extensions
                 Log.Warn($"Unknown damage type ID: {attributesDamage.DamageType}.");
                 continue;
             }
-
-            var damageRoll = Game1.random.Next((int)attributesDamage.MinDamage, (int)attributesDamage.MaxDamage + 1);
+            Utility.GetTokenizableValues(monster, attributesDamage.MinDamage, attributesDamage.MaxDamage,
+                out var minDamage, out var maxDamage);
+            var damageRoll = Game1.random.Next(minDamage, maxDamage + 1);
             monster.currentLocation.DamageMonsterDirectly(monster, damageRoll, Game1.player, attributesDamage.DamageType,
                 DamageTypeDataAsset.DamageTypeColors[attributesDamage.DamageType]);
         }

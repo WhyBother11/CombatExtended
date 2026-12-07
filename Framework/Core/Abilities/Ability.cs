@@ -1,3 +1,4 @@
+using System.Text;
 using CombatExtended.Framework.Core.Abilities.Impl;
 using CombatExtended.Framework.Core.Areas.Ranges;
 using CombatExtended.Framework.Data.Player;
@@ -24,7 +25,7 @@ public class Ability
     public string DisplayName { get; set; }
     
     /// <summary>
-    /// The description for this ability.
+    /// The raw description for this ability from its data.
     /// </summary>
     public string Description { get; set; }
 
@@ -32,6 +33,11 @@ public class Ability
     /// The cooldown time, measured in ticks.
     /// </summary>
     public int CooldownTicks { get; set; }
+    
+    /// <summary>
+    /// The cooldown time, measured in seconds.
+    /// </summary>
+    public float CooldownSeconds { get; set; }
     
     /// <summary>
     /// The texture used to draw icon for this ability.
@@ -84,6 +90,7 @@ public class Ability
         DisplayName = data.DisplayName;
         Description = data.Description;
         CooldownTicks = data.Cooldown.ToTicks();
+        CooldownSeconds = data.Cooldown;
         Texture = Helper.GameContent.Load<Texture2D>(data.Texture);
         SpriteIndex = data.SpriteIndex;
         CooldownTicksElapsed = CooldownTicks;
@@ -145,6 +152,21 @@ public class Ability
     /// <param name="player">The player instance.</param>
     /// <param name="location">The player's location.</param>
     protected virtual void OnCooldownEnded(Farmer player, GameLocation location) {}
+
+    public string GetDescription()
+    {
+        var description = new StringBuilder(Description);
+        if (CooldownSeconds > 0)
+            description.OnNewLine(string.Format(Helper.Translation.Get("string.abilities.description.cooldown"),
+                CooldownSeconds.ToString("0.##")
+            ));
+        return AppendDescription(description).ToString();
+    }
+
+    protected virtual StringBuilder AppendDescription(StringBuilder description)
+    {
+        return description;
+    }
 
     /// <summary>
     /// Draw icon for this ability in the hotbar.

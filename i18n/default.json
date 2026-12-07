@@ -8,8 +8,8 @@
     "config.option.hotbar-key.next.toolptip": "Button(s) to select next ability in the hotbar. Will be handled only if one of 'Ability Hotbar Keys' is also pressed.",
     "config.option.use-ability-key": "Use Ability Keys",
     "config.option.use-ability-key.toolptip": "Button(s) to use currently selected ability in the hotbar, if any.",
-    "config.option.show-mi-menu-key": "Show Monster Info Menu",
-    "config.option.show-mi-menu-key.tooltip": "Button(s) to show menu with detailed information on monster stats, resistances and tags.",
+    "config.option.show-mi-menu-key": "Show Monster Info Menu Keys",
+    "config.option.show-mi-menu-key.tooltip": "Button(s) to show menu with detailed information on monster stats, damage resistances and tags.",
     // strings //
     "string.buff.armor-class.description": "+{0} Armor Class",
     /// monster info menu ///
@@ -24,6 +24,8 @@
     "string.mi-menu.stats.weight": "Weight: {0}",
     "string.mi-menu.stats.hit-miss-rate": "Hit miss rate: {0}%",
     "string.mi-menu.damage-type": "{0} Damage",
+    "string.mi-menu.monster-buffs": "Applied monster buffs: ",
+    "string.mi-menu.monster-statuses": "Applied monster statuses: ",
     /// damage types ///
     "string.damage-type.physical": "Physical",
     "string.damage-type.ice": "Ice",
@@ -68,11 +70,25 @@
     "string.tag.mummy": "Mummy",
     "string.tag.serpent": "Serpent",
     "string.tag.lava": "Lava",
-    "string.tag.magmasprite": "MagmaSprite",
+    "string.tag.magmasprite": "Magma Sprite",
     "string.tag.plant": "Plant",
     "string.tag.construct": "Construct",
     "string.tag.ranged": "Ranged",
     "string.tag.swamp": "Swamp",
     "string.tag.zombie": "Zombie",
-    "string.tag.pirate": "Pirate"
+    "string.tag.pirate": "Pirate",
+    "string.tag.elemental": "Elemental",
+    /// abilities ///
+    "string.abilities.description.cooldown": "Cooldown: {0} seconds.",
+    "string.abilities.description.duration": "Duration: {0} seconds.",
+    /// action points ///
+    "string.action-points.description.max-amount": "Maximum amount: {0}.",
+    "string.action-points.description.replenish-time": "Replenish time: {0}.",
+    /// monster buffs ///
+    "string.monster-buff.description.duration": "Duration: {0} seconds.",
+    "string.monster-buff.description.duration.indefinite": "Indefinite duration.",
+    "string.monster-buff.description.trigger": "Triggers every {0} seconds.",
+    "string.monster-buff.description.stackable.max-stacks": "Maximum amount stacks: {0}.",
+    "string.monster-buff.description.stackable.max-stacks.indefinite": "Unlimited amount of stacks.",
+    "string.monster-buff.description.stackable.independent-stacks": "Timer of every stack is counted independently."
 }

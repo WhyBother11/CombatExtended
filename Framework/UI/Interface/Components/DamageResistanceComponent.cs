@@ -70,8 +70,8 @@ public class ResistanceComponent : IComponent
 
     public void OnHover(SpriteBatch spriteBatch, int x, int y)
     {
-        var text = Game1.parseText(Resistance.GetDescription(), Game1.smallFont, DrawUtil.TooltipWidth);
-        var title = Game1.parseText(Resistance.GetDisplayName(), Game1.smallFont, DrawUtil.TooltipWidth);
+        var text = Game1.parseText(Resistance.GetDescription(), Game1.smallFont, DrawUtil.MaxTooltipWidth);
+        var title = Game1.parseText(Resistance.GetDisplayName(), Game1.smallFont, DrawUtil.MaxTooltipWidth);
         IClickableMenu.drawToolTip(spriteBatch, text, title, null);
     }
     

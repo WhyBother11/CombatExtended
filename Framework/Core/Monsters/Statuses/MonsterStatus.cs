@@ -1,9 +1,11 @@
+using System.Text;
 using CombatExtended.Framework.Data.Monsters;
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
 using StardewValley.Extensions;
 using StardewValley.Monsters;
+using Utility = CombatExtended.Framework.Util.Utility;
 
 namespace CombatExtended.Framework.Core.Monsters.Statuses;
 
@@ -30,12 +32,12 @@ public class MonsterStatus
     public string Description { get; set; }
     
     /// <summary>
-    /// The texture used to draw icon for this monster buff.
+    /// The texture used to draw icon for this monster status.
     /// </summary>
     public Texture2D Texture;
     
     /// <summary>
-    /// The sprite index for icon of this monster buff within <see cref="Texture"/>.
+    /// The sprite index for icon of this monster status within <see cref="Texture"/>.
     /// </summary>
     public int SpriteIndex;
     
@@ -45,10 +47,16 @@ public class MonsterStatus
     public string? Condition;
 
     /// <summary>
-    /// How often should effect of this monster status be triggered in ticks.
+    /// How often should effect of this monster status be triggered, measured in ticks.
     /// <remarks>0 means monster status has no additional effects.</remarks>
     /// </summary>
     public int DoEffectEveryTick { get; set; }
+    
+    /// <summary>
+    /// How often should effect of this monster status be triggered, measured in seconds.
+    /// <remarks>0 means monster status has no additional effects.</remarks>
+    /// </summary>
+    public float DoEffectEverySec { get; set; }
     
     /// <summary>
     /// The elapsed amount of ticks since last effect triggered.
@@ -103,6 +111,7 @@ public class MonsterStatus
         else EffectAttributes = MonsterStatusAttributes.CreateEmpty();
         
         DoEffectEveryTick = data.DoEffectEverySec.ToTicks();
+        DoEffectEverySec = data.DoEffectEverySec;
         DoAnimationEveryTick = data.DoAnimationEverySec.ToTicks();
         AnimationTemporaryAnimatedSprite = data.AnimationTemporaryAnimatedSprites;
         TemporaryAnimatedSprites = data.TemporaryAnimatedSprites;
@@ -149,6 +158,21 @@ public class MonsterStatus
     {
         monster.ApplyMonsterStatusAttributes(EffectAttributes);
         EffectTimesTriggered++;
+    }
+    
+    public string GetDescription()
+    {
+        var description = new StringBuilder(Description);
+        if (DoEffectEverySec > 0)
+            description.OnNewLine(string.Format(Helper.Translation.Get("string.monster-buff.description.trigger"),
+                DoEffectEverySec.ToString("0.##")
+            ));
+        return AppendDescription(description).ToString();
+    }
+    
+    protected virtual StringBuilder AppendDescription(StringBuilder description)
+    {
+        return description;
     }
     
     /// <summary>

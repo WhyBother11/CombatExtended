@@ -100,8 +100,8 @@ public class ActionPointIcons : IClickableMenu
         
         if (Hovered != -1)
         {
-            var description = Game1.parseText(_actionPoints[Hovered].Description, Game1.smallFont, 260);
-            var displayName = Game1.parseText(_actionPoints[Hovered].DisplayName, Game1.smallFont, 260);
+            var description = Game1.parseText(_actionPoints[Hovered].GetDescription(), Game1.smallFont, DrawUtil.MaxTooltipWidth);
+            var displayName = Game1.parseText(_actionPoints[Hovered].DisplayName, Game1.smallFont, DrawUtil.MaxTooltipWidth);
             drawToolTip(b, description, displayName, null);
         }
     }

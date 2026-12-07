@@ -11,6 +11,7 @@ game state query to resolve such tokens.
 - `WhyBother11.CombatExtended_BuffStacks` and `WhyBother11.CombatExtended_ActionPoints` tokenizable strings.
 - `WhyBother11.CombatExtended_DAMAGE_BY_TYPE` game state query to check dealt damage by damage type.
 - `WhyBother11.CombatExtended_HAS_EFFECT_OF_RING` game state query to check if player rings have effect of certain rings.
+- `WhyBother11.CombatExtended_MONSTER_RESISTANCE` game state query to check monster's damage resistances.
 
 ### Changed
 

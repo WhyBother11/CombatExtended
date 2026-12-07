@@ -510,17 +510,8 @@ public static class DamageFormulaPatch
     private static void GetMinAndMaxValuesForDamageModifier(Monster monster, DamageModifierData damageModifierData,
         out int minDamage, out int maxDamage)
     {
-        var item = ItemRegistry.Create("(O)168");
-        item.PackMonsterInfo(monster);
-        var context = new ContextTokenContext(Game1.player, item);
-        var minDamageStr = ContextTokenParser.Resolve(damageModifierData.MinValue, context);
-        minDamage = (int)float.Parse(TokenParser.ParseText(minDamageStr));
-        maxDamage = minDamage;
-        if (damageModifierData.MaxValue is not null)
-        {
-            var maxDamageStr = ContextTokenParser.Resolve(damageModifierData.MaxValue, context);
-            maxDamage = (int)float.Parse(TokenParser.ParseText(maxDamageStr));
-        }
+        Utility.GetTokenizableValues(monster, damageModifierData.MinValue, damageModifierData.MaxValue ?? damageModifierData.MinValue,
+            out minDamage, out maxDamage);
     }
 
     /// <summary>

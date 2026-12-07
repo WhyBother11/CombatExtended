@@ -11,6 +11,7 @@ using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.TriggersActionsGSQ.Abilities;
 using CombatExtended.Framework.TriggersActionsGSQ.MonsterBuffs;
 using CombatExtended.Framework.TriggersActionsGSQ.Projectiles;
+using CombatExtended.Framework.Util;
 using StardewValley;
 using StardewValley.Mods;
 using StardewValley.Monsters;
@@ -42,7 +43,6 @@ public static class TriggerActionGSQTokenUtils
     /// <param name="monster">The monster whose info should be handled.</param>
     public static void PackMonsterInfo(this Item item, Monster monster)
     {
-        item.modData[ModDataKeys.MonsterHealthItemKey] = monster.Health.ToString();
         item.modData[ModDataKeys.MonsterNameItemKey] = monster.Name;
         item.modData[ModDataKeys.MonsterTagsItemKey] = string.Join(' ', monster.GetTags().Select(tag => tag.Id));
         if (monster.modData.TryGetValue(MonsterBuff.MonsterModDataBuffsKey, out var monsterBuffs))
@@ -67,7 +67,6 @@ public static class TriggerActionGSQTokenUtils
         }
         item.modData[ModDataKeys.MonsterBuffStacksItemKey] = monsterBuffStacksSb.ToString();
         
-        item.modData[ModDataKeys.MonsterStunTimeItemKey] = monster.stunTime.Value.ToString();
         if (monster.modData.TryGetValue(MonsterStatus.MonsterModDataStatusesKey, out var monsterStatuses))
             item.modData[ModDataKeys.MonsterStatusesItemKey] = monsterStatuses;
         else item.modData[ModDataKeys.MonsterStatusesItemKey] = "";
@@ -77,6 +76,7 @@ public static class TriggerActionGSQTokenUtils
             var stat = MonsterStatTypeFacade.GetValue(monster, statType);
             item.modData[ModDataKeys.MonsterStatItemKeyFactory(statType)] = stat?.ToString();
         });
+        item.modData[ModDataKeys.MonsterResistancesItemKey] = monster.modData["Resistance".PrependId()];
     }
 
     /// <summary>

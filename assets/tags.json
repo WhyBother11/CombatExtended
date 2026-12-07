@@ -317,5 +317,10 @@
                 "Value": "Enduring"
             }
         ]
+    },
+    "Elemental": {
+        "Id": "Elemental",
+        "DisplayName": "[WhyBother11.CombatExtended_LocalizedMonsterTag elemental]",
+        "Priority": "1000"
     }
 }

@@ -7,7 +7,7 @@ namespace CombatExtended.Framework.UI;
 public static class DrawUtil
 {
 
-    public const int TooltipWidth = 260;
+    public const int MaxTooltipWidth = 360;
 
     #region BuffTooltipIcons
     public static int GetBuffAttributesToDrawAmount(this BuffAttributesData data)

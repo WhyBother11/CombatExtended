@@ -22,6 +22,8 @@ public class AbilityHotbar : IClickableMenu
     
     private const float HotbarHeightRatio = 0.6f;
 
+    private List<Ability> _abilities = new ();
+
     private List<AbilityComponent> _abilityComponents = new ();
     
     private int Selected { get; set; } = -1;
@@ -34,6 +36,8 @@ public class AbilityHotbar : IClickableMenu
     private int _colAmount;
     private int _rowAmount;
 
+    private bool _dirty = true;
+
     private AbilityHotbar()
     {
         xPositionOnScreen = 16;
@@ -42,22 +46,30 @@ public class AbilityHotbar : IClickableMenu
 
     public void NotifyAbilitiesUpdated()
     {
-        Hovered = -1;
         // some stability ig
         //_weaponAbilities.Sort((a1, a2) => a1.Id.CompareTo(a2.Id));
         //_farmerAbilities.Sort((a1, a2) => a1.Id.CompareTo(a2.Id));
         var abilities = new List<Ability>();
         abilities.AddRange(AbilityManager.WeaponAbilities.Values.ToList());
         abilities.AddRange(AbilityManager.FarmerAbilities.Values.ToList());
-        UpdateBounds(abilities.Count);
-        UpdateAbilityComponents(abilities);
+        _abilities = abilities;
+        _dirty = true;
+        //UpdateBounds(abilities.Count);
+        //UpdateAbilityComponents(abilities);
     }
     
     public Ability Current => _abilityComponents[Selected].Ability;
 
     public override void draw(SpriteBatch b)
     {
-        if (Game1.activeClickableMenu != null || _abilityComponents.Count <= 0) return;
+        if (Game1.activeClickableMenu != null) return;
+        if (_dirty)
+        {
+            UpdateBounds(_abilities.Count);
+            UpdateAbilityComponents(_abilities);
+            _dirty = false;
+        }
+        if (_abilityComponents.Count <= 0) return;
         foreach (var abilityComponent in _abilityComponents)
         {
             abilityComponent.Draw(b, Game1.smallFont, 0, 0);
@@ -115,7 +127,11 @@ public class AbilityHotbar : IClickableMenu
 
     private void UpdateAbilityComponents(List<Ability> updatedAbilities)
     {
-        if (updatedAbilities.Count is 0) return;
+        if (updatedAbilities.Count is 0)
+        {
+            _abilityComponents.Clear();
+            return;
+        }
         var updated = new List<AbilityComponent>();
         foreach (var (ability, index) in updatedAbilities.Select((ability, index) => (ability, index)))
         {
@@ -126,8 +142,10 @@ public class AbilityHotbar : IClickableMenu
             updated.Add(new AbilityComponent(ability, bounds, index));
         }
         _abilityComponents = updated;
-        Selected = -1;
-        Hovered = -1;
+        if (Selected >= updated.Count) 
+            Selected = -1;
+        if (Hovered >= updated.Count) 
+            Hovered = -1;
     }
 
     private void DeselectComponents(AbilityComponent? ignore = null)
@@ -188,7 +206,7 @@ public class AbilityHotbar : IClickableMenu
         public static void OnWindowResized_UpdatePosition(object? sender, WindowResizedEventArgs e)
         {
             if (!Context.IsPlayerFree) return;
-            Hotbar().UpdateBounds(Hotbar()._abilityComponents.Count);
+            Hotbar()._dirty = true;
         }
 
         public static void OnButtonPressed(object? sender, ButtonPressedEventArgs e)

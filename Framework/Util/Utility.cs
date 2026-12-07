@@ -1,9 +1,11 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection.Emit;
+using System.Text;
 using CombatExtended.Framework.Core.Buffs;
 using CombatExtended.Framework.Core.Monsters;
 using CombatExtended.Framework.Core.Monsters.Buffs;
 using CombatExtended.Framework.Data;
+using CombatExtended.Framework.TriggersActionsGSQ.Tokenizables;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using HarmonyLib;
 using Microsoft.Xna.Framework.Graphics;
@@ -12,6 +14,7 @@ using StardewModdingAPI.Utilities;
 using StardewValley;
 using StardewValley.GameData.Buffs;
 using StardewValley.Monsters;
+using StardewValley.TokenizableStrings;
 using StardewValley.Tools;
 using StardewValley.Triggers;
 
@@ -30,6 +33,8 @@ public static class Utility
     
     public const int DigitWidth = 5;
     public const int DigitHeight = 7;
+    
+    public const int Indefinite = -2;
     
     /// <summary>
     /// Find the closest monster to given <paramref name="tileFrom"/> in given <paramref name="radius"/> in tiles, ignoring <paramref name="from"/> if provided.
@@ -366,7 +371,7 @@ public static class Utility
     /// <returns><see cref="int.MaxValue"/> if <paramref name="value"/> is <c>-2</c>, otherwise it modified.</returns>
     public static int CheckIfIndefiniteAndModify<T>(this T value, Func<T, int> modify)
     {
-        return value is -2 ? int.MaxValue : modify(value);
+        return value is Indefinite ? int.MaxValue : modify(value);
     }
 
     public static void ForEachBuffAttribute(this BuffAttributesData data, Action<BuffType, float> action)
@@ -481,4 +486,32 @@ public static class Utility
             effects ?? SpriteEffects.None,
             layerDepth);
     }
+
+    public static Color? GetColor(string rgb)
+    {
+        try
+        {
+            var rgbArray = ArgUtility.SplitBySpace(rgb);
+            return new Color(
+                byte.Parse(rgbArray[0]), byte.Parse(rgbArray[1]), byte.Parse(rgbArray[2])
+            );
+        }
+        catch (Exception e) when (e is FormatException or OverflowException or IndexOutOfRangeException)
+        {
+            return null;
+        }
+    }
+
+    public static void GetTokenizableValues(Monster monster, string tokenizedMin, string tokenizedMax, out int min, out int max)
+    {
+        var item = ItemRegistry.Create("(O)168");
+        item.PackMonsterInfo(monster);
+        var context = new ContextTokenContext(Game1.player, item);
+        var minValueStr = ContextTokenParser.Resolve(tokenizedMin, context);
+        min = (int)float.Parse(TokenParser.ParseText(minValueStr));
+        var maxValueStr = ContextTokenParser.Resolve(tokenizedMax, context);
+        max = (int)float.Parse(TokenParser.ParseText(maxValueStr));
+    }
+
+    public static StringBuilder OnNewLine(this StringBuilder sb, string text) => sb.AppendLine().Append(text);
 }

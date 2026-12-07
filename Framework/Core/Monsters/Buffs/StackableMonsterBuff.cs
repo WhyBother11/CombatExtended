@@ -1,3 +1,4 @@
+using System.Text;
 using CombatExtended.Framework.Data.Monsters;
 using CombatExtended.Framework.Util;
 using StardewValley.Monsters;
@@ -15,12 +16,12 @@ public class StackableMonsterBuff : MonsterBuff
     /// <summary>
     /// The current amount of this monster buff's stacks.
     /// </summary>
-    public int Stacks { get; private set; }
+    public int Stacks { get; set; }
     
     /// <summary>
     /// The maximum possible amount of this monster buff's stacks.
     /// </summary>
-    public int MaxStacks { get; private set; }
+    public int MaxStacks { get; set; }
     
     /// <summary>
     /// The buff attributes to apply to affected monster for every additional stack (that is, not the first one).
@@ -32,6 +33,8 @@ public class StackableMonsterBuff : MonsterBuff
     /// this monster buff's effect is triggered.
     /// </summary>
     public MonsterBuffAttributes EffectsPerStack { get; set; }
+
+    private int _maxStacksPure;
 
     protected StackableMonsterBuff(string id, MonsterBuffData data) : base(id, data)
     {
@@ -45,6 +48,7 @@ public class StackableMonsterBuff : MonsterBuff
 
         var stackableData = data.StackableData;
         MaxStacks = stackableData.MaxStacks.CheckIfIndefiniteAndModify(v => v);
+        _maxStacksPure = MaxStacks;
         AttributesPerStack = stackableData.AttributesPerStack is not null
             ? MonsterBuffAttributes.Create(stackableData.AttributesPerStack) : MonsterBuffAttributes.CreateEmpty();
         EffectsPerStack = stackableData.EffectsPerStack is not null
@@ -71,6 +75,19 @@ public class StackableMonsterBuff : MonsterBuff
         if (Stacks != MaxStacks) 
             UpdateMonsterBuffAttributesForExtraStacks(monster, 1);
         OnStackApplied(monster);
+    }
+
+    protected override StringBuilder AppendDescription(StringBuilder description)
+    {
+        if (_maxStacksPure > 0)
+            description.OnNewLine(string.Format(
+                Helper.Translation.Get("string.monster-buff.description.stackable.max-stacks"), 
+                DurationTicks.ToString("0.##")
+            ));
+        if (_maxStacksPure is Utility.Indefinite)
+            description.OnNewLine(
+                Helper.Translation.Get("string.monster-buff.description.stackable.max-stacks.indefinite"));
+        return description;
     }
 
     protected override void AddBuffToMonster(Monster monster)
@@ -146,8 +163,9 @@ public class StackableMonsterBuff : MonsterBuff
             Damages = attributes.Damages.Select(damage => new MonsterAttributes.DamageData
             {
                 DamageType = damage.DamageType,
-                MinDamage = damage.MinDamage * effectiveStacks,
-                MaxDamage = damage.MaxDamage * effectiveStacks
+                // yeah...
+                MinDamage = $"<Query {damage.MinDamage} Mul {effectiveStacks}>",
+                MaxDamage = $"<Query {damage.MaxDamage} Mul {effectiveStacks}>"
             }).ToList(),
             Resistances = attributes.Resistances.Select(resistance => new MonsterAttributes.ResistanceData
             {

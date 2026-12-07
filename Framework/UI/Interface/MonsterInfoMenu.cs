@@ -1,7 +1,9 @@
 using System.Diagnostics.CodeAnalysis;
 using CombatExtended.Framework.Core.Damage;
 using CombatExtended.Framework.Core.Monsters;
+using CombatExtended.Framework.Core.Monsters.Buffs;
 using CombatExtended.Framework.Core.Monsters.Stats;
+using CombatExtended.Framework.Core.Monsters.Statuses;
 using CombatExtended.Framework.Data.Damage;
 using CombatExtended.Framework.UI.Interface.Components;
 using CombatExtended.Framework.Util;
@@ -29,6 +31,9 @@ public class MonsterInfoMenu : IClickableMenu
     private int MonsterArmourClass { get; }
     private float MonsterWeight { get; }
     private float MonsterHitMissRate { get; }
+    
+    private List<MonsterBuff> MonsterBuffs { get; }
+    private List<MonsterStatus> MonsterStatuses { get; }
 
     private CombinedResistance Resistance { get; }
     private List<(string, DamageTypeData)> SortedDamageTypes { get; }
@@ -39,8 +44,11 @@ public class MonsterInfoMenu : IClickableMenu
     private int ContentHeight { get; set; }
 
     private bool _resistancesDirty = true;
+    private bool _monsterBuffsAndStatusesDirty = true;
 
     private readonly List<DamageResistanceComponent> _damageResistanceComponents = new ();
+    private readonly List<MonsterBuffComponent> _monsterBuffComponents = new ();
+    private readonly List<MonsterStatusComponent> _monsterStatusComponents = new ();
     
     private int _hoverPositionX;
     private int _hoverPositionY;
@@ -51,6 +59,10 @@ public class MonsterInfoMenu : IClickableMenu
         MonsterArmourClass = monster.GetArmourClass();
         MonsterWeight = monster.GetWeight();
         MonsterHitMissRate = monster.GetHitMissRate();
+        MonsterBuffs = monster.GetMonsterBuffs();
+        MonsterStatuses = monster.modData.TryGetValue(MonsterStatus.MonsterModDataStatusesKey, out var statusesStr)
+            ? statusesStr.Split(' ').Select(MonsterStatus.Create).ToList()
+            : new List<MonsterStatus>();
         Resistance = monster.GetResistances();
         SortedDamageTypes =
             DamageTypeDataAsset.Data
@@ -91,9 +103,9 @@ public class MonsterInfoMenu : IClickableMenu
                 new RasterizerState { ScissorTestEnable = true });
             Scroll = Math.Max(0, Scroll);
             Scroll = Math.Min(Math.Max(0, ContentHeight - MenuHeight), Scroll);
-            var spriteSectionHeight = DrawMonsterSpriteSection(contentBatch, font, xOffset, yOffset, 300);
+            var spriteSectionHeight = DrawLeftSection(contentBatch, font, xOffset, yOffset - Scroll, 300);
             xOffset += 324;
-            var statSectionHeight = DrawMonsterStatsSection(contentBatch, font, xOffset, yOffset, MenuWidth - 348);
+            var statSectionHeight = DrawRightSection(contentBatch, font, xOffset, yOffset - Scroll, MenuWidth - 348);
             ContentHeight = Math.Max(statSectionHeight + 60, spriteSectionHeight + 60);
             contentBatch.End();
         }
@@ -105,11 +117,9 @@ public class MonsterInfoMenu : IClickableMenu
         {
             device.ScissorRectangle = prevScissorRectangle;
         }
-        // the components were moved -Scroll by y, so +Scroll is used to get positions used for component bounds to check
-        // if mouse position is within component
-        if (_hoverPositionX is not -1 && TryFindComponent(_hoverPositionX, _hoverPositionY + Scroll, out var component))
+        if (_hoverPositionX is not -1 && TryFindComponent(_hoverPositionX, _hoverPositionY, out var component))
         {
-            component.OnHover(b, _hoverPositionX, _hoverPositionY + Scroll);
+            component.OnHover(b, _hoverPositionX, _hoverPositionY);
         }
         drawMouse(b);
     }
@@ -140,10 +150,25 @@ public class MonsterInfoMenu : IClickableMenu
         }
     }
 
-    private int DrawMonsterStatsSection(SpriteBatch b, SpriteFont font, int xOffset, int yOffset, int maxWidth)
+    public void MarkDirty()
+    {
+        _resistancesDirty = true;
+        _monsterBuffsAndStatusesDirty = true;
+    }
+
+    /// <summary>
+    /// Draw menu section with monster stats and currently applied monster buffs and statuses on it.
+    /// </summary>
+    /// <param name="b">See <see cref="SpriteBatch"/>.</param>
+    /// <param name="font">See <see cref="SpriteFont"/>.</param>
+    /// <param name="xOffset">The screen X offset for this section to use when drawing.</param>
+    /// <param name="yOffset">The screen Y offset for this section to use when drawing.</param>
+    /// <param name="maxWidth">The width of this section.</param>
+    /// <returns>The height of this section.</returns>
+    private int DrawRightSection(SpriteBatch b, SpriteFont font, int xOffset, int yOffset, int maxWidth)
     {
         var x = xOffset;
-        var y = yOffset - Scroll;
+        var y = yOffset;
         var index = 0;
         const int horizontalOffset = 12;
         const int verticalOffset = 8;
@@ -178,10 +203,82 @@ public class MonsterInfoMenu : IClickableMenu
             y += (int)textHeight + 2 * verticalOffset;
             index++;
         });
+        DrawMonsterBuffsAndStatuses(b, font, ref x, ref y, maxWidth);
         return y - yOffset;
     }
 
-    private int DrawMonsterSpriteSection(SpriteBatch b, SpriteFont font, int xOffset, int yOffset, int maxWidth)
+    private void DrawMonsterBuffsAndStatuses(SpriteBatch b, SpriteFont font, ref int x, ref int y, int maxWidth)
+    {
+        var localY = y;
+        if (_monsterBuffsAndStatusesDirty)
+        {
+            _monsterBuffComponents.Clear();
+            foreach (var monsterBuff in MonsterBuffs)
+            {
+                var displayName = Game1.parseText(monsterBuff.DisplayName, font, maxWidth - 32 - 16);
+                var componentHeight = Math.Max(64, (int)font.MeasureString(displayName).Y);
+                var bounds = new Rectangle(x, localY, maxWidth, componentHeight + 4);
+                localY += bounds.Height;
+                _monsterBuffComponents.Add(new MonsterBuffComponent(bounds, monsterBuff));
+            }
+        }
+        if (_monsterBuffComponents.Any())
+        {
+            var text = Helper.Translation.Get("string.mi-menu.monster-buffs");
+            var textHeight = (int)font.MeasureString(text).Y;
+            SUtility.drawTextWithShadow(b, text, font, new Vector2(x, y + 4), Game1.textColor);
+            y += 8 + textHeight;
+            if (_monsterBuffsAndStatusesDirty)
+            {
+                foreach (var monsterBuffComponent in _monsterBuffComponents)
+                {
+                    monsterBuffComponent.Bounds = new Rectangle(monsterBuffComponent.Bounds.X, monsterBuffComponent.Bounds.Y + 8 + textHeight, 
+                        monsterBuffComponent.Bounds.Width, monsterBuffComponent.Bounds.Height);
+                }
+            }
+        }
+        foreach (var monsterBuffComponent in _monsterBuffComponents)
+        {
+            monsterBuffComponent.Draw(b, font, 0, 0);
+            y += monsterBuffComponent.Bounds.Height;
+        }
+        
+        if (_monsterBuffsAndStatusesDirty)
+        {
+            _monsterStatusComponents.Clear();
+            foreach (var monsterStatus in MonsterStatuses)
+            {
+                var displayName = Game1.parseText(monsterStatus.DisplayName, font, maxWidth - 32 - 16);
+                var componentHeight = Math.Max(64, (int)font.MeasureString(displayName).Y);
+                var bounds = new Rectangle(x, localY, maxWidth, componentHeight + 4);
+                localY += bounds.Height;
+                _monsterStatusComponents.Add(new MonsterStatusComponent(bounds, monsterStatus));
+            }
+            _monsterBuffsAndStatusesDirty = false;
+        }
+        if (_monsterStatusComponents.Any())
+        {
+            var text = Helper.Translation.Get("string.mi-menu.monster-statuses");
+            var textHeight = (int)font.MeasureString(text).Y;
+            SUtility.drawTextWithShadow(b, text, font, new Vector2(x, y + 4), Game1.textColor);
+            y += 8 + textHeight;
+        }
+        foreach (var monsterBuffComponent in _monsterBuffComponents)
+        {
+            monsterBuffComponent.Draw(b, font, 0, 0);
+        }
+    }
+
+    /// <summary>
+    /// Draw menu section with monster sprite, damage resistances and monster's tags.
+    /// </summary>
+    /// <param name="b">See <see cref="SpriteBatch"/>.</param>
+    /// <param name="font">See <see cref="SpriteFont"/>.</param>
+    /// <param name="xOffset">The screen X offset for this section to use when drawing.</param>
+    /// <param name="yOffset">The screen Y offset for this section to use when drawing.</param>
+    /// <param name="maxWidth">The width of this section.</param>
+    /// <returns>The height of this section.</returns>
+    private int DrawLeftSection(SpriteBatch b, SpriteFont font, int xOffset, int yOffset, int maxWidth)
     {
         var x = xOffset;
         var y = yOffset;
@@ -189,22 +286,22 @@ public class MonsterInfoMenu : IClickableMenu
         x += localOffset;
         y += localOffset;
         var spritePosition = new Vector2(
-            x + (maxWidth - 2 * localOffset) / 2f - Monster.Sprite.SpriteWidth * 3, y - Scroll
+            x + (maxWidth - 2 * localOffset) / 2f - Monster.Sprite.SpriteWidth * 3, y
         );
         Monster.Sprite.draw(b, spritePosition, 1, 0, 0, Color.White, scale: 6f);
         y += Monster.Sprite.SpriteHeight * 6 + 16;
         var name = Game1.parseText(Monster.GetNameFromTexture(), font, maxWidth * 4 / 5);
         var (nameWidth, nameHeight) = font.MeasureString(name);
-        SUtility.drawTextWithShadow(b, name, font, new Vector2(x + (maxWidth - 2 * localOffset) / 2f - nameWidth / 2, y - Scroll), 
+        SUtility.drawTextWithShadow(b, name, font, new Vector2(x + (maxWidth - 2 * localOffset) / 2f - nameWidth / 2, y), 
             Game1.textColor);
         y += (int)(nameHeight + 16);
         DrawResistances(b, font, ref x, ref y, maxWidth);
         var tags = Game1.parseText(TagsStr, font, maxWidth * 4 / 5);
         var (tagsWidth, tagsHeight) = font.MeasureString(tags);
-        SUtility.drawTextWithShadow(b, tags, font, new Vector2(x + (maxWidth - 2 * localOffset) / 2f - tagsWidth / 2, y - Scroll),
+        SUtility.drawTextWithShadow(b, tags, font, new Vector2(x + (maxWidth - 2 * localOffset) / 2f - tagsWidth / 2, y),
             Game1.textColor);
         y += (int)(tagsHeight + 16);
-        DrawMonsterSpriteSubsectionTextureBox(b, xOffset, yOffset, maxWidth, y - yOffset + localOffset);
+        DrawMonsterSpriteSubsectionTextureBox(b, xOffset, yOffset, maxWidth, y - yOffset + localOffset + Scroll);
         return y - yOffset;
     }
 
@@ -213,6 +310,7 @@ public class MonsterInfoMenu : IClickableMenu
         var localY = y;
         if (_resistancesDirty)
         {
+            _damageResistanceComponents.Clear();
             var componentHeight = (int)Math.Max(font.MeasureString("TT").Y, 48f);
             foreach (var t in SortedDamageTypes)
             {
@@ -226,7 +324,7 @@ public class MonsterInfoMenu : IClickableMenu
         }
         foreach (var component in _damageResistanceComponents)
         {
-            component.Draw(b, font, 0, -Scroll);
+            component.Draw(b, font, 0, 0);
             y += component.Bounds.Height;
         }
     }
@@ -281,6 +379,22 @@ public class MonsterInfoMenu : IClickableMenu
                 return true;
             }
         }
+        foreach (var monsterBuffComponent in _monsterBuffComponents)
+        {
+            if (monsterBuffComponent.Contains(x, y))
+            {
+                component = monsterBuffComponent;
+                return true;
+            }
+        }
+        foreach (var monsterStatusComponent in _monsterStatusComponents)
+        {
+            if (monsterStatusComponent.Contains(x, y))
+            {
+                component = monsterStatusComponent;
+                return true;
+            }
+        }
         component = null;
         return false;
     }
@@ -320,6 +434,7 @@ public class MonsterInfoMenu : IClickableMenu
         {
             if (Game1.activeClickableMenu is not MonsterInfoMenu monsterInfoMenu) return;
             monsterInfoMenu.Scroll -= e.Delta;
+            monsterInfoMenu.MarkDirty();
         }
 
         public static void OnCursorMoved(object? sender, CursorMovedEventArgs e)

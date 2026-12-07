@@ -7,7 +7,7 @@
         "SpriteIndex": 0
     },
     "Ice": {
-        "DisplayName": "[WhyBother.CombatExtended_LocalizedDamageType ice]",
+        "DisplayName": "[WhyBother11.CombatExtended_LocalizedDamageType ice]",
         "Color": "0 230 255",
         "Texture": "Mods/WhyBother11.CombatExtended/DamageTypeTexture",
         "SpriteIndex": 1

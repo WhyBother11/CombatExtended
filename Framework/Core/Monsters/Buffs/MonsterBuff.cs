@@ -1,3 +1,4 @@
+using System.Text;
 using CombatExtended.Framework.Core.Misc.Animations;
 using CombatExtended.Framework.Data.Effects;
 using CombatExtended.Framework.Data.Monsters;
@@ -6,6 +7,7 @@ using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
 using StardewValley.Extensions;
 using StardewValley.Monsters;
+using Utility = CombatExtended.Framework.Util.Utility;
 
 namespace CombatExtended.Framework.Core.Monsters.Buffs;
 
@@ -48,6 +50,11 @@ public class MonsterBuff
     public int DurationTicks { get; set; }
     
     /// <summary>
+    /// The duration time, measured in seconds.
+    /// </summary>
+    public float DurationSeconds { get; set; }
+    
+    /// <summary>
     /// Whether this monster buff should be considered a debuff.
     /// </summary>
     public bool IsDebuff { get; set; }
@@ -62,6 +69,12 @@ public class MonsterBuff
     /// <remarks>0 means monster buff has no additional effects.</remarks>
     /// </summary>
     public int DoEffectEveryTick { get; set; }
+    
+    /// <summary>
+    /// How often should monster buff's effect be triggered, measured in ticks.
+    /// <remarks>0 means monster buff has no additional effects.</remarks>
+    /// </summary>
+    public float DoEffectEverySec { get; set; }
     
     /// <summary>
     /// The elapsed amount of ticks since last effect triggered.
@@ -125,6 +138,7 @@ public class MonsterBuff
         DisplayName = data.DisplayName;
         Description = data.Description;
         DurationTicks = data.Duration.CheckIfIndefiniteAndModify(v => v.ToTicks());
+        DurationSeconds = data.Duration;
         Texture = Helper.GameContent.Load<Texture2D>(data.Texture);
         SpriteIndex = data.SpriteIndex;
         IsDebuff = data.IsDebuff;
@@ -135,6 +149,7 @@ public class MonsterBuff
             ? MonsterBuffAttributes.Create(data.Effects) : MonsterBuffAttributes.CreateEmpty();
         
         DoEffectEveryTick = data.DoEffectEverySec.ToTicks();
+        DoEffectEverySec = data.DoEffectEverySec;
         DoAnimationEveryTick = data.DoAnimationEverySec.ToTicks();
         AnimationTemporaryAnimatedSprite = data.AnimationTemporaryAnimatedSprites;
         TemporaryAnimatedSprites = data.TemporaryAnimatedSprites;
@@ -241,6 +256,27 @@ public class MonsterBuff
         {
             location.temporarySprites.Remove(temporaryAnimatedSprite);
         }
+    }
+
+    public string GetDescription()
+    {
+        var description = new StringBuilder(Description);
+        if (DurationSeconds > 0)
+            description.OnNewLine(string.Format(Helper.Translation.Get("string.monster-buff.description.duration"),
+                DurationSeconds.ToString("0.##")
+            ));
+        if (DurationSeconds is Utility.Indefinite)
+            description.OnNewLine(Helper.Translation.Get("string.monster-buff.description.duration.indefinite"));
+        if (DoEffectEverySec > 0)
+            description.OnNewLine(string.Format(Helper.Translation.Get("string.monster-buff.description.trigger"),
+                DoEffectEverySec.ToString("0.##")
+            ));
+        return AppendDescription(description).ToString();
+    }
+    
+    protected virtual StringBuilder AppendDescription(StringBuilder description)
+    {
+        return description;
     }
 
     /// <summary>

@@ -1,3 +1,4 @@
+using System.Text;
 using CombatExtended.Framework.Data.Monsters;
 using StardewValley.Monsters;
 
@@ -36,6 +37,13 @@ public class IndependentlyStackableMonsterBuff : StackableMonsterBuff
     {
         if (Stacks == MaxStacks) StackTimers.RemoveFirst();
         StackTimers.AddLast(DurationTicks);
+    }
+
+    protected override StringBuilder AppendDescription(StringBuilder description)
+    {
+        return description
+            .Append(' ')
+            .Append(Helper.Translation.Get("string.monster-buff.description.stackable.independent-stacks"));
     }
 
     public new static IndependentlyStackableMonsterBuff Create(string id, MonsterBuffData data)

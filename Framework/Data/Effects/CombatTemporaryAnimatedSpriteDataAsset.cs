@@ -33,6 +33,9 @@ public class CombatTemporaryAnimatedSpriteData
     public int Loops;
     
     [ContentSerializer(Optional = true)]
+    public string? Color;
+    
+    [ContentSerializer(Optional = true)]
     public bool Flicker;
     
     [ContentSerializer(Optional = true)]

@@ -170,8 +170,8 @@ it should be present at least one time. `int` type arguments are prefixed with `
 
 Format: `WhyBother11.CombatExtended_DamageMonster <DamageTypeId> <#Min> [#Max] [RangeId]*`
 
-Used to deal damage to monster. `DamageTypeId` corresponds to the damage type. `Min` and `Max` (defaults to `Min`) specify
-minimum and maximum amount of damage respectively. `RangeId` specifies [range](https://github.com/WhyBother11/CombatExtended/blob/master/docs/ranges.md)
+Used to deal damage to monster. `DamageTypeId` corresponds to the type of damage to be dealt. `Min` and `Max` (defaults to `Min`)
+specify minimum and maximum amount of damage, respectively. `RangeId` specifies [range](https://github.com/WhyBother11/CombatExtended/blob/master/docs/ranges.md)
 in which monsters should be damaged.
 
 If this action is used in `Monster context`, `RangeId` may be omitted, in which case damage is dealt only to context monster.
@@ -199,9 +199,9 @@ and `Max` inclusively, `false` otherwise.
 
 ### `WhyBother11.CombatExtended_DAMAGE_BY_TYPE`
 
-Format: `WhyBother11.CombatExtended_DAMAGE_BY_TYPE <DamageType> <#Min> [#Max]`
+Format: `WhyBother11.CombatExtended_DAMAGE_BY_TYPE <DamageTypeId> <#Min> [#Max]`
 
-Can be used only in `Damage context`. Used to check damage dealt to monster with type specified by `DamageType`. `Min` and
+Can be used only in `Damage context`. Used to check damage dealt to monster with type specified by `DamageTypeId`. `Min` and
 `Max` (defaults to `int` max value) specify minimum and maximum amount of possible damage. Query returns `true` if damage
 value of specified damage type is between `Min` and `Max` inclusively, `false` otherwise.
 
@@ -223,8 +223,8 @@ to the monster.
 
 ### `DamageByType`
 
-Format: `DamageByType <DamageType>`
+Format: `DamageByType <DamageTypeId>`
 
 Can be used only in `Damage context`. This context token will substitute in the value of damage amount of given type, as
-specified by `DamageType`, that was dealt to the monster. If damage with given type was not dealt, token will substitute
+specified by `DamageTypeId`, that was dealt to the monster. If damage with given type was not dealt, token will substitute
 in `0`.

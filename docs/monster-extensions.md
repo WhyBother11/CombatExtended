@@ -121,6 +121,17 @@ of `[0, 1]`, `StunTime` is in milliseconds.
 Query will return `true` if mentioned special cases are fulfilled or if monster stat value is between `Min` and `Max` in
 non-special cases, `false` otherwise.
 
+### `WhyBother11.CombatExtended_MONSTER_RESISTANCE`
+
+Format: `WhyBother11.CombatExtended_MONSTER_RESISTANCE <DamageTypeId> <MinResistance> [MaxResistance]`
+
+Can be used only in `Monster context`. Used to check damage resistance of context monster. `DamageTypeId` corresponds to
+the [damage type](https://github.com/WhyBother11/CombatExtended/blob/master/docs/damage.md#damage-types) to which monster's
+resistance should be checked. `MinResistance` and `MaxResistance` (defaults to `MinResistance`) specify minimum and maximum
+value of resistances to check (the order from highest to lowest is `Immune`, `Resistant`, `Enduring`, `Normal`, `Sensitive` 
+and `Vulnerable`). Query returns `true` if monster's resistance to given `DamageTypeId` is between `MinResistance` and
+`MaxResistance`, `false` otherwise.
+
 ### `WhyBother11.CombatExtended_MONSTER_HAS_TAG`
 
 Format: `WhyBother11.CombatExtended_MONSTER_HAS_TAG <TagId>+`

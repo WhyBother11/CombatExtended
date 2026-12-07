@@ -1,3 +1,4 @@
+using System.Text;
 using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Graphics;
@@ -35,7 +36,12 @@ public class ActionPoint
     /// <summary>
     /// The time for one action point to be replenished, measured in ticks.
     /// </summary>
-    public int ReplenishTimeTicks { get; private set; }
+    public int ReplenishTimeTicks { get; set; }
+    
+    /// <summary>
+    /// The time for one action point to be replenished, measured in seconds.
+    /// </summary>
+    public float ReplenishTimeSeconds { get; set; }
     
     /// <summary>
     /// The texture used to draw icon for this action point.
@@ -60,6 +66,7 @@ public class ActionPoint
         MaxAmount = data.MaxAmount;
         CurrentAmount = MaxAmount;
         ReplenishTimeTicks = data.ReplenishTime.ToTicks();
+        ReplenishTimeSeconds = data.ReplenishTime;
         Texture = Helper.GameContent.Load<Texture2D>(data.Texture);
         SpriteIndex = data.SpriteIndex;
     }
@@ -68,7 +75,7 @@ public class ActionPoint
     /// Replenish <paramref name="amount"/> number of points, resetting <see cref="ReplenishTicksElapsed"/> as well.
     /// </summary>
     /// <param name="amount">The number of points to replenish.</param>
-    public void Replenish(int amount = 1)
+    public virtual void Replenish(int amount = 1)
     {
         ReplenishTicksElapsed = 0;
         Add(amount);
@@ -78,7 +85,7 @@ public class ActionPoint
     /// Add <paramref name="amount"/> number of points directly, capping at <see cref="MaxAmount"/>.
     /// </summary>
     /// <param name="amount">The number of points to add.</param>
-    public void Add(int amount = 1)
+    public virtual void Add(int amount = 1)
     {
         if (CurrentAmount >= MaxAmount) return;
         CurrentAmount = Math.Min(CurrentAmount + amount, MaxAmount);
@@ -87,13 +94,31 @@ public class ActionPoint
     /// <summary>
     /// Spend <paramref name="amount"/> number of action points if available, or all of them otherwise.
     /// </summary>
-    public void Spend(int amount = 1)
+    public virtual void Spend(int amount = 1)
     {
         if (CurrentAmount <= 0) return;
         CurrentAmount = Math.Max(CurrentAmount - amount, 0);
     }
 
-    public void DrawInHotbar(SpriteBatch spriteBatch, int x, int y)
+    public virtual string GetDescription()
+    {
+        var description = new StringBuilder(Description);
+        description.OnNewLine(string.Format(Helper.Translation.Get("string.action-points.description.max-amount"),
+            MaxAmount.ToString()
+        ));
+        if (ReplenishTimeSeconds > 0)
+            description.OnNewLine(string.Format(Helper.Translation.Get("string.action-points.description.replenish-time"),
+                ReplenishTimeSeconds.ToString("#.00")
+            ));
+        return AppendDescription(description).ToString();
+    }
+    
+    protected virtual StringBuilder AppendDescription(StringBuilder description)
+    {
+        return description;
+    }
+
+    public virtual void DrawInHotbar(SpriteBatch spriteBatch, int x, int y)
     {
         const int size = 16;
         const int scale = 4;

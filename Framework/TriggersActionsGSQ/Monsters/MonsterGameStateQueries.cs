@@ -1,3 +1,5 @@
+using System.Text.Json;
+using CombatExtended.Framework.Core.Damage;
 using CombatExtended.Framework.Core.Monsters.Stats;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using static CombatExtended.Framework.TriggersActionsGSQ.Util.TriggerActionGSQTokenUtils;
@@ -35,6 +37,29 @@ public static class MonsterGameStateQueries
             statType is MonsterStatType.HitMissRate or MonsterStatType.MissChance or MonsterStatType.StunTime)
             return monsterStat > 0;
         return monsterStat >= minValue && monsterStat <= maxValue;
+    }
+    
+    [GSQ]
+    private static bool MONSTER_RESISTANCE(string[] query, GameStateQueryContext context)
+    {
+        if (!ArgUtility.TryGet(query, 1, out var damageType, out var error) ||
+            !ArgUtility.TryGet(query, 2, out var resistanceMinStr, out error) ||
+            !RequireContextModData(context.TargetItem?.modData, ModDataKeys.MonsterResistancesItemKey, out var resistances,
+                "Monster", out error))
+            return GameStateQuery.Helpers.ErrorResult(query, error);
+        if (!Enum.TryParse<Resistance>(resistanceMinStr, out var minResistance))
+            return GameStateQuery.Helpers.ErrorResult(query, $"Cannot parse min resistance: {minResistance}.");
+        ArgUtility.TryGetOptional(query, 3, out var resistanceMaxStr, out _, resistanceMinStr);
+        if (!Enum.TryParse<Resistance>(resistanceMaxStr, out var maxResistance))
+        {
+            Log.Warn($"Cannot parse max resistance: {resistanceMaxStr}, defaulting to min resistance.");
+            maxResistance = minResistance;
+        }
+        var dict = JsonSerializer.Deserialize<Dictionary<string, int>>(resistances) 
+                   ?? new Dictionary<string, int>();
+        var monsterResistance = dict.GetValueOrDefault(damageType, 0);
+        if (monsterResistance >= 1000) monsterResistance = 998;
+        return monsterResistance >= minResistance.GetCode() && monsterResistance <= maxResistance.GetCode();
     }
 
     /// <summary>

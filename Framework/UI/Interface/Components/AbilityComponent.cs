@@ -39,8 +39,8 @@ public class AbilityComponent : IComponent
 
     public void OnHover(SpriteBatch spriteBatch, int x, int y)
     {
-        var description = Game1.parseText(Ability.Description, Game1.smallFont, DrawUtil.TooltipWidth);
-        var displayName = Game1.parseText(Ability.DisplayName, Game1.smallFont, DrawUtil.TooltipWidth);
+        var description = Game1.parseText(Ability.GetDescription(), Game1.smallFont, DrawUtil.MaxTooltipWidth);
+        var displayName = Game1.parseText(Ability.DisplayName, Game1.smallFont, DrawUtil.MaxTooltipWidth);
         IClickableMenu.drawToolTip(spriteBatch, description, displayName, null);
     }
     

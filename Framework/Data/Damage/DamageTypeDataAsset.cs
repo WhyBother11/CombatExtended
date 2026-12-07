@@ -1,7 +1,7 @@
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI.Events;
-using StardewValley;
+using Utility = CombatExtended.Framework.Util.Utility;
 
 namespace CombatExtended.Framework.Data.Damage;
 
@@ -70,17 +70,9 @@ public class DamageTypeDataAsset : DataAsset<DamageTypeData>
         Color? color = null;
         if (!data.Color.StartsWith("-1"))
         {
-            try
-            {
-                var rgb = ArgUtility.SplitBySpace(data.Color);
-                color = new Color(
-                    int.Parse(rgb[0]), int.Parse(rgb[1]), int.Parse(rgb[2])
-                );
-            }
-            catch (Exception e) when (e is FormatException or OverflowException or IndexOutOfRangeException)
-            {
+            color = Utility.GetColor(data.Color);
+            if (color is null)
                 Log.Warn($"Cannot parse color data for damage type {data.DisplayName}, defaulting to physical damage color.");
-            }
         }
         return color ?? new Color(byte.MaxValue, 130, 0);
     }

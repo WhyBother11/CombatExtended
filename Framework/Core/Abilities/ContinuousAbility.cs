@@ -1,3 +1,4 @@
+using System.Text;
 using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Graphics;
@@ -17,6 +18,11 @@ public class ContinuousAbility : Ability
     /// The duration time, measured in ticks.
     /// </summary>
     public int DurationTicks { get; set; }
+    
+    /// <summary>
+    /// The duration time, measured in seconds.
+    /// </summary>
+    public float DurationSeconds { get; set; }
 
     /// <summary>
     /// How often should ability's effect be triggered, measured in ticks.
@@ -78,6 +84,7 @@ public class ContinuousAbility : Ability
             return;
         }
         DurationTicks = data.ContinuousAbilityData.Duration.ToTicks();
+        DurationSeconds = data.ContinuousAbilityData.Duration;
         EffectAttachedToWeapon = data.ContinuousAbilityData.AttachedToWeapon;
         DoEffectEveryTick = data.ContinuousAbilityData.DoEffectEverySec.ToTicks();
         DurationTicksElapsed = DurationTicks;
@@ -119,6 +126,15 @@ public class ContinuousAbility : Ability
     /// <param name="player"></param>
     /// <param name="location"></param>
     public virtual void OnDurationEnd(Farmer player, GameLocation location) {}
+
+    protected override StringBuilder AppendDescription(StringBuilder description)
+    {
+        if (DurationSeconds > 0)
+            description.OnNewLine(string.Format(Helper.Translation.Get("string.abilities.description.duration"),
+                DurationSeconds.ToString("0.##")
+            ));
+        return description;
+    }
 
     public override void DrawOverlay(SpriteBatch spriteBatch, int x, int y, Color? color = null, float partToFill = -1)
     {

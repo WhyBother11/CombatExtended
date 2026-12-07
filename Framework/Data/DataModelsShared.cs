@@ -59,11 +59,11 @@ public class MonsterAttributesData
         
         public string DamageType;
 
-        public float Damage;
+        public string Damage;
         #nullable restore
 
         [ContentSerializer(Optional = true)] 
-        public float? MaxDamage;
+        public string? MaxDamage;
     }
 }
 
