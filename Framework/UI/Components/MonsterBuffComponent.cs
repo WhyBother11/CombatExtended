@@ -4,7 +4,7 @@ using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
 using StardewValley.Menus;
 
-namespace CombatExtended.Framework.UI.Interface.Components;
+namespace CombatExtended.Framework.UI.Components;
 
 public class MonsterBuffComponent : IComponent
 {

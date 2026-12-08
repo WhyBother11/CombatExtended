@@ -5,7 +5,7 @@ using StardewValley;
 using StardewValley.Menus;
 using Utility = CombatExtended.Framework.Util.Utility;
 
-namespace CombatExtended.Framework.UI.Interface.Components;
+namespace CombatExtended.Framework.UI.Components;
 
 public class AbilityComponent : IComponent
 {

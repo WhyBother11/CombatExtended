@@ -89,7 +89,7 @@
         "ExtraWeight": 2
     },
     "Squid Kid": {
-        "Tags": "Ranged"
+        "Tags": "Ranged Animal"
     },
     "Skeleton Warrior": {
         "Tags": "Undead Skeleton Ranged",
@@ -146,13 +146,13 @@
         "ExtraWeight": 3
     },
     "Magma Sprite": {
-        "Tags": "Flying MagmaSprite"
+        "Tags": "Flying MagmaSprite Elemental"
     },
     "Magma Duggy": {
         "Tags": ""
     },
     "Magma Sparker": {
-        "Tags": "Flying MagmaSprite"
+        "Tags": "Flying MagmaSprite Elemental"
     },
     "False Magma Cap": {
         "Tags": "Plant"

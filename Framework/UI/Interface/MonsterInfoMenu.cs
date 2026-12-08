@@ -5,7 +5,8 @@ using CombatExtended.Framework.Core.Monsters.Buffs;
 using CombatExtended.Framework.Core.Monsters.Stats;
 using CombatExtended.Framework.Core.Monsters.Statuses;
 using CombatExtended.Framework.Data.Damage;
-using CombatExtended.Framework.UI.Interface.Components;
+using CombatExtended.Framework.UI.Components;
+using CombatExtended.Framework.UI.Layout;
 using CombatExtended.Framework.Util;
 using CombatExtended.Integrations.Compatibility;
 using Microsoft.Xna.Framework.Graphics;
@@ -13,14 +14,13 @@ using Microsoft.Xna.Framework.Input;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
-using StardewValley.Menus;
 using StardewValley.Monsters;
 using Utility = CombatExtended.Framework.Util.Utility;
 
 namespace CombatExtended.Framework.UI.Interface;
 
 [Registrable]
-public class MonsterInfoMenu : IClickableMenu
+public class MonsterInfoMenu : VerticalScrollableMenu
 {
 
     public const int MenuWidth = 800;
@@ -38,10 +38,6 @@ public class MonsterInfoMenu : IClickableMenu
     private CombinedResistance Resistance { get; }
     private List<(string, DamageTypeData)> SortedDamageTypes { get; }
     private string TagsStr { get; }
-
-    private int Scroll { get; set; }
-
-    private int ContentHeight { get; set; }
 
     private bool _resistancesDirty = true;
     private bool _monsterBuffsAndStatusesDirty = true;
@@ -75,53 +71,51 @@ public class MonsterInfoMenu : IClickableMenu
         width = MenuWidth;
         xPositionOnScreen = Game1.viewport.Width / 2 - MenuWidth / 2;
         yPositionOnScreen = Game1.viewport.Height / 2 - MenuHeight / 2;
+        BackgroundBounds = new Rectangle(xPositionOnScreen, yPositionOnScreen, MenuWidth, MenuHeight);
+        ScrollBounds = new Rectangle(xPositionOnScreen + 12, yPositionOnScreen + 12, MenuWidth - 24, MenuHeight - 24);
+        ScrollBar = new VerticalScrollBar(xPositionOnScreen + width + 20, yPositionOnScreen, 24, height,
+            OnManualScroll);
+        return;
+        void OnManualScroll(float scroll)
+        {
+            Scroll = (int)(scroll * (ContentHeight - ScrollBounds.Height));
+            OnScroll();
+        }
     }
-    
+
     public override void draw(SpriteBatch b)
     {
-        var boxTexture = Game1.menuTexture;
-        var boxSourceRect = new Rectangle(0, 256, 60, 60);
-        var font = Game1.smallFont;
-        using (var backgroundBatch = new SpriteBatch(Game1.graphics.GraphicsDevice))
-        {
-            backgroundBatch.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, SamplerState.PointClamp);
-            drawTextureBox(backgroundBatch, boxTexture, boxSourceRect, Game1.viewport.Width / 2 - MenuWidth / 2, 
-                    Game1.viewport.Height / 2 - MenuHeight / 2, MenuWidth, MenuHeight, Color.White);
-            backgroundBatch.End();
-        }
-        var xOffset = Game1.viewport.Width / 2 - MenuWidth / 2 + 16;
-        var yOffset = Game1.viewport.Height / 2 - MenuHeight / 2 + 16;
-        using var contentBatch = new SpriteBatch(Game1.graphics.GraphicsDevice);
-        var device = Game1.graphics.GraphicsDevice;
-        var prevScissorRectangle = device.ScissorRectangle;
-        try
-        {
-            device.ScissorRectangle = new Rectangle(
-                xOffset, yOffset, MenuWidth - 16 - 18, MenuHeight - 16 - 10
-            );
-            contentBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, 
-                new RasterizerState { ScissorTestEnable = true });
-            Scroll = Math.Max(0, Scroll);
-            Scroll = Math.Min(Math.Max(0, ContentHeight - MenuHeight), Scroll);
-            var spriteSectionHeight = DrawLeftSection(contentBatch, font, xOffset, yOffset - Scroll, 300);
-            xOffset += 324;
-            var statSectionHeight = DrawRightSection(contentBatch, font, xOffset, yOffset - Scroll, MenuWidth - 348);
-            ContentHeight = Math.Max(statSectionHeight + 60, spriteSectionHeight + 60);
-            contentBatch.End();
-        }
-        catch (Exception ex)
-        {
-            Log.Error("Error when drawing scrollable content", ex);
-        }
-        finally
-        {
-            device.ScissorRectangle = prevScissorRectangle;
-        }
+        base.draw(b);
         if (_hoverPositionX is not -1 && TryFindComponent(_hoverPositionX, _hoverPositionY, out var component))
         {
             component.OnHover(b, _hoverPositionX, _hoverPositionY);
         }
         drawMouse(b);
+    }
+
+    public override void DrawBackground(SpriteBatch b)
+    {
+        var boxTexture = Game1.menuTexture;
+        var boxSourceRect = new Rectangle(0, 256, 60, 60);
+        drawTextureBox(b, boxTexture, boxSourceRect, Game1.viewport.Width / 2 - MenuWidth / 2, 
+            Game1.viewport.Height / 2 - MenuHeight / 2, MenuWidth, MenuHeight, Color.White);
+    }
+
+    public override int DrawContent(SpriteBatch b)
+    {
+        var xOffset = xPositionOnScreen + 16;
+        var yOffset = yPositionOnScreen + 16;
+        var font = Game1.smallFont;
+        var spriteSectionHeight = DrawLeftSection(b, font, xOffset, yOffset - Scroll, 300);
+        xOffset += 324;
+        var statSectionHeight = DrawRightSection(b, font, xOffset, yOffset - Scroll, MenuWidth - 348);
+        return Math.Max(statSectionHeight, spriteSectionHeight);
+    }
+
+    public override void OnScroll()
+    {
+        _resistancesDirty = true;
+        _monsterBuffsAndStatusesDirty = true;
     }
 
     public override void performHoverAction(int x, int y)
@@ -148,12 +142,6 @@ public class MonsterInfoMenu : IClickableMenu
                 Scroll -= 64;
                 break;
         }
-    }
-
-    public void MarkDirty()
-    {
-        _resistancesDirty = true;
-        _monsterBuffsAndStatusesDirty = true;
     }
 
     /// <summary>
@@ -204,6 +192,7 @@ public class MonsterInfoMenu : IClickableMenu
             index++;
         });
         DrawMonsterBuffsAndStatuses(b, font, ref x, ref y, maxWidth);
+        y += 16;
         return y - yOffset;
     }
 
@@ -302,7 +291,7 @@ public class MonsterInfoMenu : IClickableMenu
             Game1.textColor);
         y += (int)(tagsHeight + 16);
         DrawMonsterSpriteSubsectionTextureBox(b, xOffset, yOffset, maxWidth, y - yOffset + localOffset + Scroll);
-        return y - yOffset;
+        return y - yOffset + 30;
     }
 
     private void DrawResistances(SpriteBatch b, SpriteFont font, ref int x, ref int y, int maxWidth)
@@ -434,7 +423,8 @@ public class MonsterInfoMenu : IClickableMenu
         {
             if (Game1.activeClickableMenu is not MonsterInfoMenu monsterInfoMenu) return;
             monsterInfoMenu.Scroll -= e.Delta;
-            monsterInfoMenu.MarkDirty();
+            monsterInfoMenu.OnScroll();
+            //monsterInfoMenu.MarkDirty();
         }
 
         public static void OnCursorMoved(object? sender, CursorMovedEventArgs e)

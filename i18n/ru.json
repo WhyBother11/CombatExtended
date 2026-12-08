@@ -79,7 +79,7 @@
     "string.abilities.description.duration": "Длительность: {0} секунд.",
     /// action points ///
     "string.action-points.description.max-amount": "Максимальное количество: {0}.",
-    "string.action-points.description.replenish-time": "Время восстановления: {0}.",
+    "string.action-points.description.replenish-time": "Время восстановления: {0} секунд.",
     /// monster buffs ///
     "string.monster-buff.description.duration": "Длительность: {0} секунд.",
     "string.monster-buff.description.duration.indefinite": "Неограниченная длительность.",

@@ -108,7 +108,7 @@ public class ActionPoint
         ));
         if (ReplenishTimeSeconds > 0)
             description.OnNewLine(string.Format(Helper.Translation.Get("string.action-points.description.replenish-time"),
-                ReplenishTimeSeconds.ToString("#.00")
+                ReplenishTimeSeconds.ToString("0.##")
             ));
         return AppendDescription(description).ToString();
     }

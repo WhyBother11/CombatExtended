@@ -6,7 +6,7 @@ using StardewValley.Menus;
 using StardewValley.TokenizableStrings;
 using Utility = CombatExtended.Framework.Util.Utility;
 
-namespace CombatExtended.Framework.UI.Interface.Components;
+namespace CombatExtended.Framework.UI.Components;
 
 public class DamageIconComponent : IComponent
 {

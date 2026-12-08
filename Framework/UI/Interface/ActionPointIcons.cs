@@ -1,14 +1,15 @@
 using CombatExtended.Framework.Core.Misc.ActionPoints;
+using CombatExtended.Framework.UI.Components;
+using CombatExtended.Framework.UI.Layout;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
-using StardewValley.Menus;
 using Utility = CombatExtended.Framework.Util.Utility;
 
 namespace CombatExtended.Framework.UI.Interface;
 
-public class ActionPointIcons : IClickableMenu
+public class ActionPointIcons : GridMenu<ActionPointComponent>
 {
 
     private static ActionPointIcons? _icons;
@@ -24,13 +25,17 @@ public class ActionPointIcons : IClickableMenu
     private const int ScaledFullIconSizeHeight = ScaledIconSize + Utility.DigitHeight * 3 + 4;
     
     private int Hovered { get; set; } = -1;
+    
+    private int _hoverPositionX;
+    private int _hoverPositionY;
 
-    private int _colAmount;
-    private int _rowAmount;
+    private bool _dirty = true;
 
-    private ActionPointIcons()
+    private ActionPointIcons() : base(new Rectangle(0, 0, ScaledFullIconSizeWidth, ScaledFullIconSizeHeight), GridMenuOrientation.Horizontal,
+        -1, (int)(Game1.uiViewport.Width * 0.1 / ScaledFullIconSizeWidth))
     {
-        UpdatePosition();
+        xPositionOnScreen = 16;
+        yPositionOnScreen = 16;
     }
     
     public static void Register()
@@ -41,16 +46,6 @@ public class ActionPointIcons : IClickableMenu
         Helper.Events.GameLoop.ReturnedToTitle += (_, _) => { _icons = null; };
         Helper.Events.GameLoop.DayEnding += (_, _) => { _icons = null; };
     }
-
-    private void UpdatePosition()
-    {
-        xPositionOnScreen = 16;
-        yPositionOnScreen = 16;
-        _colAmount = (int) Math.Min(_actionPoints.Count, Game1.uiViewport.Width * 0.1 / ScaledFullIconSizeWidth);
-        _rowAmount = _colAmount == 0 ? 0 : (int)MathF.Ceiling((float)_actionPoints.Count / _colAmount);
-        height = ScaledFullIconSizeHeight * _rowAmount;
-        width = ScaledFullIconSizeWidth * _colAmount;
-    }
     
     public void NotifyActionPointsUpdated()
     {
@@ -58,52 +53,61 @@ public class ActionPointIcons : IClickableMenu
         _actionPoints = ActionPointManager.ActionPoints.Values.ToList();
         // some stability ig
         _actionPoints.Sort((ap1, ap2) => ap1.Id.CompareTo(ap2.Id));
-        UpdatePosition();
+        _dirty = true;
     }
 
     public override void draw(SpriteBatch b)
     {
-        if (Game1.activeClickableMenu != null || _actionPoints.Count <= 0) return;
-        foreach (var (ap, index) in _actionPoints.Select((ap, index) => (ap, index)))
+        if (Game1.activeClickableMenu != null) return;
+        if (_dirty)
         {
-            var yOffset = index / _colAmount * ScaledFullIconSizeHeight;
-            DrawActionPoint(b, ap, index, yOffset);
+            Update(_actionPoints);
+            _dirty = false;
+        }
+        if (Components.Count <= 0) return;
+        foreach (var actionPointComponent in Components)
+        {
+            actionPointComponent.Draw(b, Game1.smallFont, 0, 0);
+        }
+        if (Hovered is not -1)
+        {
+            Components[Hovered].OnHover(b, _hoverPositionX, _hoverPositionY);
         }
     }
 
     public override void performHoverAction(int x, int y)
     {
-        if (!isWithinBounds(x, y))
+        if (!isWithinBounds(x, y) || !TryFindComponent(x, y, out var component))
         {
             Hovered = -1;
             return;
         }
-
-        var yIndex = (y - yPositionOnScreen) / ScaledFullIconSizeHeight;
-        var xIndex = (x - xPositionOnScreen) / ScaledFullIconSizeWidth;
-        var index = xIndex + _colAmount * yIndex;
-        if (index < 0 || index >= _actionPoints.Count)
-        {
-            Hovered = -1;
-            return;
-        }
-
-        Hovered = index;
+        Hovered = component.Index;
+        _hoverPositionX = x;
+        _hoverPositionY = y;
+        base.performHoverAction(x, y);
     }
 
-    private void DrawActionPoint(SpriteBatch b, ActionPoint ap, int index, int yOffset)
+    private void Update(List<ActionPoint> updated)
     {
-        var xIndex = index % _colAmount;
-        var xPosition = xPositionOnScreen + xIndex * ScaledFullIconSizeWidth;
-        var yPosition = yPositionOnScreen + yOffset;
-        ap.DrawInHotbar(b, xPosition, yPosition);
-        
-        if (Hovered != -1)
+        UpdateGrid(updated.Count, () => 16, () => 16);
+        if (updated.Count is 0)
         {
-            var description = Game1.parseText(_actionPoints[Hovered].GetDescription(), Game1.smallFont, DrawUtil.MaxTooltipWidth);
-            var displayName = Game1.parseText(_actionPoints[Hovered].DisplayName, Game1.smallFont, DrawUtil.MaxTooltipWidth);
-            drawToolTip(b, description, displayName, null);
+            Components.Clear();
+            return;
         }
+        var updatedComponents = new List<ActionPointComponent>();
+        foreach (var (ap, index) in _actionPoints.Select((ap, index) => (ap, index)))
+        {
+            var yOffset = index / ColAmount * ScaledFullIconSizeHeight;
+            var xIndex = index % ColAmount;
+            var bounds = new Rectangle(xPositionOnScreen + xIndex * ScaledFullIconSizeWidth,
+                yPositionOnScreen + yOffset, ScaledFullIconSizeWidth, ScaledFullIconSizeHeight);
+            updatedComponents.Add(new ActionPointComponent(ap, bounds, index));
+        }
+        UpdateComponents(updatedComponents);
+        if (Hovered >= updatedComponents.Count) 
+            Hovered = -1;
     }
 
     private static class EventHandlers
@@ -117,7 +121,7 @@ public class ActionPointIcons : IClickableMenu
         public static void OnWindowResized_UpdatePosition(object? sender, WindowResizedEventArgs e)
         {
             if (!Context.IsPlayerFree) return;
-            Icons().UpdatePosition();
+            Icons()._dirty = true;
         }
 
         public static void OnCursorMoved_HandleCursorHover(object? sender, CursorMovedEventArgs e)

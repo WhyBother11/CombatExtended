@@ -83,7 +83,7 @@
     "string.abilities.description.duration": "Duration: {0} seconds.",
     /// action points ///
     "string.action-points.description.max-amount": "Maximum amount: {0}.",
-    "string.action-points.description.replenish-time": "Replenish time: {0}.",
+    "string.action-points.description.replenish-time": "Replenish time: {0} seconds.",
     /// monster buffs ///
     "string.monster-buff.description.duration": "Duration: {0} seconds.",
     "string.monster-buff.description.duration.indefinite": "Indefinite duration.",
