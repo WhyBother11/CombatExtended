@@ -103,14 +103,14 @@ public class ActionPoint
 
     public virtual string GetDescription()
     {
-        var description = new StringBuilder(Description);
-        description.OnNewLine(string.Format(Helper.Translation.Get("string.action-points.description.max-amount"),
-            MaxAmount.ToString()
-        ));
-        if (ReplenishTimeSeconds > 0)
-            description.OnNewLine(string.Format(Helper.Translation.Get("string.action-points.description.replenish-time"),
-                ReplenishTimeSeconds.ToString("0.##")
-            ));
+        var description = new StringBuilder(Description)
+            .OnNewLine(string.Format(Helper.Translation.Get("string.action-points.description.max-amount"),
+                MaxAmount.ToString()
+            ))
+            .If(ReplenishTimeSeconds > 0, value =>
+                value.OnNewLine(string.Format(Helper.Translation.Get("string.action-points.description.replenish-time"),
+                    ReplenishTimeSeconds.ToString("0.##")
+                )));
         return AppendDescription(description).ToString();
     }
     

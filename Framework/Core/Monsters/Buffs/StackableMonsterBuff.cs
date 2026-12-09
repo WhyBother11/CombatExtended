@@ -79,15 +79,16 @@ public class StackableMonsterBuff : MonsterBuff
 
     protected override StringBuilder AppendDescription(StringBuilder description)
     {
-        if (_maxStacksPure > 0)
-            description.OnNewLine(string.Format(
-                Helper.Translation.Get("string.monster-buff.description.stackable.max-stacks"), 
-                DurationTicks.ToString("0.##")
-            ));
-        if (_maxStacksPure is Utility.Indefinite)
-            description.OnNewLine(
-                Helper.Translation.Get("string.monster-buff.description.stackable.max-stacks.indefinite"));
-        return description;
+        return description
+            .If(_maxStacksPure > 0,
+                value => value.OnNewLine(string.Format(
+                    Helper.Translation.Get("string.monster-buff.description.stackable.max-stacks"),
+                    _maxStacksPure.ToString()
+                )))
+            .If(_maxStacksPure is Utility.Indefinite, 
+                value => value.OnNewLine(
+                Helper.Translation.Get("string.monster-buff.description.stackable.max-stacks.indefinite"))
+            );
     }
 
     protected override void AddBuffToMonster(Monster monster)

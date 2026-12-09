@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using CombatExtended.Framework.UI.Components;
+using CombatExtended.Framework.Util;
 using StardewValley.Menus;
 
 namespace CombatExtended.Framework.UI.Layout;
@@ -15,17 +16,17 @@ public abstract class GridMenu<TC> : IClickableMenu where TC : IComponent
     /// <summary>
     /// The orientation of the grid.
     /// </summary>
-    protected GridMenuOrientation Orientation { get; set; }
+    public GridMenuOrientation Orientation { get; set; }
     
     /// <summary>
     /// The size of single component.
     /// </summary>
-    protected Rectangle ComponentSize { get; set; }
+    public Rectangle ComponentSize { get; set; }
 
     /// <summary>
     /// The list of components to display in a grid.
     /// </summary>
-    protected List<TC> Components { get; set; } = new ();
+    public List<TC> Components { get; set; } = new ();
 
     /// <summary>
     /// The maximum amount of rows in the grid.
@@ -39,11 +40,11 @@ public abstract class GridMenu<TC> : IClickableMenu where TC : IComponent
     /// <summary>
     /// The current amount of columns in the grid.
     /// </summary>
-    protected int ColAmount;
+    public int ColAmount;
     /// <summary>
     /// The current amount of rows in the grid.
     /// </summary>
-    protected int RowAmount;
+    public int RowAmount;
 
     public GridMenu(Rectangle componentSize, GridMenuOrientation orientation, int rowMaxAmount, int columnMaxAmount)
     {
@@ -83,6 +84,22 @@ public abstract class GridMenu<TC> : IClickableMenu where TC : IComponent
         height = ComponentSize.Height * RowAmount;
         xPositionOnScreen = adjustX.Invoke();
         yPositionOnScreen = adjustY.Invoke();
+        if (componentAmount is 0) Components.Clear();
+    }
+
+    public void GetGridPosition(int index, out int x, out int y)
+    {
+        switch (Orientation)
+        {
+            case <= GridMenuOrientation.Horizontal:
+                x = index % ColAmount * ComponentSize.Width;
+                y = index / ColAmount * ComponentSize.Height;
+                return;
+            case >= GridMenuOrientation.Vertical:
+                x = index / RowAmount * ComponentSize.Width;
+                y = index % RowAmount * ComponentSize.Height;
+                return;
+        }
     }
     
     /// <summary>
@@ -92,17 +109,6 @@ public abstract class GridMenu<TC> : IClickableMenu where TC : IComponent
     /// <param name="y">The screen Y coordinate to search for the component.</param>
     /// <param name="component">The found component, if any.</param>
     /// <returns>Whether the component was found.</returns>
-    protected bool TryFindComponent(int x, int y, [MaybeNullWhen(false)]out TC component)
-    {
-        foreach (var comp in Components)
-        {
-            if (comp.Contains(x, y))
-            {
-                component = comp;
-                return true;
-            }
-        }
-        component = default;
-        return false;
-    }
+    protected bool TryFindComponent(int x, int y, [MaybeNullWhen(false)]out TC component) => 
+        Components.TryFind(component => component.Contains(x, y), out component);
 }

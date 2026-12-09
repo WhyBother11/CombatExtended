@@ -261,18 +261,21 @@ public class MonsterBuff
 
     public string GetDescription()
     {
-        var description = new StringBuilder(Description);
-        if (DurationSeconds > 0)
-            description.OnNewLine(string.Format(Helper.Translation.Get("string.monster-buff.description.duration"),
-                DurationSeconds.ToString("0.##")
-            ));
-        if (DurationSeconds is Utility.Indefinite)
-            description.OnNewLine(Helper.Translation.Get("string.monster-buff.description.duration.indefinite"));
-        if (DoEffectEverySec > 0)
-            description.OnNewLine(string.Format(Helper.Translation.Get("string.monster-buff.description.trigger"),
-                DoEffectEverySec.ToString("0.##")
-            ));
-        return AppendDescription(description).ToString();
+        var desc = new StringBuilder(Description)
+            .If(DurationSeconds > 0,
+                value => value.OnNewLine(string.Format(
+                    Helper.Translation.Get("string.monster-buff.description.duration"),
+                    DurationSeconds.ToString("0.##")
+                ))
+            ).If(DurationSeconds is Utility.Indefinite,
+                value => value.OnNewLine(Helper.Translation.Get("string.monster-buff.description.duration.indefinite"))
+            ).If(DoEffectEverySec > 0,
+                value => value.OnNewLine(string.Format(
+                    Helper.Translation.Get("string.monster-buff.description.trigger"),
+                    DoEffectEverySec.ToString("0.##")
+                ))
+            );
+        return AppendDescription(desc).ToString();
     }
     
     protected virtual StringBuilder AppendDescription(StringBuilder description)

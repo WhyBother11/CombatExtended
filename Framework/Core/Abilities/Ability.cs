@@ -157,11 +157,11 @@ public class Ability
 
     public string GetDescription()
     {
-        var description = new StringBuilder(Description);
-        if (CooldownSeconds > 0)
-            description.OnNewLine(string.Format(Helper.Translation.Get("string.abilities.description.cooldown"),
-                CooldownSeconds.ToString("0.##")
-            ));
+        var description = new StringBuilder(Description)
+            .If(CooldownSeconds > 0, value =>
+                value.OnNewLine(string.Format(Helper.Translation.Get("string.abilities.description.cooldown"),
+                    CooldownSeconds.ToString("0.##")
+                )));
         return AppendDescription(description).ToString();
     }
 

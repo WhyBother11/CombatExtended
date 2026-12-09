@@ -163,11 +163,11 @@ public class MonsterStatus
     
     public string GetDescription()
     {
-        var description = new StringBuilder(Description);
-        if (DoEffectEverySec > 0)
-            description.OnNewLine(string.Format(Helper.Translation.Get("string.monster-buff.description.trigger"),
-                DoEffectEverySec.ToString("0.##")
-            ));
+        var description = new StringBuilder(Description)
+            .If(DoEffectEverySec > 0, value => 
+                value.OnNewLine(string.Format(
+                    Helper.Translation.Get("string.monster-buff.description.trigger"), DoEffectEverySec.ToString("0.##")
+                )));
         return AppendDescription(description).ToString();
     }
     
@@ -216,5 +216,17 @@ public class MonsterStatus
         if (!MonsterStatusDataAsset.Data.TryGetValue(id, out var data))
             throw new ArgumentException($"Unknown monster status ID '{id}'.");
         return new MonsterStatus(id, data);
+    }
+
+    public static MonsterStatus TEst()
+    {
+        var data = new MonsterStatusData()
+        {
+            DisplayName = "Test",
+            Description = "TestStatus",
+            Texture = "Mods/WhyBother11.LegendaryWeaponsCP/monster_buff_icons",
+            SpriteIndex = 5
+        };
+        return new MonsterStatus("TEst", data);
     }
 }

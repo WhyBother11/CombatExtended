@@ -514,4 +514,31 @@ public static class Utility
     }
 
     public static StringBuilder OnNewLine(this StringBuilder sb, string text) => sb.AppendLine().Append(text);
+
+    /// <summary>
+    /// If <paramref name="condition"/> is <c>true</c>, replace given <paramref name="value"/> with <paramref name="resultFactory"/> result.
+    /// </summary>
+    /// <param name="value">The value to conditionally replace.</param>
+    /// <param name="condition">The condition to replace given value.</param>
+    /// <param name="resultFactory">The factory for replace value, receives <paramref name="value"/> and returns modified value.</param>
+    /// <typeparam name="T">The type of value to replace.</typeparam>
+    /// <returns><paramref name="resultFactory"/> result if <paramref name="condition"/> is satisfied, <paramref name="value"/> otherwise.</returns>
+    public static T If<T>(this T value, bool condition, Func<T, T> resultFactory)
+    {
+        return condition ? resultFactory(value) : value;
+    }
+
+    public static bool TryFind<T>(this IEnumerable<T> enumerable, Func<T, bool> predicate, [MaybeNullWhen(false)]out T result)
+    {
+        foreach (var value in enumerable)
+        {
+            if (predicate.Invoke(value))
+            {
+                result = value;
+                return true;
+            }
+        }
+        result = default;
+        return false;
+    }
 }

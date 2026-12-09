@@ -55,7 +55,7 @@ public class AbilityHotbar : GridMenu<AbilityComponent>
 
     public override void draw(SpriteBatch b)
     {
-        if (Game1.activeClickableMenu != null) return;
+        if (Game1.activeClickableMenu is not null) return;
         if (_dirty)
         {
             Update(_abilities);
@@ -118,10 +118,8 @@ public class AbilityHotbar : GridMenu<AbilityComponent>
         var updatedComponents = new List<AbilityComponent>();
         foreach (var (ability, index) in updated.Select((ability, index) => (ability, index)))
         {
-            var xOffset = index / RowAmount * ScaledSize;
-            var yIndex = index % RowAmount;
-            var bounds = new Rectangle(xPositionOnScreen + xOffset, yPositionOnScreen + yIndex * ScaledSize, ScaledSize,
-                ScaledSize);
+            GetGridPosition(index, out var xOffset, out var yOffset);
+            var bounds = new Rectangle(xPositionOnScreen + xOffset, yPositionOnScreen + yOffset, ScaledSize, ScaledSize);
             updatedComponents.Add(new AbilityComponent(ability, bounds, index));
         }
         UpdateComponents(updatedComponents);

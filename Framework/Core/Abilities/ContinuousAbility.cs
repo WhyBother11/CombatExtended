@@ -129,11 +129,11 @@ public class ContinuousAbility : Ability
 
     protected override StringBuilder AppendDescription(StringBuilder description)
     {
-        if (DurationSeconds > 0)
-            description.OnNewLine(string.Format(Helper.Translation.Get("string.abilities.description.duration"),
-                DurationSeconds.ToString("0.##")
-            ));
-        return description;
+        return description
+            .If(DurationSeconds > 0, value =>
+                description.OnNewLine(string.Format(Helper.Translation.Get("string.abilities.description.duration"),
+                    DurationSeconds.ToString("0.##")
+                )));
     }
 
     public override void DrawOverlay(SpriteBatch spriteBatch, int x, int y, Color? color = null, float partToFill = -1)

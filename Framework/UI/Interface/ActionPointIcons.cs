@@ -99,10 +99,9 @@ public class ActionPointIcons : GridMenu<ActionPointComponent>
         var updatedComponents = new List<ActionPointComponent>();
         foreach (var (ap, index) in _actionPoints.Select((ap, index) => (ap, index)))
         {
-            var yOffset = index / ColAmount * ScaledFullIconSizeHeight;
-            var xIndex = index % ColAmount;
-            var bounds = new Rectangle(xPositionOnScreen + xIndex * ScaledFullIconSizeWidth,
-                yPositionOnScreen + yOffset, ScaledFullIconSizeWidth, ScaledFullIconSizeHeight);
+            GetGridPosition(index, out var xOffset, out var yOffset);
+            var bounds = new Rectangle(xPositionOnScreen + xOffset, yPositionOnScreen + yOffset, 
+                ScaledFullIconSizeWidth, ScaledFullIconSizeHeight);
             updatedComponents.Add(new ActionPointComponent(ap, bounds, index));
         }
         UpdateComponents(updatedComponents);

@@ -24,8 +24,8 @@
     "string.mi-menu.stats.weight": "Weight: {0}",
     "string.mi-menu.stats.hit-miss-rate": "Hit miss rate: {0}%",
     "string.mi-menu.damage-type": "{0} Damage",
-    "string.mi-menu.monster-buffs": "Applied monster buffs: ",
-    "string.mi-menu.monster-statuses": "Applied monster statuses: ",
+    "string.mi-menu.monster-buffs": "Applied monster buffs:",
+    "string.mi-menu.monster-statuses": "Applied monster statuses:",
     /// damage types ///
     "string.damage-type.physical": "Physical",
     "string.damage-type.ice": "Ice",

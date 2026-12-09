@@ -79,7 +79,10 @@ public abstract class VerticalScrollableMenu : IClickableMenu
     /// <summary>
     /// Raised when the menu is scrolled.
     /// </summary>
-    public abstract void OnScroll();
+    public virtual void OnScroll()
+    {
+        ScrollBar?.SetScrollPosition((float)Scroll / (ContentHeight - ScrollBounds.Height));
+    }
 
     /// <summary>
     /// Draw <see cref="ScrollBar"/> for this menu, if it was set.
@@ -88,6 +91,18 @@ public abstract class VerticalScrollableMenu : IClickableMenu
     public virtual void DrawScrollBar(SpriteBatch b)
     {
         ScrollBar?.draw(b);
+    }
+
+    public override void leftClickHeld(int x, int y)
+    {
+        base.leftClickHeld(x, y);
+        ScrollBar?.leftClickHeld(x, y);
+    }
+
+    public override void releaseLeftClick(int x, int y)
+    {
+        base.releaseLeftClick(x, y);
+        ScrollBar?.releaseLeftClick(x, y);
     }
 
     public override void receiveLeftClick(int x, int y, bool playSound = true)

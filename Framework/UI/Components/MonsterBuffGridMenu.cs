@@ -1,4 +1,5 @@
 using CombatExtended.Framework.Core.Monsters.Buffs;
+using CombatExtended.Framework.UI.Layout;
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
@@ -23,9 +24,11 @@ public class MonsterBuffComponent : IComponent
         var texture = MonsterBuff.Texture;
         var sourceRect = Game1.getSourceRectForStandardTileSheet(texture,
             MonsterBuff.SpriteIndex, 16, 16);
-        spriteBatch.Draw(texture, new Vector2(Bounds.X + xOffset, Bounds.Y + yOffset), sourceRect, scale: 4f);
+        spriteBatch.Draw(texture, new Vector2(Bounds.X + xOffset, Bounds.Y + yOffset + Bounds.Height / 2f - 32), sourceRect, scale: 4f);
         var displayName = Game1.parseText(MonsterBuff.DisplayName, font, Bounds.X - 64 - 16 - xOffset);
-        SUtility.drawTextWithShadow(spriteBatch, displayName, font, new Vector2(Bounds.X + 64 + 8 + xOffset, Bounds.Y), Game1.textColor);
+        var textHeight = font.MeasureString(displayName).Y;
+        SUtility.drawTextWithShadow(spriteBatch, displayName, font, 
+            new Vector2(Bounds.X + 64 + 8 + xOffset, Bounds.Y + yOffset + Bounds.Height / 2f - textHeight / 2), Game1.textColor);
     }
 
     public void OnHover(SpriteBatch spriteBatch, int x, int y)
@@ -36,4 +39,18 @@ public class MonsterBuffComponent : IComponent
     }
 
     public bool Contains(int x, int y) => Bounds.Contains(x, y);
+}
+
+public class MonsterBuffGridMenu : GridMenu<MonsterBuffComponent>
+{
+    public MonsterBuffGridMenu(Rectangle componentSize, GridMenuOrientation orientation, int rowMaxAmount,
+        int columnMaxAmount) : base(componentSize, orientation, rowMaxAmount, columnMaxAmount) {}
+
+    public override void draw(SpriteBatch b)
+    {
+        foreach (var monsterBuffComponent in Components)
+        {
+            monsterBuffComponent.Draw(b, Game1.smallFont, 0, 0);
+        }
+    }
 }

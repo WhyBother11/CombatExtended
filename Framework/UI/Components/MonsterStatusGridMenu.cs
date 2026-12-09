@@ -1,4 +1,5 @@
 using CombatExtended.Framework.Core.Monsters.Statuses;
+using CombatExtended.Framework.UI.Layout;
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
@@ -23,9 +24,11 @@ public class MonsterStatusComponent : IComponent
         var texture = MonsterStatus.Texture;
         var sourceRect = Game1.getSourceRectForStandardTileSheet(texture,
             MonsterStatus.SpriteIndex, 16, 16);
-        spriteBatch.Draw(texture, new Vector2(Bounds.X + xOffset, Bounds.Y + yOffset), sourceRect, scale: 4f);
-        var displayName = Game1.parseText(MonsterStatus.DisplayName, font, Bounds.X - 32 - 16 - xOffset);
-        SUtility.drawTextWithShadow(spriteBatch, displayName, font, new Vector2(Bounds.X + 40 + xOffset, Bounds.Y), Game1.textColor);
+        spriteBatch.Draw(texture, new Vector2(Bounds.X + xOffset, Bounds.Y + yOffset + Bounds.Height / 2f - 32), sourceRect, scale: 4f);
+        var displayName = Game1.parseText(MonsterStatus.DisplayName, font, Bounds.X - 64 - 16 - xOffset);
+        var textHeight = font.MeasureString(displayName).Y;
+        SUtility.drawTextWithShadow(spriteBatch, displayName, font, 
+            new Vector2(Bounds.X + 64 + 8 + xOffset, Bounds.Y + yOffset + Bounds.Height / 2f - textHeight / 2), Game1.textColor);
     }
 
     public void OnHover(SpriteBatch spriteBatch, int x, int y)
@@ -36,4 +39,18 @@ public class MonsterStatusComponent : IComponent
     }
 
     public bool Contains(int x, int y) => Bounds.Contains(x, y);
+}
+
+public class MonsterStatusGridMenu : GridMenu<MonsterStatusComponent>
+{
+    public MonsterStatusGridMenu(Rectangle componentSize, GridMenuOrientation orientation, int rowMaxAmount,
+        int columnMaxAmount) : base(componentSize, orientation, rowMaxAmount, columnMaxAmount) {}
+
+    public override void draw(SpriteBatch b)
+    {
+        foreach (var monsterStatusComponent in Components)
+        {
+            monsterStatusComponent.Draw(b, Game1.smallFont, 0, 0);
+        }
+    }
 }
