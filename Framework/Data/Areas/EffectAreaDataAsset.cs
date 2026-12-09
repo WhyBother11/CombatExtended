@@ -1,7 +1,8 @@
+using CombatExtended.Framework.Data.Effects;
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Content;
 
-namespace CombatExtended.Framework.Data.Effects;
+namespace CombatExtended.Framework.Data.Areas;
 
 public class EffectAreaData
 {

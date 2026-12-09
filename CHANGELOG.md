@@ -12,10 +12,14 @@ game state query to resolve such tokens.
 - `WhyBother11.CombatExtended_DAMAGE_BY_TYPE` game state query to check dealt damage by damage type.
 - `WhyBother11.CombatExtended_HAS_EFFECT_OF_RING` game state query to check if player rings have effect of certain rings.
 - `WhyBother11.CombatExtended_MONSTER_RESISTANCE` game state query to check monster's damage resistances.
+- `Description` field to `DamageTypeData`.
+- `WhyBother11.CombatExtended_Keywords` data asset for keywords and their descriptions.
 
 ### Changed
 
 - `MinValue` and `MaxValue` fields in `DamageModifierData` now support context tokens and tokenizable strings.
+- Made `DisplayName` and `Description` in `AbilityData`, `ActionPointData`, `MonsterBuffData`, `MonsterStatusData`,
+`DamageTypeData` tokenizable.
 
 ## 0.9.0
 
@@ -30,8 +34,9 @@ in `LinkEffectData`.
 attack is used and sword parry special is successfully performed, respectively.
 - `WhyBother11.CombatExtended_UnlinkMonster` trigger action to remove link effect between player and monster.
 - `MonsterInfoMenu` for UI element with detailed info on monster stats, including added by the mod, its resistances and tags.
-- `RingExtensionData`, `HatExtensionData`, `BootsExtensionData`, `ShirtExtensionData`, `PantsExtensionData` data assets 
-to extend wearables, as well as `WhyBother11.CombatExtended_HAS_EQUIPPED` game state query to check player's equipped items.
+- `WhyBother11.CombatExtended_RingExtensionData`, `WhyBother11.CombatExtended_HatExtensionData`, `WhyBother11.CombatExtended_BootsExtensionData`,
+`WhyBother11.CombatExtended_ShirtExtensionData`, `WhyBother11.CombatExtended_PantsExtensionData` data assets to extend wearables,
+as well as `WhyBother11.CombatExtended_HAS_EQUIPPED` game state query to check player's equipped items.
 - `WhyBother11.CombatExtended_RepeatAction` trigger action to execute repeatable actions, and `WhyBother11.CombatExtended_StopRepeatAction`
 to stop them.
 - `Attack` field to `MonsterBuffData` and `MonsterStatusData` to reduce monster's damage.

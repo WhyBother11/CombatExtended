@@ -4,7 +4,6 @@ using CombatExtended.Framework.Core.Monsters;
 using CombatExtended.Framework.Core.Monsters.Buffs;
 using CombatExtended.Framework.Core.Monsters.Stats;
 using CombatExtended.Framework.Core.Monsters.Statuses;
-using CombatExtended.Framework.Data.Damage;
 using CombatExtended.Framework.UI.Components;
 using CombatExtended.Framework.UI.Layout;
 using CombatExtended.Framework.Util;
@@ -36,7 +35,7 @@ public class MonsterInfoMenu : VerticalScrollableMenu
     private List<MonsterStatus> MonsterStatuses { get; }
 
     private CombinedResistance Resistance { get; }
-    private List<(string, DamageTypeData)> SortedDamageTypes { get; }
+    private List<DamageType> SortedDamageTypes { get; }
     private string TagsStr { get; }
 
     private bool _resistancesDirty = true;
@@ -61,9 +60,9 @@ public class MonsterInfoMenu : VerticalScrollableMenu
             : new List<MonsterStatus>();
         Resistance = monster.GetResistances();
         SortedDamageTypes =
-            DamageTypeDataAsset.Data
-                .Select(kvp => (kvp.Key, kvp.Value))
-                .OrderBy(t => t.Value.DisplayName)
+            DamageTypeUtils.DamageTypes
+                .Select(kvp => kvp.Value)
+                .OrderBy(d => d.DisplayName)
                 .ToList();
         var tagsStrList = string.Join(", ", monster.GetTags().Select(t => t.DisplayName).OfType<string>());
         TagsStr = $"Tags: {tagsStrList}";
@@ -301,13 +300,12 @@ public class MonsterInfoMenu : VerticalScrollableMenu
         {
             _damageResistanceComponents.Clear();
             var componentHeight = (int)Math.Max(font.MeasureString("TT").Y, 48f);
-            foreach (var t in SortedDamageTypes)
+            foreach (var damageType in SortedDamageTypes)
             {
-                var (id, damageType) = t;
-                var resistance = ResistanceExtensions.GetByCode(Resistance.Get(id));
+                var resistance = ResistanceExtensions.GetByCode(Resistance.Get(damageType.Type));
                 var bounds = new Rectangle(x, localY, maxWidth, componentHeight);
                 localY += componentHeight;
-                _damageResistanceComponents.Add(new DamageResistanceComponent(bounds, id, damageType, resistance));
+                _damageResistanceComponents.Add(new DamageResistanceComponent(bounds, damageType, resistance));
             }
             _resistancesDirty = false;
         }

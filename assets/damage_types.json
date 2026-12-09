@@ -1,37 +1,42 @@
 {
-    // LocalizedDamageType is only for internal use and grabs values from i18n only for values here
     "Physical": {
         "DisplayName": "[WhyBother11.CombatExtended_LocalizedDamageType physical]",
+        "Description": "The damage from weapons and other physical objects. In general, monsters with sturdy armor are more resistant to it, while squishy ones are less.",
         "Color": "-1",
         "Texture": "Mods/WhyBother11.CombatExtended/DamageTypeTexture",
         "SpriteIndex": 0
     },
     "Ice": {
         "DisplayName": "[WhyBother11.CombatExtended_LocalizedDamageType ice]",
+        "Description": "In general, monsters in cold environments or made of ice are more resistant to it, while made of fire ones are less.",
         "Color": "0 230 255",
         "Texture": "Mods/WhyBother11.CombatExtended/DamageTypeTexture",
         "SpriteIndex": 1
     },
     "Fire": {
         "DisplayName": "[WhyBother11.CombatExtended_LocalizedDamageType fire]",
+        "Description": "In general, monsters in hot environments and made of fire are more resistant to it, while flammable or made of ice ones are less.",
         "Color": "255 50 0",
         "Texture": "Mods/WhyBother11.CombatExtended/DamageTypeTexture",
         "SpriteIndex": 2
     },
     "Lightning": {
         "DisplayName": "[WhyBother11.CombatExtended_LocalizedDamageType lightning]",
+        "Description": "In general, monsters adapted to iridium are more resistant to it, while flying ones are less.",
         "Color": "255 200 0",
         "Texture": "Mods/WhyBother11.CombatExtended/DamageTypeTexture",
         "SpriteIndex": 3
     },
     "Radiant": {
         "DisplayName": "[WhyBother11.CombatExtended_LocalizedDamageType radiant]",
+        "Description": "In general, monsters adapted to shadow environments are less resistant to it.",
         "Color": "255 255 140",
         "Texture": "Mods/WhyBother11.CombatExtended/DamageTypeTexture",
         "SpriteIndex": 4
     },
     "Poison": {
         "DisplayName": "[WhyBother11.CombatExtended_LocalizedDamageType poison]",
+        "Description": "In general, monsters in toxic environments or not living are more resistant to it.",
         "Color": "64 180 40",
         "Texture": "Mods/WhyBother11.CombatExtended/DamageTypeTexture",
         "SpriteIndex": 5

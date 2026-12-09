@@ -4,14 +4,12 @@ using CombatExtended.Framework.Core.Monsters;
 using CombatExtended.Framework.Core.Weapons;
 using CombatExtended.Framework.Data.Damage;
 using CombatExtended.Framework.Events.Args;
-using CombatExtended.Framework.TriggersActionsGSQ.Tokenizables;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using CombatExtended.Framework.Util;
 using HarmonyLib;
 using Netcode;
 using StardewValley;
 using StardewValley.Monsters;
-using StardewValley.TokenizableStrings;
 using StardewValley.Tools;
 using StardewValley.Triggers;
 using Utility = CombatExtended.Framework.Util.Utility;
@@ -290,7 +288,7 @@ public static class DamageFormulaPatch
     /// <param name="damageAmount">Weapon damage roll.</param>
     private static void StoreDamageRoll(int damageAmount)
     {
-        _damageTypeRolls = new Dictionary<string, int> { [DamageType.Physical] = damageAmount };
+        _damageTypeRolls = new Dictionary<string, int> { [DamageTypeUtils.Physical] = damageAmount };
     }
 
     /// <summary>
@@ -397,13 +395,13 @@ public static class DamageFormulaPatch
         var offSetY = 16;
         foreach (var (type, damage) in _resultDamageAmounts)
         {
-            if (type == DamageType.Physical) continue;
-            var damageTypeColor = DamageTypeDataAsset.DamageTypeColors[type];
+            if (type == DamageTypeUtils.Physical) continue;
+            var damageTypeColor = DamageTypeUtils.DamageTypes[type].Color;
             DamageNumbersDebris.Display(location, monster, damage, damageTypeColor, offSetX, offSetY);
             offSetX += 24;
             offSetY += 24;
         }
-        return _resultDamageAmounts[DamageType.Physical];
+        return _resultDamageAmounts[DamageTypeUtils.Physical];
     }
     #endregion
 
@@ -414,7 +412,7 @@ public static class DamageFormulaPatch
         {
             // assume something was added to damage, adjust damage numbers accordingly
             var diff = damage - _prevStageResultAmount;
-            _damageTypeRolls[DamageType.Physical] += diff;
+            _damageTypeRolls[DamageTypeUtils.Physical] += diff;
         }
         var prevGroup = _damageModifiers.FirstOrDefault()?.Group;
         if (prevGroup is null) 
@@ -478,7 +476,7 @@ public static class DamageFormulaPatch
         {
             // well that's a possibility
             if (_prevStageResultAmount == 0) 
-                _damageTypeRolls[DamageType.Physical] = damage;
+                _damageTypeRolls[DamageTypeUtils.Physical] = damage;
             else
             {
                 // assume something multiplied the damage, adjust damage numbers accordingly
@@ -515,7 +513,7 @@ public static class DamageFormulaPatch
     }
 
     /// <summary>
-    /// Get resulting damage for each <see cref="DamageType"/> with resistances applied.
+    /// Get resulting damage for each <see cref="DamageTypeUtils"/> with resistances applied.
     /// </summary>
     /// <param name="weapon">Weapon with extra damage types.</param>
     /// <param name="monster">Monster instance.</param>

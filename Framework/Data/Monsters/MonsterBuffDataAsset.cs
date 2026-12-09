@@ -3,18 +3,10 @@ using Microsoft.Xna.Framework.Content;
 
 namespace CombatExtended.Framework.Data.Monsters;
 
-public class MonsterBuffData
+public class MonsterBuffData : DisplayableDataModel
 {
     #nullable disable
     public string Type;
-
-    public string DisplayName;
-
-    public string Description;
-
-    public string Texture;
-    
-    public int SpriteIndex;
 
     public float Duration;
 

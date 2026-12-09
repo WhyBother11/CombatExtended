@@ -3,6 +3,22 @@ using StardewValley.GameData.Buffs;
 
 namespace CombatExtended.Framework.Data;
 
+public class DisplayableDataModel
+{
+    #nullable disable
+    public string DisplayName;
+
+    public string Description;
+
+    public string Texture;
+    
+    public int SpriteIndex;
+    #nullable restore
+
+    [ContentSerializer(Optional = true)]
+    public List<string> Keywords = new ();
+}
+
 public class MonsterAttributesData
 {
     [ContentSerializer(Optional = true)]

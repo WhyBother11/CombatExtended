@@ -31,17 +31,19 @@ public static class DamageTriggerActions
         {
             return false;
         }
-
+        if (!RequireDataAssetEntry(DamageTypeDataAsset.Data, damageTypeId, "damage type", out error, 
+                out var damageTypeData))
+            return false;
+        var damageType = DamageTypeUtils.DamageTypes[damageTypeId];
+        
         ArgUtility.TryGetOptionalInt(args, 3, out var max, out _, min);
         var damageAmount = Game1.random.Next(min, max + 1);
-        
         var player = Game1.player;
         
         if (ArgUtility.TryGet(args, 4, out var rangeId, out _))
         {
             return TryHandleRange(rangeId, monster, player, out error,
-                monsterHandler: m => m.currentLocation.DamageMonsterDirectly(
-                    m, damageAmount, player, damageTypeId, DamageTypeDataAsset.DamageTypeColors[damageTypeId]));
+                monsterHandler: m => m.currentLocation.DamageMonsterDirectly(m, damageAmount, player, damageType));
         }
 
         if (RequireContext(monster, out _))
@@ -51,14 +53,13 @@ public static class DamageTriggerActions
                 Log.Trace("Monster should not be interacted with.");
                 return true;
             }
-            if (damageTypeId == DamageType.Physical || !DamageTypeDataAsset.Exists(damageTypeId))
+            if (damageTypeId == DamageTypeUtils.Physical || !DamageTypeDataAsset.Exists(damageTypeId))
             {
                 monster.takeDamage(damageAmount, 0, 0, false, 0.0, player);
                 monster.currentLocation.debris.Add(new Debris(damageAmount, new Vector2(monster.GetBoundingBox().Center.X + 16,
                     monster.GetBoundingBox().Center.Y), new Color(255, 130, 0), 1f, monster));
             }
-            else monster.currentLocation.DamageMonsterDirectly(monster, damageAmount, Game1.player, damageTypeId, 
-                DamageTypeDataAsset.DamageTypeColors[damageTypeId]);
+            else monster.currentLocation.DamageMonsterDirectly(monster, damageAmount, Game1.player, damageType);
         }
 
         return true;

@@ -2,20 +2,12 @@ using CombatExtended.Framework.Util;
 
 namespace CombatExtended.Framework.Data.Player;
 
-public class ActionPointData
+public class ActionPointData : DisplayableDataModel
 {
     #nullable disable
     public int MaxAmount;
-    
-    public string DisplayName;
-    
-    public string Description;
 
     public float ReplenishTime = -1f;
-
-    public string Texture;
-
-    public int SpriteIndex;
     #nullable restore
 }
 

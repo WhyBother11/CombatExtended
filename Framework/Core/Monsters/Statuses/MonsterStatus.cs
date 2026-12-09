@@ -5,6 +5,7 @@ using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
 using StardewValley.Extensions;
 using StardewValley.Monsters;
+using StardewValley.TokenizableStrings;
 using Utility = CombatExtended.Framework.Util.Utility;
 
 namespace CombatExtended.Framework.Core.Monsters.Statuses;
@@ -98,8 +99,8 @@ public class MonsterStatus
     protected MonsterStatus(string id, MonsterStatusData data)
     {
         Id = id;
-        DisplayName = data.DisplayName;
-        Description = data.Description;
+        DisplayName = TokenParser.ParseText(data.DisplayName);
+        Description = TokenParser.ParseText(data.Description);
         Texture = Helper.GameContent.Load<Texture2D>(data.Texture);
         SpriteIndex = data.SpriteIndex;
         

@@ -1,7 +1,7 @@
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Content;
 
-namespace CombatExtended.Framework.Data.Player;
+namespace CombatExtended.Framework.Data.Areas;
 
 public class RangeTileData
 {

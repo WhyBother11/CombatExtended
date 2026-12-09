@@ -3,6 +3,7 @@ using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
+using StardewValley.TokenizableStrings;
 
 namespace CombatExtended.Framework.Core.Misc.ActionPoints;
 
@@ -61,8 +62,8 @@ public class ActionPoint
     protected ActionPoint(string id, ActionPointData data)
     {
         Id = id;
-        DisplayName = data.DisplayName;
-        Description = data.Description;
+        DisplayName = TokenParser.ParseText(data.DisplayName);
+        Description = TokenParser.ParseText(data.Description);
         MaxAmount = data.MaxAmount;
         CurrentAmount = MaxAmount;
         ReplenishTimeTicks = data.ReplenishTime.ToTicks();

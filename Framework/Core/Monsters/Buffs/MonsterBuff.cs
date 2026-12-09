@@ -7,6 +7,7 @@ using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
 using StardewValley.Extensions;
 using StardewValley.Monsters;
+using StardewValley.TokenizableStrings;
 using Utility = CombatExtended.Framework.Util.Utility;
 
 namespace CombatExtended.Framework.Core.Monsters.Buffs;
@@ -135,8 +136,8 @@ public class MonsterBuff
     protected MonsterBuff(string id, MonsterBuffData data)
     {
         Id = id;
-        DisplayName = data.DisplayName;
-        Description = data.Description;
+        DisplayName = TokenParser.ParseText(data.DisplayName);
+        Description = TokenParser.ParseText(data.Description);
         DurationTicks = data.Duration.CheckIfIndefiniteAndModify(v => v.ToTicks());
         DurationSeconds = data.Duration;
         Texture = Helper.GameContent.Load<Texture2D>(data.Texture);

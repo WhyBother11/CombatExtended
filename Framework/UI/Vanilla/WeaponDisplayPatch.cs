@@ -1,8 +1,8 @@
 using System.Reflection.Emit;
 using System.Text;
 using CombatExtended.Framework.Core.Buffs;
+using CombatExtended.Framework.Core.Damage;
 using CombatExtended.Framework.Core.Weapons;
-using CombatExtended.Framework.Data;
 using CombatExtended.Framework.Data.Damage;
 using CombatExtended.Framework.Data.Player.Items;
 using CombatExtended.Framework.Util;
@@ -96,15 +96,15 @@ public static class WeaponDisplayPatch
     {
         var extraDamageTypeData = WeaponStateEnabler.GetExtraDamageTypesWithState(weapon.ItemId);
         if (!extraDamageTypeData.Any()) return;
-        var extraDamageTypeColors = DamageTypeDataAsset.DamageTypeColors;
         foreach (var data in extraDamageTypeData)
         {
             var displayName = TokenParser.ParseText(DamageTypeDataAsset.Data[data.Type].DisplayName);
             var text = $"{data.MinDamage}-{data.MaxDamage} {displayName}";
             var height = spriteFont.MeasureString(text).Y;
             var iconSize = Math.Max(height, 40f);
-            var co = extraDamageTypeColors[data.Type];
-            var texture = DamageTypeDataAsset.Textures[data.Type];
+            var damageType = DamageTypeUtils.DamageTypes[data.Type];
+            var co = damageType.Color;
+            var texture = damageType.Texture;
             SUtility.drawWithShadow(spriteBatch, texture, new Vector2(x + 16, y + 16 + 4),
                 Game1.getSourceRectForStandardTileSheet(texture, DamageTypeDataAsset.Data[data.Type].SpriteIndex, 10, 10),
                 Color.White, 0, Vector2.Zero, flipped: false, layerDepth: 1f, scale: 4f

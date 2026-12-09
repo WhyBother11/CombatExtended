@@ -1,100 +1,55 @@
-using CombatExtended.Framework.Core.Monsters;
+using CombatExtended.Framework.Data.Damage;
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Graphics;
-using StardewModdingAPI.Events;
-using StardewValley;
-using StardewValley.Monsters;
-using Utility = CombatExtended.Framework.Util.Utility;
+using StardewValley.TokenizableStrings;
 
 namespace CombatExtended.Framework.Core.Damage;
 
-[Registrable]
-public static class DamageType
+public class DamageType
 {
-    public const string Physical = "Physical";
-    public const string Ice = "Ice";
-    public const string Fire = "Fire";
-    public const string Lightning = "Lightning";
-    public const string Radiant = "Radiant";
-    public const string Poison = "Poison";
-
-    private const string DamageTypeTexturePath = "assets/damage_types.png";
-
-    public static void Register()
-    {
-        Helper.Events.Content.AssetRequested += OnAssetRequested_LoadDamageTypesTexture;
-    }
+    public string Type { get; set; }
     
-    /// <summary>
-    /// Damage <paramref name="monster"/> directly and display <paramref name="damage"/> with custom <paramref name="damageColor"/>.
-    /// </summary>
-    /// <param name="location">Location with <paramref name="monster"/> to be damaged.</param>
-    /// <param name="monster">The monster to be damaged.</param>
-    /// <param name="damage">The damage to <paramref name="monster"/>.</param>
-    /// <param name="player">The current player.</param>
-    /// <param name="damageType">The type of damage.</param>
-    /// <param name="damageColor">The display colour of damage.</param>
-    public static void DamageMonsterDirectly(
-        this GameLocation location,
-        Monster monster,
-        int damage,
-        Farmer player,
-        string damageType,
-        Color damageColor
-    )
-    {
-        var actual = monster.TakeDamageWithDamageType(damage, damageType, player);
-        DamageNumbersDebris.Display(location, monster, actual, damageColor);
-    }
+    public string DisplayName { get; set; }
     
-    public static int TakeDamageWithDamageType(
-        this Monster monster,
-        int damage,
-        string damageTypeId,
-        Farmer? who)
-    {
-        if (!monster.ShouldBeInteractedWith()) return -1;
-        var actualDamage = GetDamageWithResistances(monster, damage, damageTypeId, who);
-        monster.Health -= actualDamage;
-        if (monster.Health <= 0)
-        {
-            monster.deathAnimation();
-            Utility.RaiseMonsterDeathTrigger(monster, monster.currentLocation);
-        }
+    public string Description { get; set; }
+    
+    public Color Color;
 
-        return actualDamage;
+    public Texture2D Texture;
+
+    public int SpriteIndex;
+    
+    
+    public DamageType(string type, string displayName, string description, Color color, Texture2D texture, int spriteIndex)
+    {
+        Type = type;
+        DisplayName = displayName;
+        Description = description;
+        Color = color;
+        Texture = texture;
+        SpriteIndex = spriteIndex;
     }
 
-    /// <summary>
-    /// Modify <paramref name="damage"/> based on <paramref name="monster"/>'s damage resistances.
-    /// </summary>
-    /// <param name="monster">The monster to be damaged.</param>
-    /// <param name="damage">The amount of damage.</param>
-    /// <param name="damageTypeId">The type of damage to the <paramref name="monster"/>.</param>
-    /// <param name="who">The damager player.</param>
-    /// <returns>The modified amount of damage with damage resistances applied.</returns>
-    public static int GetDamageWithResistances(
-        Monster monster,
-        int damage,
-        string damageTypeId,
-        Farmer? who)
+    public static DamageType Create(string type)
     {
-        var resistance = monster.GetResistances();
-        var mult = resistance.GetMult(damageTypeId);
-        if (mult.Equals(0.0)) return 0;
-        return (int) Math.Max(1, damage * mult);
+        if (!DamageTypeDataAsset.Data.TryGetValue(type, out var data))
+            throw new ArgumentException($"Unknown damage type: '{type}'.");
+        return Create(type, data);
     }
 
-    /// <summary>
-    /// Load texture of default damage types.
-    /// </summary>
-    /// <param name="sender">The event sender.</param>
-    /// <param name="e">See <see cref="AssetRequestedEventArgs"/>.</param>
-    private static void OnAssetRequested_LoadDamageTypesTexture(object? sender, AssetRequestedEventArgs e)
+    public static DamageType Create(string type, DamageTypeData data)
     {
-        if (e.NameWithoutLocale.IsEquivalentTo($"Mods/{Id}/DamageTypeTexture"))
+        Color? color = null;
+        if (!data.Color.StartsWith("-1"))
         {
-            e.LoadFromModFile<Texture2D>(DamageTypeTexturePath, AssetLoadPriority.Exclusive);
+            color = Utility.GetColor(data.Color);
+            if (color is null)
+                Log.Warn($"Cannot parse color data for damage type {data.DisplayName}, defaulting to physical damage color.");
         }
+        var parsedColor = color ?? new Color(byte.MaxValue, 130, 0);
+        var displayName = TokenParser.ParseText(data.DisplayName);
+        var description = TokenParser.ParseText(data.Description);
+        var texture = Helper.GameContent.Load<Texture2D>(data.Texture);
+        return new DamageType(type, displayName, description, parsedColor, texture, data.SpriteIndex);
     }
 }

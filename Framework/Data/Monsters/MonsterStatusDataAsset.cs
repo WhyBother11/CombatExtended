@@ -3,18 +3,8 @@ using Microsoft.Xna.Framework.Content;
 
 namespace CombatExtended.Framework.Data.Monsters;
 
-public class MonsterStatusData
+public class MonsterStatusData : DisplayableDataModel
 {
-    #nullable disable
-    public string DisplayName;
-
-    public string Description;
-    
-    public string Texture;
-    
-    public int SpriteIndex;
-    #nullable restore
-    
     [ContentSerializer(Optional = true)]
     public string? Condition;
     

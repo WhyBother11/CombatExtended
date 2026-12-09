@@ -7,7 +7,7 @@ using CombatExtended.Framework.Core.Monsters.Buffs;
 using CombatExtended.Framework.Core.Monsters.Stats;
 using CombatExtended.Framework.Core.Monsters.Statuses;
 using CombatExtended.Framework.Core.Projectiles;
-using CombatExtended.Framework.Data.Player;
+using CombatExtended.Framework.Data.Areas;
 using CombatExtended.Framework.TriggersActionsGSQ.Abilities;
 using CombatExtended.Framework.TriggersActionsGSQ.MonsterBuffs;
 using CombatExtended.Framework.TriggersActionsGSQ.Projectiles;
@@ -34,6 +34,7 @@ public class DamageWrapper
     }
 }
 
+#pragma warning disable CS8625
 public static class TriggerActionGSQTokenUtils
 {
     /// <summary>
@@ -223,6 +224,18 @@ public static class TriggerActionGSQTokenUtils
         if (value is null)
         {
             error = $"No {valueName} present in '{contextName}'.";
+            return false;
+        }
+        error = null;
+        return true;
+    }
+
+    public static bool RequireDataAssetEntry<TD>(Dictionary<string, TD> dict, string key, string dataEntity, 
+        out string error, [MaybeNullWhen(false)]out TD data)
+    {
+        if (!dict.TryGetValue(key, out data))
+        {
+            error = $"Unknown {dataEntity} ID: '{key}'.";
             return false;
         }
         error = null;

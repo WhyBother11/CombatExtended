@@ -330,16 +330,14 @@ public static class Extensions
     {
         foreach (var attributesDamage in attributes.Damages)
         {
-            if (!DamageTypeDataAsset.Exists(attributesDamage.DamageType))
+            Utility.TryWithWarning<KeyNotFoundException>(Log, () =>
             {
-                Log.Warn($"Unknown damage type ID: {attributesDamage.DamageType}.");
-                continue;
-            }
-            Utility.GetTokenizableValues(monster, attributesDamage.MinDamage, attributesDamage.MaxDamage,
-                out var minDamage, out var maxDamage);
-            var damageRoll = Game1.random.Next(minDamage, maxDamage + 1);
-            monster.currentLocation.DamageMonsterDirectly(monster, damageRoll, Game1.player, attributesDamage.DamageType,
-                DamageTypeDataAsset.DamageTypeColors[attributesDamage.DamageType]);
+                Utility.GetTokenizableValues(monster, attributesDamage.MinDamage, attributesDamage.MaxDamage,
+                    out var minDamage, out var maxDamage);
+                var damageRoll = Game1.random.Next(minDamage, maxDamage + 1);
+                var damageType = DamageTypeUtils.DamageTypes[attributesDamage.DamageType];
+                monster.currentLocation.DamageMonsterDirectly(monster, damageRoll, Game1.player, damageType);
+            }, $"Ignored unknown damage type ID: '{attributesDamage.DamageType}'.");
         }
     }
     

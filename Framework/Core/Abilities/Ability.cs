@@ -1,10 +1,12 @@
 using System.Text;
 using CombatExtended.Framework.Core.Abilities.Impl;
 using CombatExtended.Framework.Core.Areas.Ranges;
+using CombatExtended.Framework.Data.Areas;
 using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
+using StardewValley.TokenizableStrings;
 
 namespace CombatExtended.Framework.Core.Abilities;
 
@@ -87,8 +89,8 @@ public class Ability
     protected Ability(string id, AbilityData data)
     {
         Id = id;
-        DisplayName = data.DisplayName;
-        Description = data.Description;
+        DisplayName = TokenParser.ParseText(data.DisplayName);
+        Description = TokenParser.ParseText(data.Description);
         CooldownTicks = data.Cooldown.ToTicks();
         CooldownSeconds = data.Cooldown;
         Texture = Helper.GameContent.Load<Texture2D>(data.Texture);
@@ -222,7 +224,7 @@ public class Ability
     public static Ability Create(string abilityId)
     {
         if (!AbilityDataAsset.Data.TryGetValue(abilityId, out var abilityData))
-            throw new ArgumentException($"Unknown ability ID {abilityId}");
+            throw new ArgumentException($"Unknown ability ID: '{abilityId}'.");
         if (CustomDataAbilityFactories.TryGetValue(abilityId, out var dataFactory))
             return dataFactory(abilityData);
         

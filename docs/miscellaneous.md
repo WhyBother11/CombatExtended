@@ -2,6 +2,22 @@
 
 This doc contains all the miscellaneous stuff that is does not warrant a separate doc.
 
+## Keywords
+
+Keywords are utility keys associated with some of the mod mechanics to have uniform tooltips explaining added mechanics.
+For example, you may add want two abilities to apply the same monster buff. To inform player about what does this monster
+buff do and to not repeat it in the description, you may instead add keyword entry and use it in both of ability data.
+
+Keyword data is located in `Mods/WhyBother11.CombatExtended/Keywords`. This is a dictionary with key being keyword ID 
+and value being data model described below.
+
+## KeywordData
+
+| Field                               | Type                        | Description                                                        |
+|-------------------------------------|-----------------------------|--------------------------------------------------------------------|
+| `DisplayName`                       | `string`                    | The tokenizable text for in-game display name of this keyword.     |
+| `Description`                       | `string`                    | The tokenizable text for in-game description name of this keyword. |
+
 ## Sequences
 
 Some of the trigger actions added by the mod can have certain effect for some time. You may want to do some trigger actions

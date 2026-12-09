@@ -1,5 +1,6 @@
 using CombatExtended.Framework.Core.Areas.Ranges;
 using CombatExtended.Framework.Core.Misc.Animations;
+using CombatExtended.Framework.Data.Areas;
 using CombatExtended.Framework.Data.Effects;
 using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;

@@ -1,9 +1,7 @@
 using CombatExtended.Framework.Core.Damage;
-using CombatExtended.Framework.Data.Damage;
 using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
 using StardewValley.Menus;
-using StardewValley.TokenizableStrings;
 using Utility = CombatExtended.Framework.Util.Utility;
 
 namespace CombatExtended.Framework.UI.Components;
@@ -11,32 +9,32 @@ namespace CombatExtended.Framework.UI.Components;
 public class DamageIconComponent : IComponent
 {
     public Rectangle Bounds { get; set; }
-    
-    public string DamageType { get; set; }
-    
-    public DamageTypeData DamageTypeData { get; set; }
 
-    public DamageIconComponent(Rectangle bounds, string damageType, DamageTypeData damageTypeData)
+    public DamageType DamageType;
+
+    public DamageIconComponent(Rectangle bounds, DamageType damageType)
     {
         Bounds = bounds;
         DamageType = damageType;
-        DamageTypeData = damageTypeData;
     }
 
     public void Draw(SpriteBatch spriteBatch, SpriteFont font, int xOffset, int yOffset)
     {
-        var texture = DamageTypeDataAsset.Textures[DamageType];
+        var texture = DamageType.Texture;
         var sourceRect = Game1.getSourceRectForStandardTileSheet(texture,
-            DamageTypeData.SpriteIndex, 10, 10);
-        SUtility.drawWithShadow(spriteBatch, DamageTypeDataAsset.Textures[DamageType], new Vector2(Bounds.X + xOffset,
+            DamageType.SpriteIndex, 10, 10);
+        SUtility.drawWithShadow(spriteBatch, texture, new Vector2(Bounds.X + xOffset,
                 Bounds.Y + yOffset), sourceRect, Color.White, 0, Vector2.Zero, scale: 4f);
     }
 
     public void OnHover(SpriteBatch spriteBatch, int x, int y)
     {
-        var text = string.Format(Helper.Translation.Get("string.mi-menu.damage-type"), 
-            TokenParser.ParseText(DamageTypeData.DisplayName));
-        IClickableMenu.drawToolTip(spriteBatch, text, "", null);
+        var title = Game1.parseText(
+            string.Format(Helper.Translation.Get("string.mi-menu.damage-type"), DamageType.DisplayName),
+            Game1.smallFont, DrawUtil.MaxTooltipWidth
+        );
+        var description = Game1.parseText(DamageType.Description, Game1.smallFont, DrawUtil.MaxTooltipWidth);
+        IClickableMenu.drawToolTip(spriteBatch, description, title, null);
     }
     
     public bool Contains(int x, int y) => Bounds.Contains(x, y);
@@ -82,9 +80,7 @@ public class DamageResistanceComponent : IComponent
 {
     public Rectangle Bounds { get; set; }
     
-    public string DamageType { get; set; }
-    
-    public DamageTypeData DamageTypeData { get; set; }
+    public DamageType DamageType { get; set; }
     
     public Resistance Resistance { get; set; }
 
@@ -96,18 +92,15 @@ public class DamageResistanceComponent : IComponent
     private DamageIconComponent _damageIconComponent;
     #nullable restore
     
-    public DamageResistanceComponent(Rectangle bounds, string damageType, DamageTypeData damageTypeData,
-        Resistance resistance)
+    public DamageResistanceComponent(Rectangle bounds, DamageType damageType, Resistance resistance)
     {
         Bounds = bounds;
         DamageType = damageType;
-        DamageTypeData = damageTypeData;
         Resistance = resistance;
     }
 
     public void Draw(SpriteBatch spriteBatch, SpriteFont font, int xOffset, int yOffset)
     {
-        //var resistanceTexture = Utility.ModCursorsTexture;
         var x = Bounds.X + xOffset;
         var y = Bounds.Y + yOffset;
         const string dashText = " — ";
@@ -115,7 +108,7 @@ public class DamageResistanceComponent : IComponent
         if (_dirty)
         {
             var damageIconBounds = new Rectangle(x, y, 40, 40);
-            _damageIconComponent = new DamageIconComponent(damageIconBounds, DamageType, DamageTypeData);
+            _damageIconComponent = new DamageIconComponent(damageIconBounds, DamageType);
             var resistanceBounds = new Rectangle(x + 40 + (int)dashTextW, y, 
                 Bounds.Width - 40 - (int)dashTextW, (int)Math.Max(dashTextH, 48f));
             _resistanceComponent = new ResistanceComponent(resistanceBounds, Resistance);

@@ -4,21 +4,13 @@ using Microsoft.Xna.Framework.Content;
 namespace CombatExtended.Framework.Data.Player;
 
 #pragma warning disable CS8618
-public class AbilityData
+public class AbilityData : DisplayableDataModel
 {
     
     #nullable disable
     public string Type;
 
-    public string DisplayName;
-
-    public string Description;
-
     public float Cooldown;
-
-    public string Texture;
-
-    public int SpriteIndex;
     #nullable restore
     
     [ContentSerializer(Optional = true)] 

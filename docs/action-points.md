@@ -6,14 +6,14 @@ and value being data model described below.
 
 ## ActionPointData
 
-| Field           | Type     | Description                                                                                                                                               |
-|-----------------|----------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `MaxAmount`     | `int`    | The maximum amount of this action point.                                                                                                                  |
-| `DisplayName`   | `string` | The text for in-game display name of this action point.                                                                                                   |
-| `Description`   | `string` | The text for in-game description name of this action point. The max amount and replenish time (if not `-1`) are automatically displayed in-game.          |
-| `Texture`       | `string` | The asset name containing icon for this action point. The icon should be 16x16.                                                                           |
-| `SpriteIndex`   | `int`    | The index within `Texture` of icon for this action point.                                                                                                 |
-| `ReplenishTime` | `float`  | *(Optional)* The time (in seconds) for one action point to be replenished. If set to `-1`, action points are not replenished with time. Defaults to `-1`. |
+| Field           | Type     | Description                                                                                                                                                  |
+|-----------------|----------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `MaxAmount`     | `int`    | The maximum amount of this action point.                                                                                                                     |
+| `DisplayName`   | `string` | The tokenizable text for in-game display name of this action point.                                                                                          |
+| `Description`   | `string` | The tokenizable text for in-game description name of this action point. The max amount and replenish time (if not `-1`) are automatically displayed in-game. |
+| `Texture`       | `string` | The asset name containing icon for this action point. The icon should be 16x16.                                                                              |
+| `SpriteIndex`   | `int`    | The index within `Texture` of icon for this action point.                                                                                                    |
+| `ReplenishTime` | `float`  | *(Optional)* The time (in seconds) for one action point to be replenished. If set to `-1`, action points are not replenished with time. Defaults to `-1`.    |
 
 Example:
 

@@ -2,19 +2,29 @@ using StardewModdingAPI.Events;
 
 namespace CombatExtended.Framework.Data;
 
-public class DataAsset<TD>
+public class DataAsset<TD> : ISubscriptableDataAsset
 {
+    public event Action? EventsOnRequested;
+    
+    public event Action? EventsOnReady;
+
+    public event Action? EventsOnInvalidated;
     
     public static Dictionary<string, TD> Data => _instance.InstanceData;
     
-    protected Dictionary<string, TD>? _data;
-    protected Dictionary<string, TD> InstanceData => _data ??= Helper.GameContent.Load<Dictionary<string, TD>>(_path);
+    protected Dictionary<string, TD>? InstanceDataBacking;
+    protected Dictionary<string, TD> InstanceData => InstanceDataBacking ??= Helper.GameContent.Load<Dictionary<string, TD>>(_path);
 
-    protected static DataAsset<TD> _instance;
+    public static DataAsset<TD> _instance;
 
     private readonly string _path;
     
     protected DataAsset(string path) => _path = path;
+
+    public static void SubscribeOn(SubscribeTo subscribeTo, Action subscribeHandler)
+    {
+        _instance.Subscribe(subscribeTo, subscribeHandler);
+    }
 
     protected static void RegisterAsset()
     {
@@ -22,7 +32,17 @@ public class DataAsset<TD>
         Helper.Events.Content.AssetReady += _instance.OnAssetReady;
         Helper.Events.Content.AssetsInvalidated += _instance.OnAssetInvalidated;
     }
-    
+
+    public void Subscribe(SubscribeTo subscribeTo, Action subscribeHandler)
+    {
+        switch (subscribeTo)
+        {
+            case <= SubscribeTo.Requested: EventsOnRequested += subscribeHandler; break;
+            case SubscribeTo.Ready: EventsOnReady += subscribeHandler; break;
+            case >= SubscribeTo.Invalidated: EventsOnInvalidated += subscribeHandler; break;
+        }
+    }
+
     /// <summary>
     /// Load associated data asset. By default, empty dictionary is loaded.
     /// </summary>
@@ -53,6 +73,7 @@ public class DataAsset<TD>
         {
             Load(e);
             OnRequested();
+            EventsOnRequested?.Invoke();
         }
     }
     
@@ -60,8 +81,9 @@ public class DataAsset<TD>
     {
         if (e.NameWithoutLocale.IsEquivalentTo(_path))
         {
-            _data = Helper.GameContent.Load<Dictionary<string, TD>>(_path);
+            InstanceDataBacking = Helper.GameContent.Load<Dictionary<string, TD>>(_path);
             OnReady();
+            EventsOnReady?.Invoke();
         }
     }
 
@@ -72,8 +94,9 @@ public class DataAsset<TD>
             if (assetName.IsEquivalentTo(_path))
             {
                 Log.Trace($"Invalidated asset {assetName}");
-                _data = null;
+                InstanceDataBacking = null;
                 OnInvalidated();
+                EventsOnInvalidated?.Invoke();
             }
         }
     }

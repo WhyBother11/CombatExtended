@@ -1,7 +1,6 @@
 using CombatExtended.Framework.Core.Damage;
 using CombatExtended.Framework.Data.Damage;
 using CombatExtended.Framework.Data.Effects;
-using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using CombatExtended.Framework.Util;
 using HarmonyLib;
@@ -105,8 +104,7 @@ public class CustomProjectile : Projectile
         if (farmer is null) return;
         if (n is not Monster monster) return;
         var damage = Game1.random.Next(Data.MinDamage, Data.MaxDamage + 1);
-        location.DamageMonsterDirectly(monster, damage, farmer, Data.DamageType, 
-            DamageTypeDataAsset.DamageTypeColors[Data.DamageType]);
+        location.DamageMonsterDirectly(monster, damage, farmer, DamageTypeUtils.DamageTypes[Data.DamageType]);
         piercesLeft.Value -= 1;
 
         var item = ItemRegistry.Create("(O)168");

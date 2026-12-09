@@ -1,5 +1,4 @@
-using CombatExtended.Framework.Data;
-using CombatExtended.Framework.Data.Player;
+using CombatExtended.Framework.Data.Areas;
 
 namespace CombatExtended.Framework.Core.Areas.Ranges.Impl;
 

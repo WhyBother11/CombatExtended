@@ -1,7 +1,6 @@
 using CombatExtended.Framework.Core.Areas.Ranges;
 using CombatExtended.Framework.Core.Monsters.Statuses;
-using CombatExtended.Framework.Data.Effects;
-using CombatExtended.Framework.Data.Player;
+using CombatExtended.Framework.Data.Areas;
 using CombatExtended.Framework.Util;
 using StardewValley;
 using StardewValley.Monsters;

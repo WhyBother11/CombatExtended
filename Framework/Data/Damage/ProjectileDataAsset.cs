@@ -1,7 +1,7 @@
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Content;
 
-namespace CombatExtended.Framework.Data.Player;
+namespace CombatExtended.Framework.Data.Damage;
 
 // todo: doEffect on projectiles
 #pragma warning disable CS8618
@@ -15,7 +15,7 @@ public class ProjectileData
     public int MaxDamage = 0;
 
     [ContentSerializer(Optional = true)] 
-    public string DamageType = Core.Damage.DamageType.Physical;
+    public string DamageType = Core.Damage.DamageTypeUtils.Physical;
     
     [ContentSerializer(Optional = true)]
     public int Bounces = 0;

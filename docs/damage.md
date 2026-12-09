@@ -228,3 +228,16 @@ Format: `DamageByType <DamageTypeId>`
 Can be used only in `Damage context`. This context token will substitute in the value of damage amount of given type, as
 specified by `DamageTypeId`, that was dealt to the monster. If damage with given type was not dealt, token will substitute
 in `0`.
+
+## Tokenizable strings
+
+### `WhyBother11.CombatExtended_LocalizedDamageType`
+
+Format: `WhyBother11.CombatExtended_LocalizedDamageType <DamageTypeKey>`
+
+This tokenizable string will substitute in localized damage type by given `DamageTypeKey`. This is mostly intended for use with
+default damage types, in which case the values for key are following: `physical` (`Physical` damage type), `ice` (`Ice` damage
+type), `fire` (`Fire` damage type), `lightning` (`Lightning` damage type), `radiant` (`Radiant` damage type), `poison`
+(`Poison` damage type). For other damage types added by other mods, this tokenizable string will substitute in `DisplayName`,
+taken from damage type data entry with ID being `DamageTypeKey` (so if working with CP don't use this tokenizable string 
+inside of it, just use i18n localization tokens).
