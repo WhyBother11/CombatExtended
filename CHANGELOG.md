@@ -20,6 +20,15 @@ game state query to resolve such tokens.
 - `MinValue` and `MaxValue` fields in `DamageModifierData` now support context tokens and tokenizable strings.
 - Made `DisplayName` and `Description` in `AbilityData`, `ActionPointData`, `MonsterBuffData`, `MonsterStatusData`,
 `DamageTypeData` tokenizable.
+- Renamed `DoEffectEverySec` and `Effects` fields in `MonsterBuffData` to `DoTriggerEverySec` and `TriggerAttributes`
+respectively, `EffectsPerStack` to `TriggerAttributesPerStack` in `MonsterBuffStackableData`, `DoEffectEverySec` and `Effects` 
+fields in `MonsterStatusData` to `DoTriggerEverySec` and `TriggerAttributes` respectively. As well as renamed trigger
+`WhyBother11.CombatExtended_MonsterBuffEffectTriggered` to `WhyBother11.CombatExtended_MonsterBuffTriggered`.
+- Renamed following fields in `AbilityData`: `TriggerActionCondition` to `UseActionCondition`, `ActionsOnTrigger` to `ActionsOnUse`.
+Renamed following fields in `AbilityContinousData`: `EffectActionCondition` to `TriggerActionCondition`, `ActionsOnEffect`
+to `ActionsOnTrigger`, `DoEffectEverySec` to `DoTriggerEverySec`. As well as renamed triggers `WhyBother11.CombatExtended_AbilityTriggered`
+- and `WhyBother11.CombatExtended_AbilityEffectTriggered` to `WhyBother11.CombatExtended_AbilityUsed` and 
+`WhyBother11.CombatExtended_AbilityTriggered` respectively.
 
 ## 0.9.0
 

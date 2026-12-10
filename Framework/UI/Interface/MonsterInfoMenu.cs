@@ -62,7 +62,7 @@ public class MonsterInfoMenu : VerticalScrollableMenu
         
         MonsterBuffs = monster.GetMonsterBuffs();
         MonsterStatuses = monster.modData.TryGetValue(MonsterStatus.MonsterModDataStatusesKey, out var statusesStr)
-            ? statusesStr.Split(' ').Select(MonsterStatus.Create).ToList()
+            ? statusesStr.Split(' ').Where(id => id.Any()).Select(MonsterStatus.Create).ToList()
             : new List<MonsterStatus>();
         _monsterBuffs = new MonsterBuffGridMenu(new Rectangle(0, 0, RightSectionWidth / 2, 68),
             GridMenuOrientation.Horizontal, -1, 2);
@@ -213,10 +213,13 @@ public class MonsterInfoMenu : VerticalScrollableMenu
 
     private void DrawMonsterBuffs(SpriteBatch b, SpriteFont font, ref int x, ref int y)
     {
-        var text = Helper.Translation.Get("string.mi-menu.monster-buffs");
-        var textHeight = (int)font.MeasureString(text).Y;
-        SUtility.drawTextWithShadow(b, text, font, new Vector2(x, y + 4), Game1.textColor);
-        y += 8 + textHeight;
+        if (MonsterBuffs.Count > 0)
+        {
+            var text = Helper.Translation.Get("string.mi-menu.monster-buffs");
+            var textHeight = (int)font.MeasureString(text).Y;
+            SUtility.drawTextWithShadow(b, text, font, new Vector2(x, y + 4), Game1.textColor);
+            y += 8 + textHeight;
+        }
         if (_monsterBuffsDirty)
         {
             var localX = x;
@@ -233,10 +236,13 @@ public class MonsterInfoMenu : VerticalScrollableMenu
 
     private void DrawMonsterStatuses(SpriteBatch b, SpriteFont font, ref int x, ref int y)
     {
-        var text = Helper.Translation.Get("string.mi-menu.monster-statuses");
-        var textHeight = (int)font.MeasureString(text).Y;
-        SUtility.drawTextWithShadow(b, text, font, new Vector2(x, y + 4), Game1.textColor);
-        y += 8 + textHeight;
+        if (MonsterStatuses.Count > 0)
+        {
+            var text = Helper.Translation.Get("string.mi-menu.monster-statuses");
+            var textHeight = (int)font.MeasureString(text).Y;
+            SUtility.drawTextWithShadow(b, text, font, new Vector2(x, y + 4), Game1.textColor);
+            y += 8 + textHeight;
+        }
         if (_monsterStatusesDirty)
         {
             var localX = x;

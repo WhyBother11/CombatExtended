@@ -15,5 +15,5 @@ public static class MonsterBuffTriggers
     private static void MonsterBuffExpired() {}
     
     [Trigger]
-    private static void MonsterBuffEffectTriggered() {}
+    private static void MonsterBuffTriggered() {}
 }

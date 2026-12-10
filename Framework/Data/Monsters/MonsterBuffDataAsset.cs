@@ -14,7 +14,7 @@ public class MonsterBuffData : DisplayableDataModel
     #nullable restore
 
     [ContentSerializer(Optional = true)] 
-    public float DoEffectEverySec = 0;
+    public float DoTriggerEverySec = 0;
 
     [ContentSerializer(Optional = true)]
     public float DoAnimationEverySec = 0;
@@ -32,7 +32,7 @@ public class MonsterBuffData : DisplayableDataModel
     public MonsterBuffAttributesData? Attributes;
 
     [ContentSerializer(Optional = true)] 
-    public MonsterBuffAttributesData? Effects;
+    public MonsterBuffAttributesData? TriggerAttributes;
 
     [ContentSerializer(Optional = true)] 
     public MonsterBuffStackableData? StackableData;
@@ -51,7 +51,7 @@ public class MonsterBuffData : DisplayableDataModel
         public MonsterBuffAttributesData? AttributesPerStack;
         
         [ContentSerializer(Optional = true)] 
-        public MonsterBuffAttributesData? EffectsPerStack;
+        public MonsterBuffAttributesData? TriggerAttributesPerStack;
     }
 }
 

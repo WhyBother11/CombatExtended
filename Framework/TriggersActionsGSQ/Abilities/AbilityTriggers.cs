@@ -6,7 +6,7 @@ namespace CombatExtended.Framework.TriggersActionsGSQ.Abilities;
 public class AbilityTriggers
 {
     [Trigger]
-    private static void AbilityTriggered() {}
+    private static void AbilityUsed() {}
     
     [Trigger]
     private static void AbilityEnded() {}
@@ -15,5 +15,5 @@ public class AbilityTriggers
     private static void AbilityCooldownEnded() {}
     
     [Trigger]
-    private static void AbilityEffectTriggered() {}
+    private static void AbilityTriggered() {}
 }

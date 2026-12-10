@@ -217,7 +217,7 @@ public class AbilityHotbar : GridMenu<AbilityComponent>
             {
                 Log.Trace("Registered use ability key usage.");
                 var ability = hotbar.Current;
-                AbilityManager.TriggerAbility(ability);
+                AbilityManager.UseAbility(ability);
             }
         }
 

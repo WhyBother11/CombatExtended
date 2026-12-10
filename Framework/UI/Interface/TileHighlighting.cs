@@ -31,11 +31,7 @@ public static class TileHighlighting
     {
         var player = Game1.player;
         var cursorTile = Helper.Input.GetCursorPosition().Tile;
-        var tiles = ability.GetHighlightedTiles(
-            player,
-            player.currentLocation,
-            cursorTile,
-            player.Tile);
+        var tiles = ability.GetHighlightedTiles(player, cursorTile, player.Tile);
         ClearHighlightedTiles();
         TilesToHighlight.AddRange(tiles);
     }

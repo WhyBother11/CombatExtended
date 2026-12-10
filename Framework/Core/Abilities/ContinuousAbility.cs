@@ -25,15 +25,15 @@ public class ContinuousAbility : Ability
     public float DurationSeconds { get; set; }
 
     /// <summary>
-    /// How often should ability's effect be triggered, measured in ticks.
-    /// <remarks>0 means ability has no additional effects.</remarks>
+    /// How often should ability be triggered, measured in ticks.
+    /// <remarks>0 means ability has no additional trigger effects.</remarks>
     /// </summary>
-    public int DoEffectEveryTick { get; set; }
+    public int DoTriggerEveryTick { get; set; }
     
     /// <summary>
-    /// The elapsed amount of ticks since last effect triggered.
+    /// The elapsed amount of ticks since last triggered.
     /// </summary>
-    public int EffectTicksElapsed { get; set; }
+    public int TriggerTicksElapsed { get; set; }
     
     /// <summary>
     /// The elapsed amount of ticks while active and duration not ended.
@@ -41,9 +41,14 @@ public class ContinuousAbility : Ability
     public int DurationTicksElapsed { get; set; }
     
     /// <summary>
-    /// Whether this ability's effects should be disabled when associated weapon is unequipped.
+    /// Whether this ability's trigger effects should be disabled when associated weapon is unequipped.
     /// </summary>
-    public bool EffectAttachedToWeapon { get; set; }
+    public bool AttachedToWeapon { get; set; }
+    
+    /// <summary>
+    /// Whether this ability is currently not in the list of active abilities, but still has effects to trigger.
+    /// </summary>
+    public bool StashedAway { get; set; }
     
     /// <summary>
     /// The GSQ condition to execute <see cref="ActionsOnEnd"/>, if any.
@@ -56,14 +61,14 @@ public class ContinuousAbility : Ability
     public List<string>? ActionsOnEnd { get; set; }
     
     /// <summary>
-    /// The GSQ condition to execute <see cref="ActionsOnEffect"/>, if any.
+    /// The GSQ condition to execute <see cref="ActionsOnTrigger"/>, if any.
     /// </summary>
-    public string? EffectActionCondition { get; set; }
+    public string? TriggerActionCondition { get; set; }
     
     /// <summary>
     /// The list of trigger actions to execute when this ability's effect is triggered.
     /// </summary>
-    public List<string>? ActionsOnEffect { get; set; }
+    public List<string>? ActionsOnTrigger { get; set; }
 
     /// <summary>
     /// Whether the end of this ability was already handled.
@@ -85,47 +90,63 @@ public class ContinuousAbility : Ability
         }
         DurationTicks = data.ContinuousAbilityData.Duration.ToTicks();
         DurationSeconds = data.ContinuousAbilityData.Duration;
-        EffectAttachedToWeapon = data.ContinuousAbilityData.AttachedToWeapon;
-        DoEffectEveryTick = data.ContinuousAbilityData.DoEffectEverySec.ToTicks();
+        AttachedToWeapon = data.ContinuousAbilityData.AttachedToWeapon;
+        DoTriggerEveryTick = data.ContinuousAbilityData.DoEffectEverySec.ToTicks();
         DurationTicksElapsed = DurationTicks;
         EndActionCondition = data.ContinuousAbilityData.EndActionCondition;
         ActionsOnEnd = data.ContinuousAbilityData.ActionsOnEnd;
-        EffectActionCondition = data.ContinuousAbilityData.EffectActionCondition;
-        ActionsOnEffect = data.ContinuousAbilityData.ActionsOnEffect;
+        TriggerActionCondition = data.ContinuousAbilityData.TriggerActionCondition;
+        ActionsOnTrigger = data.ContinuousAbilityData.ActionsOnTrigger;
     }
     
-    protected override void OnTrigger(Farmer player, GameLocation location, Vector2 cursorTile, Vector2 playerTile)
+    public override void Use(Farmer player, Vector2 cursorTile, Vector2 playerTile)
     {
+        base.Use(player, cursorTile, playerTile);
         DurationTicksElapsed = 0;
         IsActive = true;
         IsEndHandled = false;
     }
 
     /// <summary>
-    /// Do effect of this ability every <see cref="DoEffectEveryTick"/> ticks.
+    /// Trigger this ability every <see cref="DoTriggerEveryTick"/> ticks.
     /// </summary>
     /// <param name="player">The player instance.</param>
-    /// <param name="location">The player's location.</param>
-    public virtual void DoEffect(Farmer player, GameLocation location) {}
+    public virtual void Trigger(Farmer player) {}
 
     /// <summary>
     /// End this ability's duration.
     /// </summary>
     /// <param name="player">The player instance.</param>
-    /// <param name="location">The player's location.</param>
-    public void EndDuration(Farmer player, GameLocation location)
+    public virtual void EndDuration(Farmer player)
     {
         IsActive = false;
         IsEndHandled = true;
-        OnDurationEnd(player, location);
     }
 
-    /// <summary>
-    /// Raised when this ability's duration is ended, which starts cooldown elapsing.
-    /// </summary>
-    /// <param name="player"></param>
-    /// <param name="location"></param>
-    public virtual void OnDurationEnd(Farmer player, GameLocation location) {}
+    public override string Update(Farmer player, int ticksElapsed)
+    {
+        if (IsEndHandled) 
+            return base.Update(player, ticksElapsed);
+        if (DurationTicksElapsed >= DurationTicks)
+        {
+            EndDuration(player);
+            return AbilityUpdateConstants.DurationJustEnded;
+        }
+
+        if (DoTriggerEveryTick > 0 && (!AttachedToWeapon || !StashedAway))
+        {
+            if (TriggerTicksElapsed >= DoTriggerEveryTick)
+            {
+                Trigger(player);
+                TriggerTicksElapsed = 0;
+                DurationTicksElapsed += ticksElapsed;
+                return AbilityUpdateConstants.Triggered;
+            }
+            TriggerTicksElapsed += ticksElapsed;
+        }
+        DurationTicksElapsed += ticksElapsed;
+        return AbilityUpdateConstants.Active;
+    }
 
     protected override StringBuilder AppendDescription(StringBuilder description)
     {

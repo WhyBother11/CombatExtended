@@ -48,26 +48,26 @@ public class MonsterStatus
     public string? Condition;
 
     /// <summary>
-    /// How often should effect of this monster status be triggered, measured in ticks.
-    /// <remarks>0 means monster status has no additional effects.</remarks>
+    /// How often should this monster status be triggered, measured in ticks.
+    /// <remarks>0 means monster status has no additional trigger effects.</remarks>
     /// </summary>
-    public int DoEffectEveryTick { get; set; }
+    public int DoTriggerEveryTick { get; set; }
     
     /// <summary>
-    /// How often should effect of this monster status be triggered, measured in seconds.
-    /// <remarks>0 means monster status has no additional effects.</remarks>
+    /// How often should this monster status be triggered, measured in seconds.
+    /// <remarks>0 means monster status has no additional trigger effects.</remarks>
     /// </summary>
-    public float DoEffectEverySec { get; set; }
+    public float DoTriggerEverySec { get; set; }
     
     /// <summary>
-    /// The elapsed amount of ticks since last effect triggered.
+    /// The elapsed amount of ticks since last triggered.
     /// </summary>
-    public int EffectTicksElapsed { get; set; }
+    public int TriggerTicksElapsed { get; set; }
     
     /// <summary>
-    /// The amount of times effect of this monster status was triggered.
+    /// The amount of times this monster status was triggered.
     /// </summary>
-    protected int EffectTimesTriggered { get; set; }
+    protected int TimesTriggered { get; set; }
     
     /// <summary>
     /// The elapsed amount of ticks since last animation started.
@@ -90,9 +90,9 @@ public class MonsterStatus
     public MonsterStatusAttributes Attributes { get; set; }
     
     /// <summary>
-    /// The status attributes to apply to affected monster whenever effect of this monster status is triggered.
+    /// The status attributes to apply to affected monster when this monster status is triggered.
     /// </summary>
-    public MonsterStatusAttributes EffectAttributes { get; set; }
+    public MonsterStatusAttributes TriggerAttributes { get; set; }
     
     protected readonly List<TemporaryAnimatedSprite> TasList = new ();
 
@@ -107,12 +107,12 @@ public class MonsterStatus
         if (data.Attributes is not null)
             Attributes = MonsterStatusAttributes.Create(data.Attributes);
         else Attributes = MonsterStatusAttributes.CreateEmpty();
-        if (data.Effects is not null)
-            EffectAttributes = MonsterStatusAttributes.Create(data.Effects);
-        else EffectAttributes = MonsterStatusAttributes.CreateEmpty();
+        if (data.TriggerAttributes is not null)
+            TriggerAttributes = MonsterStatusAttributes.Create(data.TriggerAttributes);
+        else TriggerAttributes = MonsterStatusAttributes.CreateEmpty();
         
-        DoEffectEveryTick = data.DoEffectEverySec.ToTicks();
-        DoEffectEverySec = data.DoEffectEverySec;
+        DoTriggerEveryTick = data.DoTriggerEverySec.ToTicks();
+        DoTriggerEverySec = data.DoTriggerEverySec;
         DoAnimationEveryTick = data.DoAnimationEverySec.ToTicks();
         AnimationTemporaryAnimatedSprite = data.AnimationTemporaryAnimatedSprites;
         TemporaryAnimatedSprites = data.TemporaryAnimatedSprites;
@@ -145,28 +145,44 @@ public class MonsterStatus
     {
         RemoveStatusFromMonster(monster);
         monster.RemoveMonsterStatusAttributes(Attributes);
-        for (var i = 0; i < EffectTimesTriggered; i++)
+        for (var i = 0; i < TimesTriggered; i++)
         {
-            monster.RemoveMonsterStatusAttributes(EffectAttributes);
+            monster.RemoveMonsterStatusAttributes(TriggerAttributes);
         }
     }
     
     /// <summary>
-    /// Do effect of this monster status every <see cref="MonsterStatus.DoEffectEveryTick"/> ticks.
+    /// Trigger effects of this monster status every <see cref="DoTriggerEveryTick"/> ticks.
     /// </summary>
     /// <param name="monster">The monster to which this monster status was applied.</param>
-    public virtual void DoEffect(Monster monster)
+    public virtual void Trigger(Monster monster)
     {
-        monster.ApplyMonsterStatusAttributes(EffectAttributes);
-        EffectTimesTriggered++;
+        monster.ApplyMonsterStatusAttributes(TriggerAttributes);
+        TimesTriggered++;
+    }
+
+    public virtual string Update(Monster monster, int elapsedTicks)
+    {
+        if (DoTriggerEveryTick > 0)
+        {
+            if (TriggerTicksElapsed >= DoTriggerEveryTick)
+            {
+                Trigger(monster);
+                TriggerTicksElapsed = 0;
+                TriggerTicksElapsed += elapsedTicks;
+                return MonsterStatusUpdateConstants.Triggered;
+            }
+            TriggerTicksElapsed += elapsedTicks;
+        }
+        return MonsterStatusUpdateConstants.Active;
     }
     
     public string GetDescription()
     {
         var description = new StringBuilder(Description)
-            .If(DoEffectEverySec > 0, value => 
+            .If(DoTriggerEverySec > 0, value => 
                 value.OnNewLine(string.Format(
-                    Helper.Translation.Get("string.monster-buff.description.trigger"), DoEffectEverySec.ToString("0.##")
+                    Helper.Translation.Get("string.monster-buff.description.trigger"), DoTriggerEverySec.ToString("0.##")
                 )));
         return AppendDescription(description).ToString();
     }

@@ -53,6 +53,7 @@ public class HostMonsterBuffManager : IMonsterBuffManager
         {
             Utility.RaiseMonsterDeathTrigger(__instance, location);
             monsterBuff.OnMonsterDeath(__instance);
+            monsterBuff.End(__instance);
             monsterBuff.StopAnimating(__instance, location);
         }
         _buffs.Remove(__instance);
@@ -71,49 +72,16 @@ public class HostMonsterBuffManager : IMonsterBuffManager
             if (monster.Health <= 0) continue;
             foreach (var (monsterBuffId, monsterBuff) in monsterBuffs)
             {
-                if (monsterBuff.TicksElapsed >= monsterBuff.DurationTicks)
-                {
-                    if (monsterBuff.IsDurationEndHandled) continue;
-                    HandleMonsterBuffTrigger(Triggers.MonsterBuffExpired, monsterBuff, monster, monster.currentLocation);
-                    monsterBuff.End(monster);
-                    monsterBuff.StopAnimating(monster, monster.currentLocation);
+                var updateResult = monsterBuff.Update(monster, BaseTicks);
+                if (updateResult is MonsterBuffUpdateConstants.AlreadyEnded)
                     continue;
-                }
-
-                if (monsterBuff.DoEffectEveryTick > 0)
+                switch (updateResult)
                 {
-                    if (monsterBuff.EffectTicksElapsed >= monsterBuff.DoEffectEveryTick)
-                    {
-                        monsterBuff.DoEffect(monster);
-                        HandleMonsterBuffTrigger(Triggers.MonsterBuffEffectTriggered, monsterBuff, monster, monster.currentLocation);
-                        monsterBuff.EffectTicksElapsed = 0;
-                    }
-                    monsterBuff.EffectTicksElapsed += BaseTicks;
-                }
-                if (monsterBuff.DoAnimationEveryTick > 0)
-                {
-                    if (monsterBuff.AnimationTicksElapsed >= monsterBuff.DoAnimationEveryTick)
-                    {
-                        monsterBuff.DoAnimation(monster);
-                        monsterBuff.AnimationTicksElapsed = 0;
-                    }
-                    monsterBuff.AnimationTicksElapsed += BaseTicks;
-                }
-
-                // tick elapsing
-                monsterBuff.TicksElapsed += BaseTicks;
-                switch (monsterBuff)
-                {
-                    case IndependentlyStackableMonsterBuff independent:
-                        var stacks = 0;
-                        for (var node = independent.StackTimers.First; node is not null; node = node.Next)
-                        {
-                            if (node.Value > 0) stacks++;
-                            node.Value -= BaseTicks;
-                        }
-                        if (independent.Stacks == stacks) continue;
-                        var expired = independent.Stacks - stacks;
-                        independent.OnIndependentStacksExpired(monster, expired);
+                    case MonsterBuffUpdateConstants.JustEnded:
+                        HandleMonsterBuffTrigger(Triggers.MonsterBuffExpired, monsterBuff, monster, monster.currentLocation);
+                        break;
+                    case MonsterBuffUpdateConstants.Triggered:
+                        HandleMonsterBuffTrigger(Triggers.MonsterBuffTriggered, monsterBuff, monster, monster.currentLocation);
                         break;
                 }
             }
@@ -225,7 +193,7 @@ public class HostMonsterBuffManager : IMonsterBuffManager
         // buff is present and active
         if (buffs.TryGetValue(buffId, out var existingBuff) && !existingBuff.IsDurationEndHandled)
         {
-            existingBuff.OnRenewed(monster);
+            existingBuff.Renew(monster);
             Log.Trace($"Updated buff {buffId} for Monster {monster.Name}_{monster.GetCharacterId()} on location {loc.Name}");
         }
         // buff is not present or ended but not removed yet

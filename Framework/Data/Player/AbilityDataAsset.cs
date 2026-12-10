@@ -17,10 +17,10 @@ public class AbilityData : DisplayableDataModel
     public string? HighlightRangeId;
 
     [ContentSerializer(Optional = true)] 
-    public string? TriggerActionCondition;
+    public string? UseActionCondition;
 
     [ContentSerializer(Optional = true)] 
-    public List<string>? ActionsOnTrigger;
+    public List<string>? ActionsOnUse;
 
     [ContentSerializer(Optional = true)]
     public string? CooldownEndActionCondition;
@@ -54,10 +54,10 @@ public class AbilityData : DisplayableDataModel
         public List<string>? ActionsOnEnd;
     
         [ContentSerializer(Optional = true)] 
-        public string? EffectActionCondition;
+        public string? TriggerActionCondition;
     
         [ContentSerializer(Optional = true)]
-        public List<string>? ActionsOnEffect;
+        public List<string>? ActionsOnTrigger;
     }
     
     public class AbilityThrowData

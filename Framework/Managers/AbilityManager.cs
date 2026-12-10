@@ -157,22 +157,18 @@ public class AbilityManager
     }
     
     /// <summary>
-    /// Trigger given <paramref name="ability"/> by executing <see cref="Ability.Trigger"/> and raising trigger <see cref="AbilityTriggers.AbilityTriggered"/>.
+    /// Use given <paramref name="ability"/> by executing <see cref="Ability.Use"/> and raising trigger <see cref="AbilityTriggers.AbilityUsed"/>.
     /// </summary>
-    /// <param name="ability">The ability to trigger.</param>
-    public void TriggerAbility(Ability ability)
+    /// <param name="ability">The ability to use.</param>
+    public void UseAbility(Ability ability)
     {
-        if (ability.CooldownTicksElapsed < ability.CooldownTicks) return;
+        if (!ability.CanBeUsed()) return;
         var player = Game1.player;
         var playerTile = player.Tile;
         var cursorTile = Helper.Input.GetCursorPosition().Tile;
-        ability.Trigger(
-            player: player,
-            location: player.currentLocation,
-            cursorTile: cursorTile,
-            playerTile: playerTile);
-        RaiseAbilityTriggerAction(Triggers.AbilityTriggered, ability, player);
-        HandleNativeAbilityActions(Triggers.AbilityTriggered, ability, player);
+        ability.Use(player, cursorTile, playerTile);
+        RaiseAbilityTriggerAction(Triggers.AbilityUsed, ability, player);
+        HandleNativeAbilityActions(Triggers.AbilityUsed, ability, player);
     }
 
     private void UpdateAbilityCooldowns(string abilityId, int cooldownTicks)
@@ -219,6 +215,10 @@ public class AbilityManager
             var weaponAbilities = _weapon.GetAbilityDictionary();
             WeaponAbilities = weaponAbilities;
         }
+        foreach (var continuousAbility in WeaponAbilities.Values.OfType<ContinuousAbility>())
+        {
+            continuousAbility.StashedAway = false;
+        }
         AbilityHotbar.Hotbar().NotifyAbilitiesUpdated();
     }
 
@@ -227,12 +227,13 @@ public class AbilityManager
         foreach (var continuousAbility in WeaponAbilities.Values.OfType<ContinuousAbility>())
         {
             // stop effect if ability is attached to the weapon
-            if (continuousAbility.EffectAttachedToWeapon)
+            if (continuousAbility.AttachedToWeapon)
             {
                 if (_durationTicksOverrides.TryGetValue(continuousAbility.Id, out var durationTicks))
                     continuousAbility.DurationTicksElapsed = durationTicks;
                 else continuousAbility.DurationTicksElapsed = continuousAbility.DurationTicks;
             }
+            continuousAbility.StashedAway = true;
         }
         // save to track cooldowns
         PreviousWeaponAbilities[_weapon!.ItemId] = WeaponAbilities;
@@ -247,11 +248,10 @@ public class AbilityManager
         var player = Game1.player;
         // not to cause illegal state exception
         List<(string, Ability, Farmer)> triggers = new ();
-        List<Action> actions = new();
         
         foreach (var (_, ability) in WeaponAbilities)
         {
-            HandleAbility(ability, player, triggers, actions, true);
+            HandleAbility(ability, player, triggers);
         }
         
         // update all previous weapon abilities cooldowns and trigger continuous effects
@@ -259,7 +259,7 @@ public class AbilityManager
         {
             foreach (var (_, ability) in abilities)
             {
-                HandleAbility(ability, player, triggers, actions);
+                HandleAbility(ability, player, triggers);
             }
         }
         triggers.ForEach(tr =>
@@ -267,45 +267,24 @@ public class AbilityManager
             RaiseAbilityTriggerAction(tr.Item1, tr.Item2, tr.Item3);
             HandleNativeAbilityActions(tr.Item1, tr.Item2, tr.Item3);
         });
-        actions.ForEach(a => a.Invoke());
     }
 
     private static void HandleAbility(Ability ability, Farmer player,
-        List<(string, Ability, Farmer)> triggers,
-        List<Action> actions, bool activeWeapon = false)
+        List<(string, Ability, Farmer)> triggers)
     {
-        if (ability is ContinuousAbility continuousAbility)
+        var updateResult = ability.Update(player, BaseTicks);
+        switch (updateResult)
         {
-            var isActive = continuousAbility.DurationTicksElapsed < continuousAbility.DurationTicks;
-            if (isActive && continuousAbility.DoEffectEveryTick > 0 &&
-                (!activeWeapon || !continuousAbility.EffectAttachedToWeapon))
-            {
-                if (continuousAbility.EffectTicksElapsed >= continuousAbility.DoEffectEveryTick)
-                {
-                    actions.Add(() => continuousAbility.DoEffect(player, player.currentLocation));
-                    triggers.Add((Triggers.AbilityEffectTriggered, continuousAbility, player));
-                    continuousAbility.EffectTicksElapsed = 0;
-                }
-                continuousAbility.EffectTicksElapsed += BaseTicks;
-            }
-            // if end was not handled, handle it and start cooldown elapsing
-            if (!isActive && !continuousAbility.IsEndHandled)
-            {
-                actions.Add(() => continuousAbility.EndDuration(player, player.currentLocation));
-                triggers.Add((Triggers.AbilityEnded, continuousAbility, player));
-                return;
-            }
-            continuousAbility.DurationTicksElapsed += BaseTicks;
-            if (isActive) return;
+            case AbilityUpdateConstants.CooldownJustEnded:
+                triggers.Add((Triggers.AbilityCooldownEnded, ability, player));
+                break;
+            case AbilityUpdateConstants.DurationJustEnded:
+                triggers.Add((Triggers.AbilityEnded, ability, player));
+                break;
+            case AbilityUpdateConstants.Triggered:
+                triggers.Add((Triggers.AbilityTriggered, ability, player));
+                break;
         }
-        // for continuous ability cooldown elapsing started
-        if (!(ability.CooldownTicksElapsed < ability.CooldownTicks) && !ability.IsCooldownEndHandled)
-        {
-            actions.Add(() => ability.EndCooldown(player, player.currentLocation));
-            triggers.Add((Triggers.AbilityCooldownEnded, ability, player));
-            return;
-        }
-        ability.CooldownTicksElapsed += BaseTicks;
     }
 
     /// <summary>
@@ -329,14 +308,13 @@ public class AbilityManager
     {
         var (condition, triggerActions) = trigger switch
         {
-            _ when trigger == Triggers.AbilityTriggered => (ability.TriggerActionCondition,
-                ability.ActionsOnTrigger),
+            _ when trigger == Triggers.AbilityUsed => (ability.UseActionCondition, ability.ActionsOnUse),
             _ when trigger == Triggers.AbilityCooldownEnded => (ability.CooldownEndActionCondition,
                 ability.ActionsOnCooldownEnd),
             _ when trigger == Triggers.AbilityEnded && ability is ContinuousAbility continuousAbility =>
                 (continuousAbility.EndActionCondition, continuousAbility.ActionsOnEnd),
-            _ when trigger == Triggers.AbilityEffectTriggered && ability is ContinuousAbility continuousAbility =>
-                (continuousAbility.EffectActionCondition, continuousAbility.ActionsOnEffect),
+            _ when trigger == Triggers.AbilityTriggered && ability is ContinuousAbility continuousAbility =>
+                (continuousAbility.TriggerActionCondition, continuousAbility.ActionsOnTrigger),
             _ => throw new ArgumentException($"Unknown trigger {trigger}, bonk the author.")
         };
         if (triggerActions is not null)

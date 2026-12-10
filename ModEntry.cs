@@ -170,14 +170,14 @@ public class ModEntry : Mod
                         arguments.Add(null);
                         break;
                     case "sequenceOrchestrator": 
-                        var orchestratorId = (int?) ctx.CustomFields.GetValueOrDefault("orchestratorId".PrependId());
+                        var orchestratorId = (int?) ctx.CustomFields?.GetValueOrDefault("orchestratorId".PrependId());
                         var orchestrator = orchestratorId is not null
                             ? ModBindings.SequenceOrchestratorManager.SequenceOrchestrators[orchestratorId.Value]
                             : null;
                         arguments.Add(orchestrator);
                         break;
                     case "monster":
-                        var monster = ctx.TriggerArgs.FirstOrDefault(obj => obj is Monster);
+                        var monster = ctx.TriggerArgs?.FirstOrDefault(obj => obj is Monster);
                         arguments.Add(monster);
                         break;
                 }

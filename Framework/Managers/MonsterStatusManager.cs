@@ -44,15 +44,7 @@ public class MonsterStatusManager
         {
             foreach (var (id, status) in statuses)
             {
-                if (status.DoEffectEveryTick > 0)
-                {
-                    if (status.EffectTicksElapsed >= status.DoEffectEveryTick)
-                    {
-                        status.DoEffect(monster);
-                        status.EffectTicksElapsed = 0;
-                    }
-                    status.EffectTicksElapsed += BaseTicks;
-                }
+                status.Update(monster, BaseTicks);
             }
         }
         

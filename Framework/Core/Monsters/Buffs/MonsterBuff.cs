@@ -66,26 +66,26 @@ public class MonsterBuff
     public int TicksElapsed { get; set; }
 
     /// <summary>
-    /// How often should monster buff's effect be triggered, measured in ticks.
-    /// <remarks>0 means monster buff has no additional effects.</remarks>
+    /// How often should monster buff be triggered, measured in ticks.
+    /// <remarks>0 means monster buff has no additional trigger effects.</remarks>
     /// </summary>
-    public int DoEffectEveryTick { get; set; }
+    public int DoTriggerEveryTick { get; set; }
     
     /// <summary>
-    /// How often should monster buff's effect be triggered, measured in ticks.
-    /// <remarks>0 means monster buff has no additional effects.</remarks>
+    /// How often should monster buff be triggered, measured in ticks.
+    /// <remarks>0 means monster buff has no additional trigger effects.</remarks>
     /// </summary>
-    public float DoEffectEverySec { get; set; }
+    public float DoTriggerEverySec { get; set; }
     
     /// <summary>
-    /// The elapsed amount of ticks since last effect triggered.
+    /// The elapsed amount of ticks since last trigger.
     /// </summary>
-    public int EffectTicksElapsed { get; set; }
+    public int TriggerTicksElapsed { get; set; }
     
     /// <summary>
-    /// The amount of times this monster buff's effect was triggered.
+    /// The amount of times this monster buff was triggered.
     /// </summary>
-    protected int EffectTimesTriggered { get; set; }
+    protected int TimesTriggered { get; set; }
     
     /// <summary>
     /// How often should monster buff repeated animations be started.
@@ -114,9 +114,9 @@ public class MonsterBuff
     public MonsterBuffAttributes Attributes { get; set; }
     
     /// <summary>
-    /// The buff attributes to apply to affected monster whenever this monster buff's effect is triggered.
+    /// The buff attributes to apply to affected monster whenever this monster buff is triggered.
     /// </summary>
-    public MonsterBuffAttributes EffectAttributes { get; set; }
+    public MonsterBuffAttributes TriggerAttributes { get; set; }
     
     /// <summary>
     /// The character that applied this buff.
@@ -146,11 +146,11 @@ public class MonsterBuff
 
         Attributes = data.Attributes is not null
             ? MonsterBuffAttributes.Create(data.Attributes) : MonsterBuffAttributes.CreateEmpty();
-        EffectAttributes = data.Effects is not null
-            ? MonsterBuffAttributes.Create(data.Effects) : MonsterBuffAttributes.CreateEmpty();
+        TriggerAttributes = data.TriggerAttributes is not null
+            ? MonsterBuffAttributes.Create(data.TriggerAttributes) : MonsterBuffAttributes.CreateEmpty();
         
-        DoEffectEveryTick = data.DoEffectEverySec.ToTicks();
-        DoEffectEverySec = data.DoEffectEverySec;
+        DoTriggerEveryTick = data.DoTriggerEverySec.ToTicks();
+        DoTriggerEverySec = data.DoTriggerEverySec;
         DoAnimationEveryTick = data.DoAnimationEverySec.ToTicks();
         AnimationTemporaryAnimatedSprite = data.AnimationTemporaryAnimatedSprites;
         TemporaryAnimatedSprites = data.TemporaryAnimatedSprites;
@@ -160,7 +160,7 @@ public class MonsterBuff
     /// Apply this monster buff to the given <paramref name="monster"/>.
     /// </summary>
     /// <param name="monster">The monster to apply this monster buff to.</param>
-    public void Apply(Monster monster)
+    public virtual void Apply(Monster monster)
     {
         IsDurationEndHandled = false;
         monster.ApplyMonsterBuffAttributes(Attributes);
@@ -173,34 +173,27 @@ public class MonsterBuff
                 else Log.Warn($"Unknown temporary animated sprite {tas}.");
             }
         }
-        OnApplied(monster);
         AddBuffToMonster(monster);
     }
 
     /// <summary>
-    /// Raised when this monster buff is applied.
-    /// </summary>
-    /// <param name="monster">The monster to which this monster buff was applied.</param>
-    protected virtual void OnApplied(Monster monster) {}
-
-    /// <summary>
-    /// Raised when this monster buff is applied and <paramref name="monster"/> has another instance of this monster buff
+    /// Renew this monster buff when it is already applied and <paramref name="monster"/> has another instance of this monster buff.
     /// applied.
     /// </summary>
     /// <param name="monster">The monster to which this monster buff was applied.</param>
-    public virtual void OnRenewed(Monster monster)
+    public virtual void Renew(Monster monster)
     {
         TicksElapsed = 0;
     }
 
     /// <summary>
-    /// Do effect of this monster buff every <see cref="MonsterBuff.DoEffectEveryTick"/> ticks.
+    /// Trigger effects of this monster buff every <see cref="DoTriggerEveryTick"/> ticks.
     /// </summary>
     /// <param name="monster">The monster to which this monster buff was applied.</param>
-    public virtual void DoEffect(Monster monster)
+    public virtual void Trigger(Monster monster)
     {
-        monster.ApplyMonsterBuffAttributes(EffectAttributes);
-        EffectTimesTriggered++;
+        monster.ApplyMonsterBuffAttributes(TriggerAttributes);
+        TimesTriggered++;
     }
 
     /// <summary>
@@ -222,23 +215,16 @@ public class MonsterBuff
     /// End this monster buff for given <paramref name="monster"/>.
     /// </summary>
     /// <param name="monster">The monster for which this monster buff ended.</param>
-    public void End(Monster monster)
+    public virtual void End(Monster monster)
     {
         RemoveBuffFromMonster(monster);
         IsDurationEndHandled = true;
         monster.RemoveMonsterBuffAttributes(Attributes);
-        for (var i = 0; i < EffectTimesTriggered; i++)
+        for (var i = 0; i < TimesTriggered; i++)
         {
-            monster.RemoveMonsterBuffAttributes(EffectAttributes);
+            monster.RemoveMonsterBuffAttributes(TriggerAttributes);
         }
-        OnEnd(monster);
     }
-
-    /// <summary>
-    /// Raised when this monster buff ends.
-    /// </summary>
-    /// <param name="monster">The monster for which this monster buff ended.</param>
-    protected virtual void OnEnd(Monster monster) {}
 
     /// <summary>
     /// Raised when <paramref name="monster"/> with this monster buff dies.
@@ -259,6 +245,45 @@ public class MonsterBuff
         }
     }
 
+    /// <summary>
+    /// Handle monster buff update and return the update result.
+    /// </summary>
+    /// <param name="monster">The monster with this monster buff applied.</param>
+    /// <param name="elapsedTicks">How many ticks was elapsed since last update.</param>
+    /// <returns>The constant string value representing the monster buff update result. See <see cref="MonsterBuffUpdateConstants"/>.</returns>
+    public virtual string Update(Monster monster, int elapsedTicks)
+    {
+        if (TicksElapsed >= DurationTicks)
+        {
+            if (IsDurationEndHandled) return MonsterBuffUpdateConstants.AlreadyEnded;
+            End(monster);
+            StopAnimating(monster, monster.currentLocation);
+            return MonsterBuffUpdateConstants.JustEnded;
+        }
+        if (DoAnimationEveryTick > 0)
+        {
+            if (AnimationTicksElapsed >= DoAnimationEveryTick)
+            {
+                DoAnimation(monster);
+                AnimationTicksElapsed = 0;
+            }
+            AnimationTicksElapsed += elapsedTicks;
+        }
+        if (DoTriggerEveryTick > 0)
+        {
+            if (TriggerTicksElapsed >= DoTriggerEveryTick)
+            {
+                Trigger(monster);
+                TriggerTicksElapsed = 0;
+                TicksElapsed += elapsedTicks;
+                return MonsterBuffUpdateConstants.Triggered;
+            }
+            TriggerTicksElapsed += elapsedTicks;
+        }
+        TicksElapsed += elapsedTicks;
+        return MonsterBuffUpdateConstants.Active;
+    }
+
     public string GetDescription()
     {
         var desc = new StringBuilder(Description)
@@ -269,10 +294,10 @@ public class MonsterBuff
                 ))
             ).If(DurationSeconds is Utility.Indefinite,
                 value => value.OnNewLine(Helper.Translation.Get("string.monster-buff.description.duration.indefinite"))
-            ).If(DoEffectEverySec > 0,
+            ).If(DoTriggerEverySec > 0,
                 value => value.OnNewLine(string.Format(
                     Helper.Translation.Get("string.monster-buff.description.trigger"),
-                    DoEffectEverySec.ToString("0.##")
+                    DoTriggerEverySec.ToString("0.##")
                 ))
             );
         return AppendDescription(desc).ToString();
@@ -388,7 +413,7 @@ public class MonsterBuff
     public static MonsterBuff Create(string buffId, float durationSecondsOverride = 0)
     {
         if (!MonsterBuffDataAsset.Data.TryGetValue(buffId, out var data))
-            throw new ArgumentException($"Unknown monster buff ID {buffId}");
+            throw new ArgumentException($"Unknown monster buff ID: '{buffId}'");
         if (CustomDataMonsterBuffFactories.TryGetValue(buffId, out var dataFactory))
             return dataFactory(data);
         var buff = data.Type switch

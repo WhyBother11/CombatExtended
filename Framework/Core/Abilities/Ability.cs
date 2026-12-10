@@ -57,14 +57,14 @@ public class Ability
     public string? HighlightRangeId { get; set; }
     
     /// <summary>
-    /// The GSQ condition to execute <see cref="ActionsOnTrigger"/>, if any.
+    /// The GSQ condition to execute <see cref="ActionsOnUse"/>, if any.
     /// </summary>
-    public string? TriggerActionCondition { get; set; }
+    public string? UseActionCondition { get; set; }
 
     /// <summary>
-    /// The list of trigger actions to execute when this ability is triggered.
+    /// The list of trigger actions to execute when this ability is used.
     /// </summary>
-    public List<string>? ActionsOnTrigger { get; set; }
+    public List<string>? ActionsOnUse { get; set; }
 
     /// <summary>
     /// The GSQ condition to execute <see cref="ActionsOnCooldownEnd"/>, if any.
@@ -97,8 +97,8 @@ public class Ability
         SpriteIndex = data.SpriteIndex;
         CooldownTicksElapsed = CooldownTicks;
         HighlightRangeId = data.HighlightRangeId;
-        TriggerActionCondition = data.TriggerActionCondition;
-        ActionsOnTrigger = data.ActionsOnTrigger;
+        UseActionCondition = data.UseActionCondition;
+        ActionsOnUse = data.ActionsOnUse;
         CooldownEndActionCondition = data.CooldownEndActionCondition;
         ActionsOnCooldownEnd = data.ActionsOnCooldownEnd;
     }
@@ -107,53 +107,49 @@ public class Ability
     /// Get affected by this ability tiles, so they can be highlighted.
     /// </summary>
     /// <param name="player">The player instance.</param>
-    /// <param name="location">The player's location.</param>
     /// <param name="cursorTile">The tile of cursor.</param>
     /// <param name="playerTile">The tile of player.</param>
     /// <returns>The set of tiles to highlight.</returns>
-    public virtual HashSet<Vector2> GetHighlightedTiles(Farmer player, GameLocation location, Vector2 cursorTile,
+    public virtual HashSet<Vector2> GetHighlightedTiles(Farmer player, Vector2 cursorTile,
         Vector2 playerTile) => RangeUtil.GetTilesFromRelative(GetRelativeTiles(), cursorTile, playerTile);
 
+    public virtual bool CanBeUsed()
+    {
+        return CooldownTicksElapsed >= CooldownTicks;
+    }
+    
     /// <summary>
     /// Trigger this ability, starting cooldown elapsing and doing actions on trigger.
     /// </summary>
     /// <param name="player">The player instance.</param>
-    /// <param name="location">The player's location.</param>
     /// <param name="cursorTile">The tile of cursor.</param>
     /// <param name="playerTile">The tile of player.</param>
-    public void Trigger(Farmer player, GameLocation location, Vector2 cursorTile, Vector2 playerTile)
+    public virtual void Use(Farmer player, Vector2 cursorTile, Vector2 playerTile)
     {
         IsCooldownEndHandled = false;
         CooldownTicksElapsed = 0;
-        OnTrigger(player, location, cursorTile, playerTile);
     }
-    
-    /// <summary>
-    /// Raised when this ability is triggered.
-    /// </summary>
-    /// <param name="player">The player instance.</param>
-    /// <param name="location">The player's location.</param>
-    /// <param name="cursorTile">The tile of cursor.</param>
-    /// <param name="playerTile">The tile of player.</param>
-    protected virtual void OnTrigger(Farmer player, GameLocation location, Vector2 cursorTile, Vector2 playerTile) {}
 
     /// <summary>
     /// End this ability's cooldown.
     /// </summary>
     /// <param name="player">The player instance.</param>
-    /// <param name="location">The player's location.</param>
-    public void EndCooldown(Farmer player, GameLocation location)
+    public void EndCooldown(Farmer player)
     {
         IsCooldownEndHandled = true;
-        OnCooldownEnded(player, location);
     }
     
-    /// <summary>
-    /// Raised when this ability's cooldown is ended, and it's available to be triggered again.
-    /// </summary>
-    /// <param name="player">The player instance.</param>
-    /// <param name="location">The player's location.</param>
-    protected virtual void OnCooldownEnded(Farmer player, GameLocation location) {}
+    public virtual string Update(Farmer player, int ticksElapsed)
+    {
+        if (IsCooldownEndHandled) return AbilityUpdateConstants.CooldownEnded;
+        if (CooldownTicksElapsed >= CooldownTicks)
+        {
+            EndCooldown(player);
+            return AbilityUpdateConstants.CooldownJustEnded;
+        }
+        CooldownTicks += ticksElapsed;
+        return AbilityUpdateConstants.Active;
+    }
 
     public string GetDescription()
     {

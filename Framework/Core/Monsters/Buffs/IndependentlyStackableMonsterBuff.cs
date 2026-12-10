@@ -24,12 +24,13 @@ public class IndependentlyStackableMonsterBuff : StackableMonsterBuff
     /// <param name="expiredAmount">The expired amount of stacks.</param>
     public void OnIndependentStacksExpired(Monster monster, int expiredAmount)
     {
+        if (expiredAmount <= 0) return;
         UpdateMonsterBuffAttributesForExtraStacks(monster, -expiredAmount);
     }
 
-    protected override void OnApplied(Monster monster)
+    public override void Apply(Monster monster)
     {
-        base.OnApplied(monster);
+        base.Apply(monster);
         StackTimers.AddLast(DurationTicks);
     }
 
@@ -37,6 +38,22 @@ public class IndependentlyStackableMonsterBuff : StackableMonsterBuff
     {
         if (Stacks == MaxStacks) StackTimers.RemoveFirst();
         StackTimers.AddLast(DurationTicks);
+    }
+
+    public override string Update(Monster monster, int elapsedTicks)
+    {
+        var result = base.Update(monster, elapsedTicks);
+        if (result is MonsterBuffUpdateConstants.AlreadyEnded or MonsterBuffUpdateConstants.JustEnded)
+            return result;
+        var stacks = 0;
+        for (var node = StackTimers.First; node is not null; node = node.Next)
+        {
+            if (node.Value > 0) stacks++;
+            node.Value -= elapsedTicks;
+        }
+        var expired = Stacks - stacks;
+        OnIndependentStacksExpired(monster, expired);
+        return result;
     }
 
     protected override StringBuilder AppendDescription(StringBuilder description)

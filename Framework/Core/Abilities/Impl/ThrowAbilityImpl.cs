@@ -54,8 +54,9 @@ public class ThrowAbilityImpl : Ability
         Angle = data.ThrowAbilityData.Angle;
     }
 
-    protected override void OnTrigger(Farmer player, GameLocation location, Vector2 cursorTile, Vector2 playerTile)
+    public override void Use(Farmer player, Vector2 cursorTile, Vector2 playerTile)
     {
+        base.Use(player, cursorTile, playerTile);
         if (!ProjectileDataAsset.Data.TryGetValue(ProjectileId, out var projectileData))
         {
             Log.Error($"Failed to trigger ability '{Id}': unknown projectile {ProjectileId}.");
@@ -79,8 +80,8 @@ public class ThrowAbilityImpl : Ability
         }
         else targetPoint = Helper.Input.GetCursorPosition().AbsolutePixels;
         var velocity = SUtility.getVelocityTowardPoint(startingPoint, targetPoint, projectileData.Velocity);
-        _projectile = CustomProjectile.Launch(location, player.Position, velocity, ProjectileId, projectileData, 
-            item, OnProjectileDestroy, true);
+        _projectile = CustomProjectile.Launch(player.currentLocation, player.Position, velocity, ProjectileId,
+            projectileData, item, OnProjectileDestroy, true);
         if (Returnable || ReturnOnWarp)
             Helper.Events.Player.Warped += OnWarped_ClearAnyThrownItemInstanceAndReturn;
         return;

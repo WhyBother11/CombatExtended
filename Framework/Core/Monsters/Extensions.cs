@@ -222,7 +222,7 @@ public static class Extensions
         if (!monster.modData.TryGetValue(MonsterBuff.MonsterModDataBuffsKey, out var buffsStr))
             return new List<MonsterBuff>();
         var buffsIds = buffsStr.Split(' ');
-        return buffsIds.Select(id =>
+        return buffsIds.Where(id => id.Any()).Select(id =>
         {
             var buff = MonsterBuff.Create(id);
             if (buff is StackableMonsterBuff stackableMonsterBuff && monster.modData.TryGetValue(
@@ -242,8 +242,8 @@ public static class Extensions
     /// <param name="attributes">The monster buff attributes to apply.</param>
     public static void ApplyMonsterBuffAttributes(this Monster monster, MonsterBuffAttributes attributes)
     {
-        monster.ApplyMonsterAttributesRevertable(attributes);
-        monster.ApplyMonsterAttributesDamage(attributes);
+        monster.ApplyMonsterBuffAttributesRevertable(attributes);
+        monster.ApplyMonsterBuffAttributesDamage(attributes);
     }
 
     public static void ApplyMonsterBuffAttributesRevertable(this Monster monster, MonsterBuffAttributes attributes)
@@ -274,6 +274,7 @@ public static class Extensions
     public static void ApplyMonsterStatusAttributes(this Monster monster, MonsterStatusAttributes attributes)
     {
         monster.ApplyMonsterAttributesRevertable(attributes);
+        monster.ApplyMonsterAttributesDamage(attributes);
     }
     
     /// <summary>
@@ -284,17 +285,6 @@ public static class Extensions
     public static void RemoveMonsterStatusAttributes(this Monster monster, MonsterStatusAttributes attributes)
     {
         monster.RemoveMonsterAttributes(attributes);
-    }
-    
-    /// <summary>
-    /// Apply monster <paramref name="attributes"/> to given <paramref name="monster"/>.
-    /// </summary>
-    /// <param name="monster">The monster instance.</param>
-    /// <param name="attributes">The monster attributes to apply.</param>
-    public static void ApplyMonsterAttributes(this Monster monster, MonsterAttributes attributes)
-    {
-        monster.ApplyMonsterAttributesRevertable(attributes);
-        monster.ApplyMonsterAttributesDamage(attributes);
     }
     
     public static void ApplyMonsterAttributesRevertable(this Monster monster, MonsterAttributes attributes)

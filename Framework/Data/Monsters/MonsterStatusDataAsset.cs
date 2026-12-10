@@ -9,7 +9,7 @@ public class MonsterStatusData : DisplayableDataModel
     public string? Condition;
     
     [ContentSerializer(Optional = true)] 
-    public float DoEffectEverySec;
+    public float DoTriggerEverySec;
 
     [ContentSerializer(Optional = true)]
     public float DoAnimationEverySec;
@@ -27,7 +27,7 @@ public class MonsterStatusData : DisplayableDataModel
     public MonsterStatusAttributesData? Attributes;
     
     [ContentSerializer(Optional = true)] 
-    public MonsterStatusAttributesData? Effects;
+    public MonsterStatusAttributesData? TriggerAttributes;
 }
 
 public class MonsterStatusAttributesData : MonsterAttributesData { }

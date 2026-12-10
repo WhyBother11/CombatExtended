@@ -51,27 +51,28 @@ public class StackableMonsterBuff : MonsterBuff
         _maxStacksPure = MaxStacks;
         AttributesPerStack = stackableData.AttributesPerStack is not null
             ? MonsterBuffAttributes.Create(stackableData.AttributesPerStack) : MonsterBuffAttributes.CreateEmpty();
-        EffectsPerStack = stackableData.EffectsPerStack is not null
-            ? MonsterBuffAttributes.Create(stackableData.EffectsPerStack) : MonsterBuffAttributes.CreateEmpty();
+        EffectsPerStack = stackableData.TriggerAttributesPerStack is not null
+            ? MonsterBuffAttributes.Create(stackableData.TriggerAttributesPerStack) : MonsterBuffAttributes.CreateEmpty();
     }
 
-    protected override void OnApplied(Monster monster)
+    public override void Apply(Monster monster)
     {
+        base.Apply(monster);
         Stacks += 1;
         monster.modData[$"{ModBindings.Id}_Stacks_{Id}"] = Stacks.ToString();
     }
 
-    public override void DoEffect(Monster monster)
+    public override void Trigger(Monster monster)
     {
-        base.DoEffect(monster);
+        base.Trigger(monster);
         var effectiveStacks = Stacks - 1;
         if (effectiveStacks <= 0) return;
         monster.ApplyMonsterBuffAttributes(GetAttributesWithStacks(EffectsPerStack, effectiveStacks));
     }
 
-    public override void OnRenewed(Monster monster)
+    public override void Renew(Monster monster)
     {
-        base.OnRenewed(monster);
+        base.Renew(monster);
         if (Stacks != MaxStacks) 
             UpdateMonsterBuffAttributesForExtraStacks(monster, 1);
         OnStackApplied(monster);
@@ -116,7 +117,7 @@ public class StackableMonsterBuff : MonsterBuff
         if (effectiveStacks > 0)
         {
             monster.RemoveMonsterBuffAttributes(GetAttributesWithStacks(AttributesPerStack, effectiveStacks));
-            for (var i = 0; i < EffectTimesTriggered; i++)
+            for (var i = 0; i < TimesTriggered; i++)
             {
                 monster.RemoveMonsterBuffAttributes(GetAttributesWithStacks(EffectsPerStack, effectiveStacks));
             }
@@ -127,7 +128,7 @@ public class StackableMonsterBuff : MonsterBuff
         if (effectiveStacks <= 0) return;
         // recalculate revertable buff attributes
         monster.ApplyMonsterBuffAttributesRevertable(GetAttributesWithStacks(AttributesPerStack, effectiveStacks));
-        for (var i = 0; i < EffectTimesTriggered; i++)
+        for (var i = 0; i < TimesTriggered; i++)
         {
             monster.ApplyMonsterBuffAttributesRevertable(GetAttributesWithStacks(EffectsPerStack, effectiveStacks));
         }
@@ -139,9 +140,9 @@ public class StackableMonsterBuff : MonsterBuff
     /// <param name="monster">The monster to which this monster buff was applied.</param>
     protected virtual void OnStackApplied(Monster monster) {}
 
-    protected override void OnEnd(Monster monster)
+    public override void End(Monster monster)
     {
-        base.OnEnd(monster);
+        base.End(monster);
         UpdateMonsterBuffAttributesForExtraStacks(monster, -Stacks);
     }
 
