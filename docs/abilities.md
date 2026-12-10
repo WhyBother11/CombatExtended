@@ -1,6 +1,6 @@
 # Abilities
 
-Abilities are actions that can have cooldowns, duration, different effects. Ability data is located in
+Abilities are actions that can have cooldowns, duration, different trigger effects. Ability data is located in
 `Mods/WhyBother11.CombatExtended/Abilities`. This is a dictionary with key being ability ID and value being data model
 described below.
 
@@ -15,7 +15,7 @@ The following table describes shared fields for ability with `Default` type and 
 |------------------------------|-------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `Type`                       | `string`                | The type of this ability. Can be `Default`, `Continuous` or `Throw`.                                                                                                                                  |
 | `DisplayName`                | `string`                | The tokenizable text for in-game display name of this ability.                                                                                                                                        |
-| `Description`                | `string`                | The tokenizable text for in-game description name of this ability. The cooldown and duration times are automatically displayed in-game.                                                               |
+| `Description`                | `string`                | The tokenizable text for in-game description of this ability. The cooldown and duration times are automatically displayed in-game.                                                                    |
 | `Cooldown`                   | `float`                 | The time (in seconds) for next ability trigger to be available.                                                                                                                                       |
 | `Texture`                    | `string`                | The asset name containing icon for this ability. The icon should be 16x16.                                                                                                                            |
 | `SpriteIndex`                | `float`                 | The index within `Texture` of icon for this ability.                                                                                                                                                  |
@@ -30,15 +30,15 @@ The following table describes shared fields for ability with `Default` type and 
 
 ### AbilityContinuousData
 
-| Field                   | Type           | Description                                                                                                                    |
-|-------------------------|----------------|--------------------------------------------------------------------------------------------------------------------------------|
-| `Duration`              | `float`        | The time (in seconds) for ability to be considered active and do its effect.                                                   |
-| `AttachedToWeapon`      | `bool`         | *(Optional)* Whether ability's effect should continue to trigger if associated weapon is unequipped. Defaults to `false`.      |
-| `DoTriggerEverySec`     | `float`        | *(Optional)* The time (in seconds) for ability effect to be triggered. If set to `0`, no effect is triggered. Defaults to `0`. |
-| `EndActionCondition`    | `string`       | *(Optional)* The GSQ to check if `ActionsOnEnd` should be triggered.                                                           |
-| `ActionsOnEnd`          | `List<string>` | *(Optional)* The list of actions that should be triggered when the ability's `Duration` is ended.                              |
-| `EffectActionCondition` | `string`       | *(Optional)* The GSQ to check if `ActionsOnEffect` should be triggered.                                                        |
-| `ActionsOnEffect`       | `List<string>` | *(Optional)* The list of actions that should be triggered when the ability's effect is triggered (as per `DoEffectEverySec`).  |
+| Field                    | Type           | Description                                                                                                               |
+|--------------------------|----------------|---------------------------------------------------------------------------------------------------------------------------|
+| `Duration`               | `float`        | The time (in seconds) for ability to be considered active and be triggered.                                               |
+| `AttachedToWeapon`       | `bool`         | *(Optional)* Whether ability should stop being active if associated weapon is unequipped. Defaults to `false`.            |
+| `DoTriggerEverySec`      | `float`        | *(Optional)* The time (in seconds) for ability to be triggered. If set to `0`, ability is not triggered. Defaults to `0`. |
+| `EndActionCondition`     | `string`       | *(Optional)* The GSQ to check if `ActionsOnEnd` should be triggered.                                                      |
+| `ActionsOnEnd`           | `List<string>` | *(Optional)* The list of actions that should be triggered when the ability's `Duration` is ended.                         |
+| `TriggerActionCondition` | `string`       | *(Optional)* The GSQ to check if `ActionsOnTrigger` should be triggered.                                                  |
+| `ActionsOnTrigger`       | `List<string>` | *(Optional)* The list of actions that should be triggered when the ability is triggered (as per `DoTriggerEverySec`).     |
 
 ### AbilityThrowData
 
@@ -63,14 +63,19 @@ Example for ability with `Continuous` type:
                     "DisplayName": "Example",
                     "Description": "ExampleAbility",
                     "Cooldown": 30,
-                    "Texture": "<Ability Texture Asset Name>",
+                    "Texture": "Mods/{{ModID}}/Abilities",
                     "SpriteIndex": 1,
                     "HighlightRangeId": "{{ModID}}_YourRange",
                     "ContextTags": [
                         "cool_ability"
                     ],
-                    "Duration": 30,
-                    "DoEffectEverySec": 5
+                    "ContinuousAbilityData": {
+                        "Duration": 30,
+                        "DoTriggerEverySec": 5,
+                        "ActionsOnTrigger": [
+                            "WhyBother11.CombatExtended_DamageMonster Physical"
+                        ]
+                    }
                 }
             }
         }
@@ -85,9 +90,9 @@ Example for ability with `Continuous` type:
 For the most use cases, it is recommended to use ability's fields for actions to be executed that work just like with triggers. 
 Use them if you need to use any conditions.
 
-### `WhyBother11.CombatExtended_AbilityTriggered`
+### `WhyBother11.CombatExtended_AbilityUsed`
 
-Raised when ability is triggered. Provides `Ability context`.
+Raised when ability is used. Provides `Ability context`.
 
 ### `WhyBother11.CombatExtended_AbilityCooldownEnded`
 
@@ -97,9 +102,9 @@ Raised when ability's cooldown ends and it is available for trigger. Provides `A
 
 Raised when `Continuous` ability's duration ends. Provides `Ability context`.
 
-### `WhyBother11.CombatExtended_AbilityEffectTriggered`
+### `WhyBother11.CombatExtended_AbilityTriggered`
 
-Raised when `Continuous` ability's effect is triggered (as per `DoEffectEverySec` in its data). Provides `Ability context`.
+Raised when `Continuous` ability is triggered (as per `DoTriggerEverySec` in its data). Provides `Ability context`.
 
 ## Ability trigger actions
 

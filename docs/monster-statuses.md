@@ -42,12 +42,12 @@ This is a dictionary with key being monster status ID and value being data model
 
 ## DamageAttributesData
 
-| Field        | Type     | Description                                                                                                                                                            |
-|--------------|----------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `Id`         | `string` | The unique ID of this entry with the list.                                                                                                                             |
-| `DamageType` | `string` | The [damage type](https://github.com/WhyBother11/CombatExtended/blob/master/docs/damage.md#damage-types) for damage this monster status should inflict on the monster. |
-| `Damage`     | `float`  | The amount of damage to deal to the monster.                                                                                                                           |
-| `MaxDamage`  | `float`  | *(Optional)* If set, damage is rolled between `Damage` and `MaxDamage` inclusively.                                                                                    |
+| Field        | Type     | Description                                                                                                                                                                                                                             |
+|--------------|----------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Id`         | `string` | The unique ID of this entry with the list.                                                                                                                                                                                              |
+| `DamageType` | `string` | The [damage type](https://github.com/WhyBother11/CombatExtended/blob/master/docs/damage.md#damage-types) for damage this monster status should inflict on the monster.                                                                  |
+| `Damage`     | `float`  | The amount of damage to deal to the monster. This field supports tokenizable string and context tokens (in this case `MonsterContext` is available), the result value must be of numerical type.                                        |
+| `MaxDamage`  | `float`  | *(Optional)* If set, damage is rolled between `Damage` and `MaxDamage` inclusively. This field supports tokenizable string and context tokens (in this case `MonsterContext` is available), the result value must be of numerical type. |
 
 ## ResistanceAttributesData
 

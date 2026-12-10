@@ -11,7 +11,8 @@ new damage type so it can be used by other mods.
 
 | Field         | Type     | Description                                                                                                                                                                                                                                                                            |
 |---------------|----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `DisplayName` | `string` | The tokenizable string for in-game display name of this damage type.                                                                                                                                                                                                                   |
+| `DisplayName` | `string` | The tokenizable text for in-game display name of this damage type.                                                                                                                                                                                                                     |
+| `Description` | `string` | The tokenizable text for in-game description of this damage type.                                                                                                                                                                                                                      |
 | `Color`       | `string` | The colour that should be used to display damage numbers when dealing damage with this damage type. If it starts with `-1`, the vanilla damage color is used. Otherwise it should contain three different numbers in RGB format (for example, `255 0 0` will correspond to red colour. |
 | `Texture`     | `string` | The asset name containing icon for this damage type. The icon should be 10x10 (yes).                                                                                                                                                                                                   |
 | `SpriteIndex` | `int`    | The index within `Texture` of icon for this damage type.                                                                                                                                                                                                                               |
@@ -25,9 +26,12 @@ Example:
             "Action": "EditData",
             "Target": "Mods/WhyBother11.CombatExtended/DamageTypes",
             "Entries": {
-                "YourDamageType": {
+                "{{ModID}}_YourDamageType": {
                     "DisplayName": "YourDamageType",
-                    "Color": "100 200 255"   
+                    "Description": "Example",
+                    "Color": "100 200 255",
+                    "Texture": "Mods/{{ModID}}/DamageTypes",
+                    "SpriteIndex": 0
                 }
             }
         }
@@ -92,7 +96,7 @@ Example:
                         {
                             "Id": "Modifier2_1",
                             "Stage": "multiplicativeModifier",
-                            "MinValue": 1.15,
+                            "MinValue": "<Query 1 Add <Query [WhyBother11.CombatExtended_BuffStacks {{ModID}}_SerpentSlayerBuff] Mul 0.05>>",
                             "DamageType": "_all",
                             "Group": "{{ModID}}_group1"
                         },
@@ -120,7 +124,7 @@ for example enchantment effects and `Fighter` profession, and `MonsterDefense` i
 The wiki has more thorough explanation [here](https://stardewvalleywiki.com/Combat/Mechanics#Formula_overview)
 
 The mod allows to modify this formula:
-`damage = (((random[minDamage, maxDamage] * <attackModifiers>) + <stage_damageRoll>) * <stageGrouped_damageRollMultiplier> * critMult (if critical strike) + Attack (buff stat) * 3 + <stage_additiveModifier>) * <stageGrouped_multiplicativeModifier> * <resultModifiers> - MonsterDefense`
+`damage = (((random[minDamage, maxDamage] * <attackModifiers>) + <stage_DamageRoll>) * <stageGrouped_DamageRollMultiplier> * critMult (if critical strike) + Attack (buff stat) * 3 + <stage_AdditiveModifier>) * <stageGrouped_MultiplicativeModifier> * <resultModifiers> - MonsterDefense`
 
 The new added expression components all start with stage, and value after `_` delimiter is the stage name (`Stage`) used in `DamageModifierData`,
 so supported values are `DamageRoll`, `DamageRollMultiplier`, `AdditiveModifier` and `MultiplicativeModifier`. The grouped in new components
@@ -132,10 +136,14 @@ Taking example JSON listed above, it will add `10` to `15` extra `Lightning` dam
 data from bundled `tags.json`, regular serpents and royal serpents) and which were attacked with `Infinity Blade`. This added
 damage will be increased with crits and any other damage multipliers. In case of using `Infinity Blade` it will also add into
 multiplier group named `{{ModID}}_group1` multiplier `1.25` for any damage dealt that will be applied on top of any rolled
-damage. If just attacking monsters with `Serpent` tag (which is a more broad case), in addition to the aforementioned modifiers
-(as modifiers stack if both of their conditions are fulfilled), there's extra `1.15` multiplier for group `{{ModID}}_group1`, 
-so total group multiplier if using `Infinity Blade` is `1.4`. There's also `1.1` multiplier for `Physical` damage that 
-has different group, so in total multiplier for `Physical` damage is `1.4 * 1.1 = 1.54`, while for any other damage type it is `1.4`.
+damage.
+
+If just attacking monsters with `Serpent` tag (which is a more broad case), in addition to the aforementioned modifiers
+(as modifiers stack if both of their conditions are fulfilled), there's extra multiplier for group `{{ModID}}_group1`, which 
+utilizes context tokens and tokenizable string, resulting in multiplier of `1 + (given buff stacks) * 0.05`. If amount of 
+buff stacks is 2, this results in total group multiplier, when using `Infinity Blade`, being `1.25 + 1.1 = 1.35`. There's 
+also `1.1` multiplier for `Physical` damage that has different group, so in total multiplier for `Physical` damage is `1.35 * 1.1 = 1.485`,
+while for any other damage type it is `1.35`.
 
 # Triggers, trigger actions, GSQs stuff
 

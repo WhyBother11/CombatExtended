@@ -30,9 +30,9 @@ public class StackableMonsterBuff : MonsterBuff
     
     /// <summary>
     /// The buff attributes to apply to affected monster for every additional stack (that is, not the first one), whenever
-    /// this monster buff's effect is triggered.
+    /// this monster buff is triggered.
     /// </summary>
-    public MonsterBuffAttributes EffectsPerStack { get; set; }
+    public MonsterBuffAttributes TriggerAttributesPerStack { get; set; }
 
     private int _maxStacksPure;
 
@@ -42,7 +42,7 @@ public class StackableMonsterBuff : MonsterBuff
         {
             Log.Error($"Stackable buff {id} has not stackable data.");
             AttributesPerStack = MonsterBuffAttributes.CreateEmpty();
-            EffectsPerStack = MonsterBuffAttributes.CreateEmpty();
+            TriggerAttributesPerStack = MonsterBuffAttributes.CreateEmpty();
             return;
         }
 
@@ -51,7 +51,7 @@ public class StackableMonsterBuff : MonsterBuff
         _maxStacksPure = MaxStacks;
         AttributesPerStack = stackableData.AttributesPerStack is not null
             ? MonsterBuffAttributes.Create(stackableData.AttributesPerStack) : MonsterBuffAttributes.CreateEmpty();
-        EffectsPerStack = stackableData.TriggerAttributesPerStack is not null
+        TriggerAttributesPerStack = stackableData.TriggerAttributesPerStack is not null
             ? MonsterBuffAttributes.Create(stackableData.TriggerAttributesPerStack) : MonsterBuffAttributes.CreateEmpty();
     }
 
@@ -67,7 +67,7 @@ public class StackableMonsterBuff : MonsterBuff
         base.Trigger(monster);
         var effectiveStacks = Stacks - 1;
         if (effectiveStacks <= 0) return;
-        monster.ApplyMonsterBuffAttributes(GetAttributesWithStacks(EffectsPerStack, effectiveStacks));
+        monster.ApplyMonsterBuffAttributes(GetAttributesWithStacks(TriggerAttributesPerStack, effectiveStacks));
     }
 
     public override void Renew(Monster monster)
@@ -119,7 +119,7 @@ public class StackableMonsterBuff : MonsterBuff
             monster.RemoveMonsterBuffAttributes(GetAttributesWithStacks(AttributesPerStack, effectiveStacks));
             for (var i = 0; i < TimesTriggered; i++)
             {
-                monster.RemoveMonsterBuffAttributes(GetAttributesWithStacks(EffectsPerStack, effectiveStacks));
+                monster.RemoveMonsterBuffAttributes(GetAttributesWithStacks(TriggerAttributesPerStack, effectiveStacks));
             }
         }
         Stacks = Math.Clamp(0, Stacks + delta, MaxStacks);
@@ -130,7 +130,7 @@ public class StackableMonsterBuff : MonsterBuff
         monster.ApplyMonsterBuffAttributesRevertable(GetAttributesWithStacks(AttributesPerStack, effectiveStacks));
         for (var i = 0; i < TimesTriggered; i++)
         {
-            monster.ApplyMonsterBuffAttributesRevertable(GetAttributesWithStacks(EffectsPerStack, effectiveStacks));
+            monster.ApplyMonsterBuffAttributesRevertable(GetAttributesWithStacks(TriggerAttributesPerStack, effectiveStacks));
         }
     }
 

@@ -1,6 +1,6 @@
 # Monster buffs
 
-Monster buffs allow to alter monster's stats, do actions on apply or have continuous effect, and display temporary animated 
+Monster buffs allow to alter monster's stats, do actions on apply or have trigger effects, and display temporary animated 
 sprites for visualising effects. Monster buff data is located in `Mods/WhyBother11.CombatExtended/MonsterBuffs`. This is a 
 dictionary with key being monster buff ID and value being data model described below.
 
@@ -11,7 +11,7 @@ dictionary with key being monster buff ID and value being data model described b
 | `Type`                              | `string`                    | The type of this monster buff. Can be `Default` or `Stackable`.                                                                                                                                |
 | `DisplayName`                       | `string`                    | The tokenizable text for in-game display name of this monster buff.                                                                                                                            |
 | `Description`                       | `string`                    | The tokenizable text for in-game description name of this monster buff.                                                                                                                        |
-| `Duration`                          | `float`                     | The time (in seconds) for monster buff to be considered active and do its effect.                                                                                                              |
+| `Duration`                          | `float`                     | The time (in seconds) for monster buff to be considered active and available to be triggered.                                                                                                  |
 | `Texture`                           | `string`                    | The asset name containing icon for this monster buff. The icon should be 16x16.                                                                                                                |
 | `SpriteIndex`                       | `float`                     | The index within `Texture` of icon for this monster buff.                                                                                                                                      |
 | `IsDebuff`                          | `bool`                      | Whether this monster buff should be considered as debuff.                                                                                                                                      |
@@ -53,12 +53,12 @@ dictionary with key being monster buff ID and value being data model described b
 
 ## DamageAttributesData
 
-| Field        | Type     | Description                                                                                                                    |
-|--------------|----------|--------------------------------------------------------------------------------------------------------------------------------|
-| `Id`         | `string` | The unique ID of this entry with the list.                                                                                     |
-| `DamageType` | `string` | The damage type from `Mods/WhyBother11.CombatExtended/DamageTypes` for damage this monster buff should inflict on the monster. |
-| `Damage`     | `float`  | The amount of damage to deal to the monster.                                                                                   |
-| `MaxDamage`  | `float`  | *(Optional)* If set, damage is rolled between `Damage` and `MaxDamage` inclusively.                                            |
+| Field        | Type     | Description                                                                                                                                                                                                                             |
+|--------------|----------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Id`         | `string` | The unique ID of this entry with the list.                                                                                                                                                                                              |
+| `DamageType` | `string` | The damage type from `Mods/WhyBother11.CombatExtended/DamageTypes` for damage this monster buff should inflict on the monster.                                                                                                          |
+| `Damage`     | `float`  | The amount of damage to deal to the monster. This field supports tokenizable string and context tokens (in this case `MonsterContext` is available), the result value must be of numerical type.                                        |
+| `MaxDamage`  | `float`  | *(Optional)* If set, damage is rolled between `Damage` and `MaxDamage` inclusively. This field supports tokenizable string and context tokens (in this case `MonsterContext` is available), the result value must be of numerical type. |
 
 ## ResistanceAttributesData
 
@@ -83,7 +83,7 @@ Example for monster buff with `Stackable` type:
                     "Description": "ExampleMonsterBuff",
                     "Duration": 100,
                     "IsDebuff": "true",
-                    "DoEffectEverySec": 2,
+                    "DoTriggerEverySec": 2,
                     "TemporaryAnimatedSprites": [
                         "{{ModID}}_TAS"
                     ],
@@ -91,7 +91,7 @@ Example for monster buff with `Stackable` type:
                         "Resilience": -5,
                         "Speed": -1
                     },
-                    "Effects": {
+                    "TriggerAttributes": {
                         "DamageData": [
                             {
                                 "Id": "PoisonDamage",
@@ -136,9 +136,9 @@ applied the first stack.
 Raised when monster buff is removed from monster by any other means except from natural expiration. Provides `Monster context` 
 and `MonsterBuffContext`. When buff is removed `MonsterBuffExpired` is also raised afterwards.
 
-### `WhyBother11.CombatExtended_MonsterBuffEffectTriggered`
+### `WhyBother11.CombatExtended_MonsterBuffTriggered`
 
-Raised when monster buff triggers its effects (as per `DoEffectEverySec` in its data). Provides `Monster context` and 
+Raised when monster buff triggers its effects (as per `DoTriggerEverySec` in its data). Provides `Monster context` and 
 `MonsterBuffContext`. In multiplayer, if monster buff was applied by farmhand player, this trigger is handled by them.
 For stackable buffs this player would be whoever applied the first stack.
 
