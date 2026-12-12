@@ -3,7 +3,7 @@ using Microsoft.Xna.Framework.Content;
 
 namespace CombatExtended.Framework.Data.Monsters;
 
-public class MonsterBuffData : DisplayableDataModel
+public class MonsterBuffData : KeywordDisplayableDataModel
 {
     #nullable disable
     public string Type;

@@ -13,6 +13,12 @@ public static class ProjectileGameStateQueries
     public static readonly string ProjectileIdItemKey = "Projectile_Id".PrependId();
     public static readonly string ProjectilePiercesItemKey = "Projectile_Pierces".PrependId();
     
+    /// <summary>
+    /// Check if projectile ID matches one of provided IDs.
+    /// </summary>
+    /// <param name="query">The game state query.</param>
+    /// <param name="context">See <see cref="GameStateQueryContext"/>.</param>
+    /// <returns>The GSQ evaluation result.</returns>
     [GSQ]
     private static bool PROJECTILE_ID(string[] query, GameStateQueryContext context)
     {

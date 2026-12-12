@@ -502,15 +502,13 @@ public static class Utility
         }
     }
 
-    public static void GetTokenizableValues(Monster monster, string tokenizedMin, string tokenizedMax, out int min, out int max)
+    public static void GetTokenizableMinMaxValues(Monster monster, string tokenizedMin, string tokenizedMax, out int min, out int max)
     {
         var item = ItemRegistry.Create("(O)168");
         item.PackMonsterInfo(monster);
-        var context = new ContextTokenContext(Game1.player, item);
-        var minValueStr = ContextTokenParser.Resolve(tokenizedMin, context);
-        min = (int)float.Parse(TokenParser.ParseText(minValueStr));
-        var maxValueStr = ContextTokenParser.Resolve(tokenizedMax, context);
-        max = (int)float.Parse(TokenParser.ParseText(maxValueStr));
+        var parsed = TriggerActionGSQTokenUtils.ParseWithContext(new []{ tokenizedMin, tokenizedMax }, targetItem: item);
+        min = (int)float.Parse(parsed[0]);
+        max = (int)float.Parse(parsed[1]);
     }
 
     public static StringBuilder OnNewLine(this StringBuilder sb, string text) => sb.AppendLine().Append(text);

@@ -10,7 +10,7 @@ namespace CombatExtended.Framework.TriggersActionsGSQ.Damage;
 public class DamageTokenizableStrings
 {
     [TokenizableString]
-    private static bool LocalizedDamageType(string[] query, out string replacement, Random random, Farmer player)
+    private static bool LocalizedDamageType(string[] query, out string? replacement, Random random, Farmer player)
     {
         if (!ArgUtility.TryGet(query, 1, out var damageKey, out var error))
             return TokenParser.LogTokenError(query, error, out replacement);

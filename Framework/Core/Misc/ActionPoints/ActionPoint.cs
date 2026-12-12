@@ -1,4 +1,5 @@
 using System.Text;
+using CombatExtended.Framework.Core.Misc.Keywords;
 using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Graphics;
@@ -58,6 +59,8 @@ public class ActionPoint
     /// The elapsed amount of ticks since last time replenished.
     /// </summary>
     public int ReplenishTicksElapsed { get; set; }
+    
+    public List<Keyword> Keywords { get; set; }
 
     protected ActionPoint(string id, ActionPointData data)
     {
@@ -70,6 +73,7 @@ public class ActionPoint
         ReplenishTimeSeconds = data.ReplenishTime;
         Texture = Helper.GameContent.Load<Texture2D>(data.Texture);
         SpriteIndex = data.SpriteIndex;
+        Keywords = KeywordUtils.GetKeywordsById(data.Keywords);
     }
 
     /// <summary>

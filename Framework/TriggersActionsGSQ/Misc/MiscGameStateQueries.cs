@@ -11,6 +11,12 @@ namespace CombatExtended.Framework.TriggersActionsGSQ.Misc;
 public static class MiscGameStateQueries
 {
 
+    /// <summary>
+    /// Check if current player is in the Mines and their mine level is between provided arguments.
+    /// </summary>
+    /// <param name="query">The game state query.</param>
+    /// <param name="context">See <see cref="GameStateQueryContext"/>.</param>
+    /// <returns>The GSQ evaluation result.</returns>
     [GSQ]
     private static bool MINE_LEVEL(string[] query, GameStateQueryContext context)
     {
@@ -22,6 +28,12 @@ public static class MiscGameStateQueries
         return false;
     }
     
+    /// <summary>
+    /// Check if current player is in the Volcano dungeon and their volcano dungeon level is between provided arguments.
+    /// </summary>
+    /// <param name="query">The game state query.</param>
+    /// <param name="context">See <see cref="GameStateQueryContext"/>.</param>
+    /// <returns>The GSQ evaluation result.</returns>
     [GSQ]
     private static bool VOLCANO_DUNGEON_LEVEL(string[] query, GameStateQueryContext context)
     {
@@ -33,6 +45,12 @@ public static class MiscGameStateQueries
         return false;
     }
 
+    /// <summary>
+    /// Check if current player's equipped items contain one of provided items.
+    /// </summary>
+    /// <param name="query">The game state query.</param>
+    /// <param name="context">See <see cref="GameStateQueryContext"/>.</param>
+    /// <returns>The GSQ evaluation result.</returns>
     [GSQ]
     private static bool HAS_EQUIPPED(string[] query, GameStateQueryContext context)
     {
@@ -43,6 +61,12 @@ public static class MiscGameStateQueries
             .Any(items.Contains);
     }
 
+    /// <summary>
+    /// Check if one of current player's equipped rings has effect of one of provided rings.
+    /// </summary>
+    /// <param name="query">The game state query.</param>
+    /// <param name="context">See <see cref="GameStateQueryContext"/>.</param>
+    /// <returns>The GSQ evaluation result.</returns>
     [GSQ]
     private static bool HAS_EFFECT_OF_RING(string[] query, GameStateQueryContext context)
     {

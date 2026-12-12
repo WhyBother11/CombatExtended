@@ -9,13 +9,13 @@ new damage type so it can be used by other mods.
 
 ## DamageTypeData
 
-| Field         | Type     | Description                                                                                                                                                                                                                                                                            |
-|---------------|----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `DisplayName` | `string` | The tokenizable text for in-game display name of this damage type.                                                                                                                                                                                                                     |
-| `Description` | `string` | The tokenizable text for in-game description of this damage type.                                                                                                                                                                                                                      |
-| `Color`       | `string` | The colour that should be used to display damage numbers when dealing damage with this damage type. If it starts with `-1`, the vanilla damage color is used. Otherwise it should contain three different numbers in RGB format (for example, `255 0 0` will correspond to red colour. |
-| `Texture`     | `string` | The asset name containing icon for this damage type. The icon should be 10x10 (yes).                                                                                                                                                                                                   |
-| `SpriteIndex` | `int`    | The index within `Texture` of icon for this damage type.                                                                                                                                                                                                                               |
+| Field         | Type     | Description                                                                                                                                                                                                                                                                           |
+|---------------|----------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `DisplayName` | `string` | The tokenizable text for in-game display name of this damage type.                                                                                                                                                                                                                    |
+| `Description` | `string` | The tokenizable text for in-game description of this damage type.                                                                                                                                                                                                                     |
+| `Color`       | `string` | The color that should be used to display damage numbers when dealing damage with this damage type. If it starts with `-1`, the vanilla damage color is used. Otherwise it should contain three different numbers in RGB format (for example, `255 0 0` will correspond to red colour. |
+| `Texture`     | `string` | The asset name containing icon for this damage type. The icon should be 10x10 (yes).                                                                                                                                                                                                  |
+| `SpriteIndex` | `int`    | The index within `Texture` of icon for this damage type.                                                                                                                                                                                                                              |
 
 Example:
 
@@ -145,7 +145,7 @@ buff stacks is 2, this results in total group multiplier, when using `Infinity B
 also `1.1` multiplier for `Physical` damage that has different group, so in total multiplier for `Physical` damage is `1.35 * 1.1 = 1.485`,
 while for any other damage type it is `1.35`.
 
-# Triggers, trigger actions, GSQs stuff
+# Triggers, trigger actions, GSQs, tokenizables stuff
 
 ## Damage triggers
 
@@ -196,6 +196,7 @@ of health to add/subtract. `Show` (defaults to `false`) specifies if damage numb
 Required arguments are surrounded with `<>`, while optional with `[]`. If optional argument has `*` after it, it is optional
 only under certain conditions. If argument has `+` after it, then it can be added multiple times, and if argument is required,
 it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
+Every game state query can be alternatively prefixed with `WB11.CE_` instead of `WhyBother11.CombatExtended_`.
 
 ### `WhyBother11.CombatExtended_DAMAGE_RESULT`
 
@@ -220,24 +221,27 @@ Format: `WhyBother11.CombatExtended_DAMAGE_IS_CRIT`
 Can be used only in `Damage context`. Used to check if weapon attack resulted in critical hit. Query returns `true` if 
 attack resulted in critical hit, `false` otherwise.
 
-## Damage context tokens
-
-### `DamageResult`
-
-Format: `DamageResult`
-
-Can be used only in `Damage context`. This context token will substitute in the value of total damage dealt by weapon attack
-to the monster.
-
-### `DamageByType`
-
-Format: `DamageByType <DamageTypeId>`
-
-Can be used only in `Damage context`. This context token will substitute in the value of damage amount of given type, as
-specified by `DamageTypeId`, that was dealt to the monster. If damage with given type was not dealt, token will substitute
-in `0`.
-
 ## Tokenizable strings
+
+Required arguments are surrounded with `<>`, while optional with `[]`. If optional argument has `*` after it, it is optional
+only under certain conditions. If argument has `+` after it, then it can be added multiple times, and if argument is required,
+it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
+Every tokenizable string can be alternatively prefixed with `WB11.CE_` instead of `WhyBother11.CombatExtended_`.
+
+### `WhyBother11.CombatExtended_DamageResult`
+
+Format: `WhyBother11.CombatExtended_DamageResult`
+
+Can be used only in `Damage context`. This tokenizable string will substitute in the value of total damage dealt by weapon
+attack to the monster.
+
+### `WhyBother11.CombatExtended_DamageByType`
+
+Format: `WhyBother11.CombatExtended_DamageByType <DamageTypeId>`
+
+Can be used only in `Damage context`. This tokenizable string will substitute in the value of damage amount of given type,
+as specified by `DamageTypeId`, that was dealt to the monster. If damage with given type was not dealt, tokenizable string
+will substitute in `0`.
 
 ### `WhyBother11.CombatExtended_LocalizedDamageType`
 

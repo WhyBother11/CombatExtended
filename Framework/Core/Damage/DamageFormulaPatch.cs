@@ -508,7 +508,7 @@ public static class DamageFormulaPatch
     private static void GetMinAndMaxValuesForDamageModifier(Monster monster, DamageModifierData damageModifierData,
         out int minDamage, out int maxDamage)
     {
-        Utility.GetTokenizableValues(monster, damageModifierData.MinValue, damageModifierData.MaxValue ?? damageModifierData.MinValue,
+        Utility.GetTokenizableMinMaxValues(monster, damageModifierData.MinValue, damageModifierData.MaxValue ?? damageModifierData.MinValue,
             out minDamage, out maxDamage);
     }
 

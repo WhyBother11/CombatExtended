@@ -55,7 +55,7 @@ public static class WeaponGameStateQueries
     }
 
     /// <summary>
-    /// Check if provided weapon is currently on one of provided weapon states.
+    /// Check if provided weapon is currently in one of provided weapon states.
     /// </summary>
     /// <param name="query">The game state query.</param>
     /// <param name="context">See <see cref="GameStateQuery"/>.</param>

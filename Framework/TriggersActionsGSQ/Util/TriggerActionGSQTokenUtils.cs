@@ -11,10 +11,12 @@ using CombatExtended.Framework.Data.Areas;
 using CombatExtended.Framework.TriggersActionsGSQ.Abilities;
 using CombatExtended.Framework.TriggersActionsGSQ.MonsterBuffs;
 using CombatExtended.Framework.TriggersActionsGSQ.Projectiles;
+using CombatExtended.Framework.TriggersActionsGSQ.Tokenizables;
 using CombatExtended.Framework.Util;
 using StardewValley;
 using StardewValley.Mods;
 using StardewValley.Monsters;
+using StardewValley.TokenizableStrings;
 
 namespace CombatExtended.Framework.TriggersActionsGSQ.Util;
 
@@ -49,7 +51,7 @@ public static class TriggerActionGSQTokenUtils
         if (monster.modData.TryGetValue(MonsterBuff.MonsterModDataBuffsKey, out var monsterBuffs))
             item.modData[ModDataKeys.MonsterBuffsItemKey] = monsterBuffs;
         else item.modData[ModDataKeys.MonsterBuffsItemKey] = "";
-        
+
         var monsterBuffStacksSb = new StringBuilder();
         var first = true;
         foreach (var modDataKey in monster.modData.Keys)
@@ -66,12 +68,13 @@ public static class TriggerActionGSQTokenUtils
                 monsterBuffStacksSb.Append(monster.modData[modDataKey]);
             }
         }
+
         item.modData[ModDataKeys.MonsterBuffStacksItemKey] = monsterBuffStacksSb.ToString();
-        
+
         if (monster.modData.TryGetValue(MonsterStatus.MonsterModDataStatusesKey, out var monsterStatuses))
             item.modData[ModDataKeys.MonsterStatusesItemKey] = monsterStatuses;
         else item.modData[ModDataKeys.MonsterStatusesItemKey] = "";
-        
+
         MonsterStatTypeFacade.ForEach(statType =>
         {
             var stat = MonsterStatTypeFacade.GetValue(monster, statType);
@@ -115,7 +118,7 @@ public static class TriggerActionGSQTokenUtils
             item.modData[ModDataKeys.DamageByTypeItemKeyFactory(damageType)] = value.ToString();
         }
     }
-    
+
     /// <summary>
     /// Get multiple arguments beginning from <paramref name="initialIndex"/>, taking all arguments until end of args array.
     /// </summary>
@@ -132,42 +135,14 @@ public static class TriggerActionGSQTokenUtils
             args = new List<string>();
             return false;
         }
+
         result.Add(arg);
         for (var i = initialIndex + 1; i < array.Length; i++)
         {
             if (!ArgUtility.TryGet(array, i, out arg, out _)) continue;
             result.Add(arg);
         }
-        args = result;
-        return true;
-    }
-    
-    /// <summary>
-    /// Get multiple integer arguments beginning from <paramref name="initialIndex"/>, taking all arguments until end of args array.
-    /// </summary>
-    /// <param name="array">The array of arguments to read.</param>
-    /// <param name="initialIndex">The index, beginning from which arguments should be taken.</param>
-    /// <param name="args">The arguments, if found at least one for <paramref name="initialIndex"/>.</param>
-    /// <param name="error">An error phrase indicating why getting the argument failed (like 'required index X not found'), if applicable.</param>
-    /// <returns>Returns whether the argument was successfully found and is valid.</returns>
-    public static bool TryGetMultipleIntsTillEnd(string[] array, int initialIndex, out List<int> args, out string error)
-    {
-        var result = new List<int>();
-        if (!ArgUtility.TryGetInt(array, initialIndex, out var arg, out error))
-        {
-            args = new List<int>();
-            return false;
-        }
-        result.Add(arg);
-        for (var i = initialIndex + 1; i < array.Length; i++)
-        {
-            if (!ArgUtility.TryGetInt(array, i, out arg, out error))
-            {
-                args = new List<int>();
-                return false;
-            }
-            result.Add(arg);
-        }
+
         args = result;
         return true;
     }
@@ -181,8 +156,8 @@ public static class TriggerActionGSQTokenUtils
     /// <param name="contextEntity">The name of context entity that will be logged if result is <c>false</c>.</param>
     /// <param name="error">The error, if any.</param>
     /// <returns>Whether <paramref name="modDataKey"/> is present in <paramref name="modData"/>.</returns>
-    public static bool RequireContextModData(ModDataDictionary? modData, string modDataKey, 
-        [MaybeNullWhen(false)] out string result, string contextEntity, [MaybeNullWhen(true)]out string error)
+    public static bool RequireContextModData(ModDataDictionary? modData, string modDataKey,
+        [MaybeNullWhen(false)] out string result, string contextEntity, [MaybeNullWhen(true)] out string error)
     {
         if (modData?.TryGetValue(modDataKey, out result) == true)
         {
@@ -191,7 +166,7 @@ public static class TriggerActionGSQTokenUtils
         }
 
         result = null;
-        error = $"No value for {modDataKey} present in '{contextEntity} context'";
+        error = $"No value for '{modDataKey}' present in '{contextEntity} context'";
         return false;
     }
 
@@ -216,28 +191,30 @@ public static class TriggerActionGSQTokenUtils
     /// <param name="contextName">The name of context that will be used in <paramref name="error"/>.</param>
     /// <typeparam name="TV">The type of context value.</typeparam>
     /// <returns>Whether the context contains <paramref name="value"/>.</returns>
-    public static bool RequireContext<TV>([NotNullWhen(true)]TV? value, out string error, 
+    public static bool RequireContext<TV>([NotNullWhen(true)] TV? value, out string error,
         string? valueName = null, string? contextName = null)
-    { 
+    {
         valueName ??= typeof(TV).Name;
         contextName ??= $"{typeof(TV).Name} context";
         if (value is null)
         {
-            error = $"No {valueName} present in '{contextName}'.";
+            error = $"No '{valueName}' present in '{contextName}'.";
             return false;
         }
+
         error = null;
         return true;
     }
 
-    public static bool RequireDataAssetEntry<TD>(Dictionary<string, TD> dict, string key, string dataEntity, 
-        out string error, [MaybeNullWhen(false)]out TD data)
+    public static bool RequireDataAssetEntry<TD>(Dictionary<string, TD> dict, string key, string dataEntity,
+        out string error, [MaybeNullWhen(false)] out TD data)
     {
         if (!dict.TryGetValue(key, out data))
         {
-            error = $"Unknown {dataEntity} ID: '{key}'.";
+            error = $"Unknown '{dataEntity}' ID: '{key}'.";
             return false;
         }
+
         error = null;
         return true;
     }
@@ -247,14 +224,15 @@ public static class TriggerActionGSQTokenUtils
     {
         if (!RangeDataAsset.Exists(rangeId))
         {
-            error = $"Invalid range id: {rangeId}";
+            error = $"Unknown range ID: '{rangeId}'.";
             return false;
         }
         RangeUtil.GetAffectedByRange(rangeId, player, monster, out var affectedPlayers, out var affectedMonsters);
         if (monsterHandler is not null)
         {
             foreach (var affectedMonster in affectedMonsters
-                         .Where(affectedMonster => affectedMonster.Health > 0 && affectedMonster.ShouldBeInteractedWith()))
+                         .Where(affectedMonster =>
+                             affectedMonster.Health > 0 && affectedMonster.ShouldBeInteractedWith()))
             {
                 monsterHandler.Invoke(affectedMonster);
             }
@@ -266,5 +244,31 @@ public static class TriggerActionGSQTokenUtils
         
         error = null;
         return true;
+    }
+
+    public static string ParseWithContext(string text, Farmer? player = null, Random? random = null, Item? targetItem = null,
+        Item? inputItem = null, object[]? triggerArgs = null, Dictionary<string, object?>? customFields = null)
+    {
+        player ??= Game1.player;
+        var tokenContext = new TokenContext(targetItem, inputItem, triggerArgs, customFields);
+        TokenContext.Value = tokenContext;
+        var parsed = TokenParser.ParseText(text, random ?? Game1.random, player: player);
+        TokenContext.Value = null;
+        return parsed;
+    }
+    
+    public static string[] ParseWithContext(string[] texts, Farmer? player = null, Random? random = null, Item? targetItem = null,
+        Item? inputItem = null, object[]? triggerArgs = null, Dictionary<string, object?>? customFields = null)
+    {
+        player ??= Game1.player;
+        var tokenContext = new TokenContext(targetItem, inputItem, triggerArgs, customFields);
+        TokenContext.Value = tokenContext;
+        var results = new string[texts.Length];
+        for (var i = 0; i < texts.Length; i++)
+        {
+            results[i] = TokenParser.ParseText(texts[i], random ?? Game1.random, player: player);
+        }
+        TokenContext.Value = null;
+        return results;
     }
 }

@@ -6,14 +6,15 @@ and value being data model described below.
 
 ## ActionPointData
 
-| Field           | Type     | Description                                                                                                                                                  |
-|-----------------|----------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `MaxAmount`     | `int`    | The maximum amount of this action point.                                                                                                                     |
-| `DisplayName`   | `string` | The tokenizable text for in-game display name of this action point.                                                                                          |
-| `Description`   | `string` | The tokenizable text for in-game description name of this action point. The max amount and replenish time (if not `-1`) are automatically displayed in-game. |
-| `Texture`       | `string` | The asset name containing icon for this action point. The icon should be 16x16.                                                                              |
-| `SpriteIndex`   | `int`    | The index within `Texture` of icon for this action point.                                                                                                    |
-| `ReplenishTime` | `float`  | *(Optional)* The time (in seconds) for one action point to be replenished. If set to `-1`, action points are not replenished with time. Defaults to `-1`.    |
+| Field           | Type           | Description                                                                                                                                                  |
+|-----------------|----------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `DisplayName`   | `string`       | The tokenizable text for in-game display name of this action point.                                                                                          |
+| `Description`   | `string`       | The tokenizable text for in-game description name of this action point. The max amount and replenish time (if not `-1`) are automatically displayed in-game. |
+| `Texture`       | `string`       | The asset name containing icon for this action point. The icon should be 16x16.                                                                              |
+| `SpriteIndex`   | `int`          | The index within `Texture` of icon for this action point.                                                                                                    |
+| `MaxAmount`     | `int`          | The maximum amount of this action point.                                                                                                                     |
+| `ReplenishTime` | `float`        | *(Optional)* The time (in seconds) for one action point to be replenished. If set to `-1`, action points are not replenished with time. Defaults to `-1`.    |
+| `Keywords`      | `List<string>` | *(Optional)* The list of IDs of action point's keywords.                                                                                                     |
 
 Example:
 
@@ -29,7 +30,7 @@ Example:
                     "Description": "ExampleActionPoint",
                     "MaxAmount": 100,
                     "ReplenishTime": 30,
-                    "Texture": "<Action Point Texture Asset Name>",
+                    "Texture": "Mods/{{ModID}}/ActionPoints",
                     "SpriteIndex": 0
                 }
             }
@@ -38,7 +39,7 @@ Example:
 }
 ```
 
-# Triggers, trigger actions, GSQs stuff
+# Triggers, trigger actions, GSQs, tokenizables stuff
 
 ## Action points trigger actions
 
@@ -100,6 +101,7 @@ corresponds to action point whose maximum amount should be restored.
 Required arguments are surrounded with `<>`, while optional with `[]`. If optional argument has `*` after it, it is optional
 only under certain conditions. If argument has `+` after it, then it can be added multiple times, and if argument is required,
 it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
+Every game state query can be alternatively prefixed with `WB11.CE_` instead of `WhyBother11.CombatExtended_`.
 
 ### `WhyBother11.CombatExtended_ACTION_POINTS`
 
@@ -119,6 +121,11 @@ maximum amount of action points, respectively. Query returns `true` if maximum a
 inclusively, `false` otherwise.
 
 ## Tokenizable strings
+
+Required arguments are surrounded with `<>`, while optional with `[]`. If optional argument has `*` after it, it is optional
+only under certain conditions. If argument has `+` after it, then it can be added multiple times, and if argument is required,
+it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
+Every tokenizable string can be alternatively prefixed with `WB11.CE_` instead of `WhyBother11.CombatExtended_`.
 
 ### `WhyBother11.CombatExtended_ActionPoints`
 

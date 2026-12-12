@@ -8,7 +8,7 @@ using Utility = CombatExtended.Framework.Util.Utility;
 namespace CombatExtended.Framework.UI.Vanilla;
 
 /// <summary>
-/// Enables displaying stack amount on buff icons for stackable buffs.
+/// Enable displaying stack amount on buff icons for stackable buffs.
 /// </summary>
 [Registrable]
 public static class BuffStackDisplay
@@ -28,8 +28,8 @@ public static class BuffStackDisplay
     /// <summary>
     /// Start tracking buff with given <paramref name="buffId"/> to display its stacks.
     /// </summary>
-    /// <param name="buffId">ID of buff.</param>
-    /// <param name="stackLookup">Function that returns amount of stacks.</param>
+    /// <param name="buffId">The ID of stackable buff.</param>
+    /// <param name="stackLookup">The function to get given buff's amount of stacks.</param>
     public static void StartTracking(string buffId, Func<int> stackLookup)
     {
         TrackedBuffs.Add(buffId, stackLookup);
@@ -38,16 +38,16 @@ public static class BuffStackDisplay
     /// <summary>
     /// Stop tracking buff with given <paramref name="buffId"/>.
     /// </summary>
-    /// <param name="buffId">ID of buff.</param>
+    /// <param name="buffId">The ID of stackable buff.</param>
     public static void StopTracking(string buffId)
     {
         TrackedBuffs.Remove(buffId);
     }
 
     /// <summary>
-    /// Draw stacks of all present stackable buffs.
+    /// Draw stacks of all applied and tracked stackable buffs.
     /// </summary>
-    /// <param name="sender">Event sender.</param>
+    /// <param name="sender">The event sender.</param>
     /// <param name="e">See <see cref="RenderedHudEventArgs"/>.</param>
     private static void OnRenderedHud_DrawStacks(object? sender, RenderedHudEventArgs e)
     {
@@ -64,11 +64,11 @@ public static class BuffStackDisplay
     }
 
     /// <summary>
-    /// Draw stacks for buff with given <paramref name="buffId"/> if it is present and tracked.
+    /// Draw stacks for buff with given <paramref name="buffId"/> if it is applied and tracked.
     /// </summary>
-    /// <param name="b"><see cref="SpriteBatch"/>.</param>
-    /// <param name="component">Game component for displaying buff.</param>
-    /// <param name="buffId">ID of tracked buff.</param>
+    /// <param name="b">See <see cref="SpriteBatch"/>.</param>
+    /// <param name="component">The game component for displaying buff.</param>
+    /// <param name="buffId">The ID of tracked buff.</param>
     private static void DrawStacks(SpriteBatch b, ClickableTextureComponent component, string buffId)
     {
         var stacks = TrackedBuffs[buffId].Invoke().ToString();
@@ -82,10 +82,10 @@ public static class BuffStackDisplay
     }
 
     /// <summary>
-    /// Stop tracking all registered buffs on day ending, as buffs are removed.
+    /// Stop tracking all tracked buffs on day ending, as buffs are removed.
     /// </summary>
-    /// <param name="sender">Event sender.</param>
-    /// <param name="e"><see cref="DayEndingEventArgs"/>.</param>
+    /// <param name="sender">The event sender.</param>
+    /// <param name="e">See <see cref="DayEndingEventArgs"/>.</param>
     private static void OnDayEnding_StopTrackingAllBuffs(object? sender, DayEndingEventArgs e)
     {
         foreach (var buff in TrackedBuffs.Keys)

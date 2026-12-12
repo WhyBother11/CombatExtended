@@ -122,7 +122,7 @@ public class AbilityHotbar : GridMenu<AbilityComponent>
             var bounds = new Rectangle(xPositionOnScreen + xOffset, yPositionOnScreen + yOffset, ScaledSize, ScaledSize);
             updatedComponents.Add(new AbilityComponent(ability, bounds, index));
         }
-        UpdateComponents(updatedComponents);
+        Components = updatedComponents;
         if (Selected >= updatedComponents.Count) 
             Selected = -1;
         if (Hovered >= updatedComponents.Count) 

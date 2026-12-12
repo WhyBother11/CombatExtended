@@ -2,7 +2,7 @@ using CombatExtended.Framework.Util;
 
 namespace CombatExtended.Framework.Data.Player;
 
-public class ActionPointData : DisplayableDataModel
+public class ActionPointData : KeywordDisplayableDataModel
 {
     #nullable disable
     public int MaxAmount;

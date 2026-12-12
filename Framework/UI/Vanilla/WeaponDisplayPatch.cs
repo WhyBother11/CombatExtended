@@ -5,12 +5,10 @@ using CombatExtended.Framework.Core.Damage;
 using CombatExtended.Framework.Core.Weapons;
 using CombatExtended.Framework.Data.Damage;
 using CombatExtended.Framework.Data.Player.Items;
-using CombatExtended.Framework.Util;
 using HarmonyLib;
 using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
 using StardewValley.Menus;
-using StardewValley.TokenizableStrings;
 using StardewValley.Tools;
 
 namespace CombatExtended.Framework.UI.Vanilla;
@@ -91,6 +89,16 @@ public static class WeaponDisplayPatch
         }
     }
 
+    /// <summary>
+    /// Draw damage type icon and damage values on weapon tooltip for any extra damage added with
+    /// <see cref="WeaponExtensionData.DamageTypes"/>.
+    /// </summary>
+    /// <param name="weapon">The hovered weapon.</param>
+    /// <param name="spriteBatch">The sprite batch used to draw the tooltip.</param>
+    /// <param name="x">The screen X coordinate to draw icon and damage values.</param>
+    /// <param name="y">The screen Y coordinate to draw icon and damage values.</param>
+    /// <param name="spriteFont">The font used to draw tooltip text.</param>
+    /// <param name="alpha">The alpha value to apply to damage values.</param>
     private static void DrawExtraDamageTypeDamageNumbers(
         MeleeWeapon weapon, SpriteBatch spriteBatch, ref int x, ref int y, SpriteFont spriteFont, float alpha)
     {
@@ -98,11 +106,10 @@ public static class WeaponDisplayPatch
         if (!extraDamageTypeData.Any()) return;
         foreach (var data in extraDamageTypeData)
         {
-            var displayName = TokenParser.ParseText(DamageTypeDataAsset.Data[data.Type].DisplayName);
-            var text = $"{data.MinDamage}-{data.MaxDamage} {displayName}";
+            var damageType = DamageTypeUtils.DamageTypes[data.Type];
+            var text = $"{data.MinDamage}-{data.MaxDamage} {damageType.DisplayName}";
             var height = spriteFont.MeasureString(text).Y;
             var iconSize = Math.Max(height, 40f);
-            var damageType = DamageTypeUtils.DamageTypes[data.Type];
             var co = damageType.Color;
             var texture = damageType.Texture;
             SUtility.drawWithShadow(spriteBatch, texture, new Vector2(x + 16, y + 16 + 4),
@@ -115,6 +122,15 @@ public static class WeaponDisplayPatch
         }
     }
 
+    /// <summary>
+    /// Draw extra weapon attributes (see <see cref="WeaponExtensionData.ArmorClass"/>).
+    /// </summary>
+    /// <param name="weapon">The hovered weapon.</param>
+    /// <param name="spriteBatch">The sprite batch used to draw the tooltip.</param>
+    /// <param name="x">The screen X coordinate to draw weapon attributes.</param>
+    /// <param name="y">The screen Y coordinate to draw weapon attributes.</param>
+    /// <param name="spriteFont">The font used to draw tooltip text.</param>
+    /// <param name="alpha">The alpha value to apply to attribute text.</param>
     private static void DrawExtraWeaponAttributes(
         MeleeWeapon weapon, SpriteBatch spriteBatch, ref int x, ref int y, SpriteFont spriteFont, float alpha)
     {
@@ -151,21 +167,7 @@ public static class WeaponDisplayPatch
         try
         {
             var matcher = new CodeMatcher(instructions);
-            // match int boxHeight = ((boxHeightOverride != -1) ? boxHeightOverride : height);
-            matcher.MatchEndForward(
-                new CodeMatch(OpCodes.Ldarg_S),
-                new CodeMatch(OpCodes.Ldc_I4_M1),
-                new CodeMatch(OpCodes.Bne_Un_S),
-                new CodeMatch(OpCodes.Ldloc_2),
-                new CodeMatch(OpCodes.Br_S),
-                new CodeMatch(OpCodes.Ldarg_S),
-                new CodeMatch(instr => instr.opcode == OpCodes.Stloc_S && instr.MatchByIndex(25))
-            ).ThrowIfNotMatch("Failed to match boxHeight variable assignment.");
-            // match end of width += 4;
-            matcher.MatchEndBackwards(
-                new CodeMatch(OpCodes.Stloc_1)
-            ).ThrowIfNotMatch("Failed to match width adjustment right before boxHeight variable assignment.");
-            matcher.Advance(1);
+            matcher.MatchTooltipBoxSizeInDrawHoverText();
             matcher.Insert(
                 new CodeInstruction(OpCodes.Ldarg_S, 9),
                 new CodeInstruction(OpCodes.Ldarg_2),
@@ -188,10 +190,10 @@ public static class WeaponDisplayPatch
     }
 
     /// <summary>
-    /// Adjust <paramref name="height"/> to account for weapon damage for extra damage types.
+    /// Adjust <paramref name="height"/> to account for weapon damage dealt by extra damage types.
     /// </summary>
     /// <param name="hoverItem">The hovered item.</param>
-    /// <param name="spriteFont">The font used when drawing hovered text.</param>
+    /// <param name="spriteFont">The font used to draw hovered text.</param>
     /// <param name="height">The height of tooltip box.</param>
     private static int AdjustTooltipHeight(Item? hoverItem, SpriteFont spriteFont, int height) => 
         AdjustHeightValue(hoverItem, spriteFont, height, true);
@@ -200,7 +202,7 @@ public static class WeaponDisplayPatch
     /// Adjust <paramref name="y"/> to make extra height be considered when adjusting tooltip box position so it does not go out of screen.
     /// </summary>
     /// <param name="hoverItem">The hovered item.</param>
-    /// <param name="spriteFont">The font used when drawing hovered text.</param>
+    /// <param name="spriteFont">The font used to draw hovered text.</param>
     /// <param name="y">The y offest of tooltip box.</param>
     private static int AdjustTooltipY(Item? hoverItem, SpriteFont spriteFont, int y) =>
         AdjustHeightValue(hoverItem, spriteFont, y, false);
@@ -209,7 +211,7 @@ public static class WeaponDisplayPatch
     /// Generic method to adjust <paramref name="value"/> to account for weapon extra damage types. 
     /// </summary>
     /// <param name="hoverItem">The hovered item.</param>
-    /// <param name="spriteFont">The font used when drawing hovered text.</param>
+    /// <param name="spriteFont">The font used to draw hovered text.</param>
     /// <param name="value">The value to adjusted, if necessary.</param>
     /// <param name="shouldAdd">Whether adjustment should be added to or subtracted from <paramref name="value"/>.</param>
     /// <returns>Adjusted <paramref name="value"/>.</returns>

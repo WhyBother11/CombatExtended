@@ -14,13 +14,13 @@ public class BuffExtensionData
     public ExtraBuffAttributesData? ExtraAttributes;
 
     [ContentSerializer(Optional = true)] 
-    public float DoEffectEverySec = 0;
+    public float DoTriggerEverySec = 0;
 
     [ContentSerializer(Optional = true)] 
-    public List<string>? ActionsOnEffect;
+    public List<string>? ActionsOnTrigger;
 
     [ContentSerializer(Optional = true)] 
-    public int MaxEffectAmount = -2;
+    public int MaxTriggerAmount = -2;
 }
 
 public class BuffExtensionStackableData

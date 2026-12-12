@@ -55,9 +55,9 @@ public abstract class LinkEffect
         Size = data.Size;
         Scale = data.Scale;
         DurationTicks = data.Duration.CheckIfIndefiniteAndModify(v => v.ToTicks());
-        if (data.TriggerEffectData is not null)
+        if (data.TriggerData is not null)
         {
-            DoMonsterTouchEffectEveryTick = data.TriggerEffectData.DoMonsterTouchEffectEverySec.ToTicks();
+            DoMonsterTouchEffectEveryTick = data.TriggerData.DoMonsterTouchTriggerEverySec.ToTicks();
         }
     }
     

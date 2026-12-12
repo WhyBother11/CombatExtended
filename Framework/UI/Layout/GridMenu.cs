@@ -11,6 +11,10 @@ public enum GridMenuOrientation
     Vertical
 }
 
+/// <summary>
+/// The menu that can display its components in a vertical or horizontal grid.
+/// </summary>
+/// <typeparam name="TC">The type of component.</typeparam>
 public abstract class GridMenu<TC> : IClickableMenu where TC : IComponent
 {
     /// <summary>
@@ -54,11 +58,6 @@ public abstract class GridMenu<TC> : IClickableMenu where TC : IComponent
         ColumnMaxAmount = columnMaxAmount;
     }
 
-    public virtual void UpdateComponents(List<TC> components)
-    {
-        Components = components;
-    }
-
     /// <summary>
     /// Update the grid, modifying <see cref="RowAmount"/>, <see cref="ColAmount"/>, as well as position on screen and total
     /// menu size.
@@ -87,6 +86,12 @@ public abstract class GridMenu<TC> : IClickableMenu where TC : IComponent
         if (componentAmount is 0) Components.Clear();
     }
 
+    /// <summary>
+    /// Get the screen coordinates of the component with given <paramref name="index"/>.
+    /// </summary>
+    /// <param name="index">The index of the component.</param>
+    /// <param name="x">The screen X coordinate of the component.</param>
+    /// <param name="y">The screen Y coordinate of the component.</param>
     public void GetGridPosition(int index, out int x, out int y)
     {
         switch (Orientation)

@@ -72,21 +72,7 @@ public class WearableDisplayPatch
         try
         {
             var matcher = new CodeMatcher(instructions);
-            // match int boxHeight = ((boxHeightOverride != -1) ? boxHeightOverride : height);
-            matcher.MatchEndForward(
-                new CodeMatch(OpCodes.Ldarg_S),
-                new CodeMatch(OpCodes.Ldc_I4_M1),
-                new CodeMatch(OpCodes.Bne_Un_S),
-                new CodeMatch(OpCodes.Ldloc_2),
-                new CodeMatch(OpCodes.Br_S),
-                new CodeMatch(OpCodes.Ldarg_S),
-                new CodeMatch(instr => instr.opcode == OpCodes.Stloc_S && instr.MatchByIndex(25))
-            ).ThrowIfNotMatch("Failed to match boxHeight variable assignment.");
-            // match end of width += 4;
-            matcher.MatchEndBackwards(
-                new CodeMatch(OpCodes.Stloc_1)
-            ).ThrowIfNotMatch("Failed to match width adjustment right before boxHeight variable assignment.");
-            matcher.Advance(1);
+            matcher.MatchTooltipBoxSizeInDrawHoverText();
             matcher.Insert(
                 new CodeInstruction(OpCodes.Ldarg_S, 9),
                 new CodeInstruction(OpCodes.Ldarg_2),

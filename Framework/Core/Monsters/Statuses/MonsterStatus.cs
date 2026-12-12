@@ -1,4 +1,5 @@
 using System.Text;
+using CombatExtended.Framework.Core.Misc.Keywords;
 using CombatExtended.Framework.Data.Monsters;
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Graphics;
@@ -94,6 +95,8 @@ public class MonsterStatus
     /// </summary>
     public MonsterStatusAttributes TriggerAttributes { get; set; }
     
+    public List<Keyword> Keywords { get; set; }
+    
     protected readonly List<TemporaryAnimatedSprite> TasList = new ();
 
     protected MonsterStatus(string id, MonsterStatusData data)
@@ -116,6 +119,7 @@ public class MonsterStatus
         DoAnimationEveryTick = data.DoAnimationEverySec.ToTicks();
         AnimationTemporaryAnimatedSprite = data.AnimationTemporaryAnimatedSprites;
         TemporaryAnimatedSprites = data.TemporaryAnimatedSprites;
+        Keywords = KeywordUtils.GetKeywordsById(data.Keywords);
     }
 
     /// <summary>

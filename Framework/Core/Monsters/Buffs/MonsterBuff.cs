@@ -1,5 +1,6 @@
 using System.Text;
 using CombatExtended.Framework.Core.Misc.Animations;
+using CombatExtended.Framework.Core.Misc.Keywords;
 using CombatExtended.Framework.Data.Effects;
 using CombatExtended.Framework.Data.Monsters;
 using CombatExtended.Framework.Util;
@@ -118,6 +119,8 @@ public class MonsterBuff
     /// </summary>
     public MonsterBuffAttributes TriggerAttributes { get; set; }
     
+    public List<Keyword> Keywords { get; set; }
+    
     /// <summary>
     /// The character that applied this buff.
     /// </summary>
@@ -154,6 +157,7 @@ public class MonsterBuff
         DoAnimationEveryTick = data.DoAnimationEverySec.ToTicks();
         AnimationTemporaryAnimatedSprite = data.AnimationTemporaryAnimatedSprites;
         TemporaryAnimatedSprites = data.TemporaryAnimatedSprites;
+        Keywords = KeywordUtils.GetKeywordsById(data.Keywords);
     }
 
     /// <summary>
@@ -168,8 +172,12 @@ public class MonsterBuff
         {
             foreach (var tas in TemporaryAnimatedSprites)
             {
-                if (CombatTemporaryAnimatedSpriteDataAsset.Data.TryGetValue(tas, out var data))
-                    StartTemporaryAnimatedSprite(monster, monster.currentLocation, data);
+                if (TemporaryAnimatedSpriteDataAsset.Data.TryGetValue(tas, out var data))
+                {
+                    var spawned = AnimationUtils.SpawnTemporaryAnimatedSpriteForCharacter(monster, data);
+                    monster.currentLocation.temporarySprites.Add(spawned);
+                    TasList.Add(spawned);
+                }
                 else Log.Warn($"Unknown temporary animated sprite {tas}.");
             }
         }
@@ -205,8 +213,12 @@ public class MonsterBuff
         if (DoAnimationEveryTick <= 0 || AnimationTemporaryAnimatedSprite is null) return;
         foreach (var tas in AnimationTemporaryAnimatedSprite)
         {
-            if (CombatTemporaryAnimatedSpriteDataAsset.Data.TryGetValue(tas, out var data))
-                StartTemporaryAnimatedSprite(monster, monster.currentLocation, data);
+            if (TemporaryAnimatedSpriteDataAsset.Data.TryGetValue(tas, out var data))
+            {
+                var spawned = AnimationUtils.SpawnTemporaryAnimatedSpriteForCharacter(monster, data);
+                monster.currentLocation.temporarySprites.Add(spawned);
+                TasList.Add(spawned);
+            }
             else Log.Warn($"Unknown animation temporary animated sprite {tas}");
         }
     }
@@ -342,65 +354,6 @@ public class MonsterBuff
         var buffs = buffsStr.Split(' ').ToList();
         buffs.RemoveWhere(buffId => buffId == Id);
         monster.modData[MonsterModDataBuffsKey] = string.Join(' ', buffs);
-    } 
-
-    // todo: figure out correct placements
-    protected void StartTemporaryAnimatedSprite(Monster monster, GameLocation location, CombatTemporaryAnimatedSpriteData data)
-    {
-        var monsterX = monster.Position.X;
-        var monsterY = monster.Position.Y;
-        var position = Vector2.Zero;
-        switch (data.Area)
-        {
-            case "Top":
-                if (data.SpawnType == "Random")
-                {
-                    position.X = Game1.random.Next((int)monsterX, (int)monsterX + monster.Sprite.getWidth() * 4);
-                    position.Y = Game1.random.Next((int)monsterY, (int)monsterY + monster.Sprite.getHeight() * 2);
-                }
-                //else position = monster.GetApproximatePositionOnTop();
-                else position = monster.Position;
-                break;
-            case "Bottom":
-                if (data.SpawnType == "Random")
-                {
-                    position.X = Game1.random.Next((int)monsterX, (int)monsterX + monster.Sprite.getWidth() * 4);
-                    position.Y = Game1.random.Next((int)monsterY + monster.Sprite.getHeight() * 2,
-                        (int)monsterY + monster.Sprite.getHeight() * 4);
-                }
-                //else position = monster.GetApproximatePositionOnBottom();
-                else position = new Vector2(monster.Position.X, monster.Position.Y + monster.Sprite.getHeight() * 4);
-                break;
-            case "Full":
-                if (data.SpawnType == "Random")
-                {
-                    position.X = Game1.random.Next((int)monsterX, (int)monsterX + monster.Sprite.getWidth() * 4);
-                    position.Y = Game1.random.Next((int)monsterY, (int)monsterY + monster.Sprite.getHeight() * 4);
-                }
-                else position = monster.Position;
-                break;
-            default:
-                position = monster.Position;
-                break;
-        }
-        var tas = data.Attached
-            ? AttachedTextureTemporaryAnimatedSprite.FromData(data, position, monster)
-            : TextureTemporaryAnimatedSprite.FromData(data, position);
-        if (data.Movement is not null)
-        {
-            var time = data.Interval / 1000 * data.Frames * data.Loops * 64;
-            var motion = data.Movement switch
-            {
-                "Down" => new Vector2(0f, -(monsterY + monster.Sprite.getHeight() - position.Y) / time),
-                "Up" => new Vector2(0f, (monsterY + monster.Sprite.getHeight() - position.Y) / time),
-                "Right" => new Vector2((monsterX + monster.Sprite.getWidth() - position.X) / time, 0f),
-                "Left" => new Vector2(-(monsterX + monster.Sprite.getWidth() - position.X), 0f),
-                _ => Vector2.Zero
-            };
-            tas.motion = motion;
-        }
-        TasList.Add(tas);
-        location.temporarySprites.Add(tas);
     }
 
     /// <summary>

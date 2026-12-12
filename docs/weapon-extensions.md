@@ -117,7 +117,7 @@ be left intact.
 `DamageTypeWeaponExtensionData` can have multiple damage instances with the same `DamageType`. They will count towards the
 same damage type.
 
-# Triggers, trigger actions, GSQs stuff
+# Triggers, trigger actions, GSQs, tokenizables stuff
 
 ## Weapon triggers
 
@@ -149,6 +149,7 @@ this state is applied to the weapon.
 Required arguments are surrounded with `<>`, while optional with `[]`. If optional argument has `*` after it, it is optional
 only under certain conditions. If argument has `+` after it, then it can be added multiple times, and if argument is required,
 it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
+Every game state query can be alternatively prefixed with `WB11.CE_` instead of `WhyBother11.CombatExtended_`.
 
 ### `WhyBother11.CombatExtended_CURRENT_WEAPON`
 

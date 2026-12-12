@@ -4,16 +4,18 @@
 
 ### Added
 
-- Context tokens to substitute different values, based on the context, into trigger actions, game state queries and in certain
-data model fields. As well as `WhyBother11.CombatExtended_ResolveContextTokens` trigger action and `WhyBother11.CombatExtended_RESOLVE_CONTEXT_TOKENS`
-game state query to resolve such tokens.
-- `Query`, `Int`, `Max`, `Min`, `DamageResult`, `DamageByType`, `MonsterStat` and `MonsterBuffStacks` context tokens.
-- `WhyBother11.CombatExtended_BuffStacks` and `WhyBother11.CombatExtended_ActionPoints` tokenizable strings.
+- `WhyBother11.CombatExtended_ParseTokenizables` trigger action and `WhyBother11.CombatExtended_PARSE_TOKENIZABLES`
+game state query to parse tokenizable strings.
+- `WhyBother11.CombatExtended_Query`, `WhyBother11.CombatExtended_Int`, `WhyBother11.CombatExtended_Max`, `WhyBother11.CombatExtended_Min`,
+`WhyBother11.CombatExtended_DamageResult`, `WhyBother11.CombatExtended_DamageByType`, `WhyBother11.CombatExtended_MonsterStat`,
+`WhyBother11.CombatExtended_MonsterBuffStacks`, `WhyBother11.CombatExtended_BuffStacks` and `WhyBother11.CombatExtended_ActionPoints`
+tokenizable strings.
 - `WhyBother11.CombatExtended_DAMAGE_BY_TYPE` game state query to check dealt damage by damage type.
 - `WhyBother11.CombatExtended_HAS_EFFECT_OF_RING` game state query to check if player rings have effect of certain rings.
 - `WhyBother11.CombatExtended_MONSTER_RESISTANCE` game state query to check monster's damage resistances.
 - `Description` field to `DamageTypeData`.
-- `WhyBother11.CombatExtended_Keywords` data asset for keywords and their descriptions.
+- `WhyBother11.CombatExtended_Keywords` data asset for keywords and their descriptions, as well as their display with tooltips.
+- `Toggleable` type of `AbilityData`, as well as `WhyBother11.CombatExtended_ABILITY_ENABLED` to check their enabled status.
 
 ### Changed
 
@@ -27,7 +29,7 @@ fields in `MonsterStatusData` to `DoTriggerEverySec` and `TriggerAttributes` res
 - Renamed following fields in `AbilityData`: `TriggerActionCondition` to `UseActionCondition`, `ActionsOnTrigger` to `ActionsOnUse`.
 Renamed following fields in `AbilityContinousData`: `EffectActionCondition` to `TriggerActionCondition`, `ActionsOnEffect`
 to `ActionsOnTrigger`, `DoEffectEverySec` to `DoTriggerEverySec`. As well as renamed triggers `WhyBother11.CombatExtended_AbilityTriggered`
-- and `WhyBother11.CombatExtended_AbilityEffectTriggered` to `WhyBother11.CombatExtended_AbilityUsed` and 
+and `WhyBother11.CombatExtended_AbilityEffectTriggered` to `WhyBother11.CombatExtended_AbilityUsed` and 
 `WhyBother11.CombatExtended_AbilityTriggered` respectively.
 
 ## 0.9.0

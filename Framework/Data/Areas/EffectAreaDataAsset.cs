@@ -13,7 +13,7 @@ public class EffectAreaData
     #nullable restore
 
     [ContentSerializer(Optional = true)]
-    public Dictionary<string, CombatTemporaryAnimatedSpriteData>? Tiles;
+    public Dictionary<string, TemporaryAnimatedSpriteData>? Tiles;
     
     [ContentSerializer(Optional = true)]
     public int DoEffectEverySec = 0;

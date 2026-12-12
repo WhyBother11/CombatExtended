@@ -20,9 +20,9 @@ public class MonsterLinkEffect : LinkEffect
     public MonsterLinkEffect(Monster monster, string id, LinkEffectData data) : base(id, data)
     {
         Monster = monster;
-        if (data.TriggerEffectData is not null)
+        if (data.TriggerData is not null)
         {
-            DoMonsterEffectEveryTick = data.TriggerEffectData.DoMonsterEffectEverySec.ToTicks();
+            DoMonsterEffectEveryTick = data.TriggerData.DoMonsterTriggerEverySec.ToTicks();
         }
     }
 

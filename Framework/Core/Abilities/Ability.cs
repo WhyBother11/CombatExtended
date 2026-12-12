@@ -1,6 +1,7 @@
 using System.Text;
 using CombatExtended.Framework.Core.Abilities.Impl;
 using CombatExtended.Framework.Core.Areas.Ranges;
+using CombatExtended.Framework.Core.Misc.Keywords;
 using CombatExtended.Framework.Data.Areas;
 using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.Util;
@@ -75,6 +76,8 @@ public class Ability
     /// The list of trigger actions to execute when this ability's cooldown is ended.
     /// </summary>
     public List<string>? ActionsOnCooldownEnd { get; set; }
+    
+    public List<Keyword> Keywords { get; set; }
 
     /// <summary>
     /// The elapsed amount of ticks while on cooldown.
@@ -101,6 +104,7 @@ public class Ability
         ActionsOnUse = data.ActionsOnUse;
         CooldownEndActionCondition = data.CooldownEndActionCondition;
         ActionsOnCooldownEnd = data.ActionsOnCooldownEnd;
+        Keywords = KeywordUtils.GetKeywordsById(data.Keywords);
     }
 
     /// <summary>
@@ -147,7 +151,7 @@ public class Ability
             EndCooldown(player);
             return AbilityUpdateConstants.CooldownJustEnded;
         }
-        CooldownTicks += ticksElapsed;
+        CooldownTicksElapsed += ticksElapsed;
         return AbilityUpdateConstants.Active;
     }
 

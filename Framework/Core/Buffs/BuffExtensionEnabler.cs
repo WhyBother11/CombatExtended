@@ -24,7 +24,7 @@ namespace CombatExtended.Framework.Core.Buffs;
 public static class BuffExtensionEnabler
 {
 
-    private static readonly string BuffCustomFieldsArmourClassKey = "ArmourClass".PrependId();
+    private static readonly string BuffCustomFieldsArmourClassKey = "ArmorClass".PrependId();
     private static readonly string BuffCustomFieldsFlatCritChanceKey = "FlatCriticalChance".PrependId();
     private static readonly string BuffCustomFieldsFlatCritMultKey = "FlatCriticalMultiplier".PrependId();
     
@@ -172,13 +172,13 @@ public static class BuffExtensionEnabler
         {
             if (data.ExtraAttributes is not null) 
                 buff.AddExtraBuffEffects(data.ExtraAttributes);
-            if (data is { DoEffectEverySec: > 0, ActionsOnEffect: not null })
+            if (data is { DoTriggerEverySec: > 0, ActionsOnTrigger: not null })
             {
                 var buffExtension = Extensions.Value.GetValue(buff, _ => new BuffExtension());
-                buffExtension.ActionsOnEffect = data.ActionsOnEffect ?? new List<string>();
-                buffExtension.DoEffectEveryMillis = data.DoEffectEverySec.ToMilliseconds();
-                buffExtension.MaxEffectTimesTriggered = data.MaxEffectAmount != -2
-                    ? data.MaxEffectAmount
+                buffExtension.ActionsOnEffect = data.ActionsOnTrigger ?? new List<string>();
+                buffExtension.DoEffectEveryMillis = data.DoTriggerEverySec.ToMilliseconds();
+                buffExtension.MaxEffectTimesTriggered = data.MaxTriggerAmount != -2
+                    ? data.MaxTriggerAmount
                     : int.MaxValue;
             }
             return;

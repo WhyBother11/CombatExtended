@@ -1,22 +1,22 @@
 # Miscellaneous stuff
 
-This doc contains all the miscellaneous stuff that is does not warrant a separate doc.
+This doc contains all the miscellaneous stuff that does not justify a separate doc.
 
 ## Keywords
 
 Keywords are utility keys associated with some of the mod mechanics to have uniform tooltips explaining added mechanics.
-For example, you may add want two abilities to apply the same monster buff. To inform player about what does this monster
-buff do and to not repeat it in the description, you may instead add keyword entry and use it in both of ability data.
+For example, you may want to have two abilities to apply the same monster buff. To inform player about what does this monster
+buff do and to not repeat it in the description, you may instead add keyword entry and use it in both of entries for ability data.
 
 Keyword data is located in `Mods/WhyBother11.CombatExtended/Keywords`. This is a dictionary with key being keyword ID 
 and value being data model described below.
 
 ## KeywordData
 
-| Field                               | Type                        | Description                                                        |
-|-------------------------------------|-----------------------------|--------------------------------------------------------------------|
-| `DisplayName`                       | `string`                    | The tokenizable text for in-game display name of this keyword.     |
-| `Description`                       | `string`                    | The tokenizable text for in-game description name of this keyword. |
+| Field         | Type     | Description                                                        |
+|---------------|----------|--------------------------------------------------------------------|
+| `DisplayName` | `string` | The tokenizable text for in-game display name of this keyword.     |
+| `Description` | `string` | The tokenizable text for in-game description name of this keyword. |
 
 ## Sequences
 
@@ -29,7 +29,7 @@ effect which may end after some time may be marked as `Sequence aware`. When suc
 the next trigger action in sequence will be executed once the `Sequence aware` action's effect is ended. Non-aware trigger
 actions are still handled sequentially, but they will be executed on the same game tick that the previous one.
 
-# Triggers, trigger actions, GSQs stuff
+# Triggers, trigger actions, GSQs, tokenizables stuff
 
 ## Trigger actions
 
@@ -83,6 +83,11 @@ Format: `WhyBother11.CombatExtended_SetMoving <?CanMove>`
 Used to toggle whether player can move. If `CanMove` is `true`, set player to be able to move, otherwise prevent it.
 
 ## Game state queries
+
+Required arguments are surrounded with `<>`, while optional with `[]`. If optional argument has `*` after it, it is optional
+only under certain conditions. If argument has `+` after it, then it can be added multiple times, and if argument is required,
+it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
+Every game state query can be alternatively prefixed with `WB11.CE_` instead of `WhyBother11.CombatExtended_`.
 
 ### `WhyBother11.CombatExtended_MINE_LEVEL`
 

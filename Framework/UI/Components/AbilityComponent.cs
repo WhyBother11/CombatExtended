@@ -2,23 +2,34 @@ using CombatExtended.Framework.Core.Abilities;
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
-using StardewValley.Menus;
 using Utility = CombatExtended.Framework.Util.Utility;
 
 namespace CombatExtended.Framework.UI.Components;
 
+/// <summary>
+/// The component used to draw and hover over the associated ability.
+/// </summary>
 public class AbilityComponent : IComponent
 {
     private const int Size = 28;
     private const int AbilitySize = 16;
     private const int AbilityPositionDelta = (Size - AbilitySize) / 2;
     
+    /// <summary>
+    /// The associated ability.
+    /// </summary>
     public Ability Ability { get; set; }
 
     public Rectangle Bounds { get; set; }
     
+    /// <summary>
+    /// The index of associated ability.
+    /// </summary>
     public int Index { get; set; }
     
+    /// <summary>
+    /// Whether this component is currently selected.
+    /// </summary>
     public bool IsSelected { get; set; }
     
     public AbilityComponent(Ability ability, Rectangle bounds, int index)
@@ -41,7 +52,7 @@ public class AbilityComponent : IComponent
     {
         var description = Game1.parseText(Ability.GetDescription(), Game1.smallFont, DrawUtil.MaxTooltipWidth);
         var displayName = Game1.parseText(Ability.DisplayName, Game1.smallFont, DrawUtil.MaxTooltipWidth);
-        IClickableMenu.drawToolTip(spriteBatch, description, displayName, null);
+        DrawUtil.DrawTooltipWithKeywords(spriteBatch, description, displayName, Ability.Keywords);
     }
     
     public bool Contains(int x, int y) => Bounds.Contains(x, y);

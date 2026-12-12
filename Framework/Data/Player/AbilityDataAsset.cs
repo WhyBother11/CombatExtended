@@ -4,7 +4,7 @@ using Microsoft.Xna.Framework.Content;
 namespace CombatExtended.Framework.Data.Player;
 
 #pragma warning disable CS8618
-public class AbilityData : DisplayableDataModel
+public class AbilityData : KeywordDisplayableDataModel
 {
     
     #nullable disable
@@ -33,6 +33,9 @@ public class AbilityData : DisplayableDataModel
     
     [ContentSerializer(Optional = true)]
     public AbilityThrowData? ThrowAbilityData;
+    
+    [ContentSerializer(Optional = true)]
+    public AbilityToggleableData? ToggleableAbilityData;
     
     [ContentSerializer(Optional = true)]
     public List<string>? ContextTags;
@@ -72,6 +75,11 @@ public class AbilityData : DisplayableDataModel
 
         [ContentSerializer(Optional = true)] 
         public float? Angle;
+    }
+    
+    public class AbilityToggleableData
+    {
+        public bool IsEnabled;
     }
 }
 

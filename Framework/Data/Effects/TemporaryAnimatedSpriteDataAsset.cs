@@ -4,33 +4,44 @@ using Microsoft.Xna.Framework.Content;
 namespace CombatExtended.Framework.Data.Effects;
 
 #pragma warning disable CS8618
-public class CombatTemporaryAnimatedSpriteData
+public class TemporaryAnimatedSpriteData
 {
     public string Texture;
     
     public Rectangle SourceRect;
 
     [ContentSerializer(Optional = true)]
-    public bool Attached = false;
+    public bool Attached;
+    
+    [ContentSerializer(Optional = true)] 
+    public Vector2 Delta = Vector2.Zero;
 
-    public string? Movement;
-
-    public string Area;
+    [ContentSerializer(Optional = true)] 
+    public Dictionary<string, Vector2>? DeltaByCharacter;
 
     [ContentSerializer(Optional = true)]
-    public string SpawnType = "Static";
+    public Vector2? Movement;
+    
+    [ContentSerializer(Optional = true)]
+    public Dictionary<string, Vector2>? MovementByCharacter;
+    
+    [ContentSerializer(Optional = true)]
+    public bool RandomSpawn = false;
+
+    [ContentSerializer(Optional = true)]
+    public Rectangle RandomBounds = Rectangle.Empty;
+    
+    [ContentSerializer(Optional = true)]
+    public Dictionary<string, Rectangle>? RandomBoundsByCharacter;
     
     [ContentSerializer(Optional = true)]
     public float Interval = 100f;
-
-    [ContentSerializer(Optional = true)] 
-    public Vector2 Delta = Vector2.Zero;
     
     [ContentSerializer(Optional = true)]
     public int Frames = 1;
     
     [ContentSerializer(Optional = true)]
-    public int Loops;
+    public int Loops = 1;
     
     [ContentSerializer(Optional = true)]
     public string? Color;
@@ -58,14 +69,14 @@ public class CombatTemporaryAnimatedSpriteData
 }
 #pragma warning restore CS8618
 
-[DataAsset("CombatTemporaryAnimatedSprites")]
-public class CombatTemporaryAnimatedSpriteDataAsset : DataAsset<CombatTemporaryAnimatedSpriteData>
+[DataAsset("TemporaryAnimatedSprites")]
+public class TemporaryAnimatedSpriteDataAsset : DataAsset<TemporaryAnimatedSpriteData>
 {
-    private CombatTemporaryAnimatedSpriteDataAsset(string path) : base(path) {}
+    private TemporaryAnimatedSpriteDataAsset(string path) : base(path) {}
     
     public static void RegisterAsset(string path)
     {
-        _instance = new CombatTemporaryAnimatedSpriteDataAsset(path);
-        DataAsset<CombatTemporaryAnimatedSpriteData>.RegisterAsset();
+        _instance = new TemporaryAnimatedSpriteDataAsset(path);
+        DataAsset<TemporaryAnimatedSpriteData>.RegisterAsset();
     }
 }

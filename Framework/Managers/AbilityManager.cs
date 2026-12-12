@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using CombatExtended.Framework.Core.Abilities;
 using CombatExtended.Framework.Core.Weapons;
 using CombatExtended.Framework.Data.Player;
@@ -10,6 +11,7 @@ using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewModdingAPI.Utilities;
 using StardewValley;
+using StardewValley.TokenizableStrings;
 using StardewValley.Tools;
 using StardewValley.Triggers;
 using Utility = CombatExtended.Framework.Util.Utility;
@@ -50,6 +52,7 @@ public class AbilityManager
     {
         PerScreenInstance.Value = new AbilityManager();
         Helper.Events.GameLoop.UpdateTicked += PerScreenInstance.Value.OnUpdateTicked_UpdateAbilities;
+        Helper.Events.Content.LocaleChanged += PerScreenInstance.Value.OnLocaleChanged_UpdateAbilityDisplay;
         Event.OnWeaponEquipped += PerScreenInstance.Value.OnWeaponEquipped;
         Event.OnWeaponUnequipped += PerScreenInstance.Value.OnWeaponUnequipped;
     }
@@ -57,6 +60,7 @@ public class AbilityManager
     public static void Unregister()
     {
         Helper.Events.GameLoop.UpdateTicked -= PerScreenInstance.Value.OnUpdateTicked_UpdateAbilities;
+        Helper.Events.Content.LocaleChanged -= PerScreenInstance.Value.OnLocaleChanged_UpdateAbilityDisplay;
         Event.OnWeaponEquipped -= PerScreenInstance.Value.OnWeaponEquipped;
         Event.OnWeaponUnequipped -= PerScreenInstance.Value.OnWeaponUnequipped;
     }
@@ -171,6 +175,39 @@ public class AbilityManager
         HandleNativeAbilityActions(Triggers.AbilityUsed, ability, player);
     }
 
+    public bool AbilityMatches(string abilityId, Func<Ability, bool> predicate)
+    {
+        if (WeaponAbilities.TryGetValue(abilityId, out var ability))
+            if (predicate(ability)) return true;
+        foreach (var weaponId in PreviousWeaponAbilities.Keys)
+        {
+            if (PreviousWeaponAbilities[weaponId].TryGetValue(abilityId, out ability))
+                if (predicate(ability)) return true;
+        }
+        if (FarmerAbilities.TryGetValue(abilityId, out var playerAbility))
+            if (predicate(playerAbility)) return true;
+        return false;
+    }
+
+    public void ForEachAbility(Action<Ability> action)
+    {
+        foreach (var (_, ability) in WeaponAbilities)
+        {
+            action(ability);
+        }
+        foreach (var (_, abilities) in PreviousWeaponAbilities)
+        {
+            foreach (var (_, ability) in abilities)
+            {
+                action(ability);
+            }
+        }
+        foreach (var (_, ability) in FarmerAbilities)
+        {
+            action(ability);
+        }
+    }
+
     private void UpdateAbilityCooldowns(string abilityId, int cooldownTicks)
     {
         if (WeaponAbilities.TryGetValue(abilityId, out var weaponAbility))
@@ -240,6 +277,16 @@ public class AbilityManager
         WeaponAbilities = new Dictionary<string, Ability>();
         _weapon = null;
         AbilityHotbar.Hotbar().NotifyAbilitiesUpdated();
+    }
+
+    private void OnLocaleChanged_UpdateAbilityDisplay(object? sender, LocaleChangedEventArgs e)
+    {
+        ForEachAbility(ability =>
+        {
+            var data = AbilityDataAsset.Data[ability.Id];
+            ability.DisplayName = TokenParser.ParseText(data.DisplayName);
+            ability.Description = TokenParser.ParseText(data.Description);
+        });
     }
 
     private void OnUpdateTicked_UpdateAbilities(object? sender, UpdateTickedEventArgs e)

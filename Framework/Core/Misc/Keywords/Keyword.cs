@@ -17,6 +17,13 @@ public class Keyword
         DisplayName = displayName;
         Description = description;
     }
+
+    public static Keyword Create(string id)
+    {
+        if (!KeywordDataAsset.Data.TryGetValue(id, out var data))
+            throw new ArgumentException($"Unknown keyword ID: '{id}'.");
+        return Create(id, data);
+    }
     
     public static Keyword Create(string id, KeywordData data)
     {

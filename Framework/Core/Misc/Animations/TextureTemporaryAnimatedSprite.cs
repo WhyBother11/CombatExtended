@@ -29,7 +29,7 @@ public class TextureTemporaryAnimatedSprite : TemporaryAnimatedSprite
         texturePath, sourceRect, animationInterval, animationLength, numberOfLoops, position, flicker,
         flipped, layerDepth, alphaFade, color, scale, scaleChange, rotation, rotationChange) {}
 
-    public static TemporaryAnimatedSprite FromData(CombatTemporaryAnimatedSpriteData data,
+    public static TextureTemporaryAnimatedSprite FromData(TemporaryAnimatedSpriteData data,
         Vector2 position, float layerDepth = 1f)
     {
         Color? color = null;

@@ -1,3 +1,4 @@
+using CombatExtended.Framework.Core.Damage;
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Content;
 
@@ -26,7 +27,7 @@ public class DamageModifierData
     public string? MaxValue;
 
     [ContentSerializer(Optional = true)] 
-    public string DamageType = Core.Damage.DamageTypeUtils.Physical;
+    public string DamageType = DamageTypeUtils.Physical;
 
     [ContentSerializer(Optional = true)] 
     public string Group = ModifierGroupDefault;

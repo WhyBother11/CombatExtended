@@ -322,7 +322,7 @@ public static class Extensions
         {
             Utility.TryWithWarning<KeyNotFoundException>(Log, () =>
             {
-                Utility.GetTokenizableValues(monster, attributesDamage.MinDamage, attributesDamage.MaxDamage,
+                Utility.GetTokenizableMinMaxValues(monster, attributesDamage.MinDamage, attributesDamage.MaxDamage,
                     out var minDamage, out var maxDamage);
                 var damageRoll = Game1.random.Next(minDamage, maxDamage + 1);
                 var damageType = DamageTypeUtils.DamageTypes[attributesDamage.DamageType];

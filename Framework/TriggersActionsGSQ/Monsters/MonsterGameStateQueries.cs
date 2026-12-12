@@ -12,6 +12,12 @@ namespace CombatExtended.Framework.TriggersActionsGSQ.Monsters;
 [TriggerActionGSQToken_Holder]
 public static class MonsterGameStateQueries
 {
+    /// <summary>
+    /// Check the value of provided monster stat (see <see cref="MonsterStats"/>).
+    /// </summary>
+    /// <param name="query">The game state query.</param>
+    /// <param name="context">See <see cref="GameStateQueryContext"/>.</param>
+    /// <returns>The GSQ evaluation result.</returns>
     [GSQ]
     private static bool MONSTER_STAT(string[] query, GameStateQueryContext context)
     {
@@ -39,6 +45,12 @@ public static class MonsterGameStateQueries
         return monsterStat >= minValue && monsterStat <= maxValue;
     }
     
+    /// <summary>
+    /// Check the value of damage resistance to the provided damage type.
+    /// </summary>
+    /// <param name="query">The game state query.</param>
+    /// <param name="context">See <see cref="GameStateQueryContext"/>.</param>
+    /// <returns>The GSQ evaluation result.</returns>
     [GSQ]
     private static bool MONSTER_RESISTANCE(string[] query, GameStateQueryContext context)
     {
@@ -67,7 +79,7 @@ public static class MonsterGameStateQueries
     /// </summary>
     /// <param name="query">The game state query.</param>
     /// <param name="context">See <see cref="GameStateQueryContext"/>.</param>
-    /// <returns>The GSQ evaluation result</returns>
+    /// <returns>The GSQ evaluation result.</returns>
     [GSQ]
     private static bool MONSTER_HAS_TAG(string[] query, GameStateQueryContext context)
     {
@@ -86,7 +98,7 @@ public static class MonsterGameStateQueries
     /// </summary>
     /// <param name="query">The game state query.</param>
     /// <param name="context">See <see cref="GameStateQueryContext"/>.</param>
-    /// <returns>The GSQ evaluation result</returns>
+    /// <returns>The GSQ evaluation result.</returns>
     [GSQ]
     private static bool MONSTER_NAME(string[] query, GameStateQueryContext context)
     {
@@ -104,7 +116,7 @@ public static class MonsterGameStateQueries
     /// </summary>
     /// <param name="query">The game state query.</param>
     /// <param name="context">See <see cref="GameStateQueryContext"/>.</param>
-    /// <returns>The GSQ evaluation result</returns>
+    /// <returns>The GSQ evaluation result.</returns>
     [GSQ]
     private static bool MONSTER_HAS_BUFF(string[] query, GameStateQueryContext context)
     {
@@ -123,7 +135,7 @@ public static class MonsterGameStateQueries
     /// </summary>
     /// <param name="query">The game state query.</param>
     /// <param name="context">See <see cref="GameStateQueryContext"/>.</param>
-    /// <returns>The GSQ evaluation result</returns>
+    /// <returns>The GSQ evaluation result.</returns>
     [GSQ]
     private static bool MONSTER_BUFF_STACKS(string[] query, GameStateQueryContext context)
     {
@@ -144,6 +156,12 @@ public static class MonsterGameStateQueries
         return false;
     }
 
+    /// <summary>
+    /// Check if monster has one of provided monster statuses.
+    /// </summary>
+    /// <param name="query">The game state query.</param>
+    /// <param name="context">See <see cref="GameStateQueryContext"/>.</param>
+    /// <returns>The GSQ evaluation result.</returns>
     [GSQ]
     private static bool MONSTER_HAS_STATUS(string[] query, GameStateQueryContext context)
     {

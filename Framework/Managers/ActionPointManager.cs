@@ -8,6 +8,7 @@ using CombatExtended.Framework.Util;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewModdingAPI.Utilities;
+using StardewValley.TokenizableStrings;
 
 namespace CombatExtended.Framework.Managers;
 
@@ -41,6 +42,7 @@ public class ActionPointManager
     {
         PerScreenInstance.Value = new ActionPointManager();
         Helper.Events.GameLoop.UpdateTicked += PerScreenInstance.Value.OnUpdateTicked_HandleActionPointReplenish;
+        Helper.Events.Content.LocaleChanged += PerScreenInstance.Value.OnLocaleChanged_UpdateActionPointDisplay;
         Event.OnWeaponEquipped += PerScreenInstance.Value.OnWeaponEquipped_EnableActionPoints;
         Event.OnWeaponUnequipped += PerScreenInstance.Value.OnWeaponUnequipped_EnableActionPoints;
     }
@@ -48,6 +50,7 @@ public class ActionPointManager
     public static void Unregister()
     {
         Helper.Events.GameLoop.UpdateTicked -= PerScreenInstance.Value.OnUpdateTicked_HandleActionPointReplenish;
+        Helper.Events.Content.LocaleChanged -= PerScreenInstance.Value.OnLocaleChanged_UpdateActionPointDisplay;
         Event.OnWeaponEquipped -= PerScreenInstance.Value.OnWeaponEquipped_EnableActionPoints;
         Event.OnWeaponUnequipped -= PerScreenInstance.Value.OnWeaponUnequipped_EnableActionPoints;
     }
@@ -197,6 +200,16 @@ public class ActionPointManager
             } else if (ap.ReplenishTicksElapsed >= ap.ReplenishTimeTicks)
                 ap.Replenish();
             else ap.ReplenishTicksElapsed += BaseTicks;
+        }
+    }
+
+    private void OnLocaleChanged_UpdateActionPointDisplay(object? sender, LocaleChangedEventArgs e)
+    {
+        foreach (var (_, ap) in ActionPoints)
+        {
+            var data = ActionPointDataAsset.Data[ap.Id];
+            ap.DisplayName = TokenParser.ParseText(data.DisplayName);
+            ap.Description = TokenParser.ParseText(data.Description);
         }
     }
 }

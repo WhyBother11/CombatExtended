@@ -89,7 +89,7 @@ Example:
 }
 ```
 
-# Triggers, trigger actions, GSQs stuff
+# Triggers, trigger actions, GSQs, tokenizables stuff
 
 ## Monster triggers
 
@@ -102,6 +102,7 @@ Raised when monster takes any damage and its health drops below 0. Provies `Mons
 Required arguments are surrounded with `<>`, while optional with `[]`. If optional argument has `*` after it, it is optional
 only under certain conditions. If argument has `+` after it, then it can be added multiple times, and if argument is required,
 it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
+Every game state query can be alternatively prefixed with `WB11.CE_` instead of `WhyBother11.CombatExtended_`.
 
 ### `WhyBother11.CombatExtended_MONSTER_STAT`
 
@@ -172,21 +173,26 @@ Can be used only in `Monster context`. Used to check stack amount of given monst
 specify minimum and maximum possible amount of stack for given monster buff. Query returns `true` if `MonsterBuffId` is 
 stackable and its stack amount on context monster is between `Min` and `Max` inclusively, `false` otherwise.
 
-## Context tokens
+## Tokenizable strings
 
-### `MonsterStat`
+Required arguments are surrounded with `<>`, while optional with `[]`. If optional argument has `*` after it, it is optional
+only under certain conditions. If argument has `+` after it, then it can be added multiple times, and if argument is required,
+it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
+Every tokenizable string can be alternatively prefixed with `WB11.CE_` instead of `WhyBother11.CombatExtended_`.
 
-Format: `MonsterStat <MonsterStat>`
+### `WhyBother11.CombatExtended_MonsterStat`
 
-Can be used only in `Monster context`. This context token will substitute in the value of context monster stat, as specified
+Format: `WhyBother11.CombatExtended_MonsterStat <MonsterStat>`
+
+Can be used only in `Monster context`. This tokenizable string will substitute in the value of context monster stat, as specified
 by `MonsterStat`. Elligible stat types are the same as defined fields [here](https://github.com/WhyBother11/CombatExtended/blob/master/docs/monster-buffs.md#monsterbuffattributesdata),
 minus `DamageData` and `ResistanceData` fields. `MissChance` and `HitMissRate` values will be in range of `[0, 1]`,
 `StunTime` will be in milliseconds.
 
-### `MonsterBuffStacks`
+### `WhyBother11.CombatExtended_MonsterBuffStacks`
 
-Format: `MonsterBuffStacks <MonsterBuffId>`
+Format: `WhyBother11.CombatExtended_MonsterBuffStacks <MonsterBuffId>`
 
-Can be used only in `Monster context`. This context token will substitute in the stack amount of monster buff specified
+Can be used only in `Monster context`. This tokenizable string will substitute in the stack amount of monster buff specified
 by `MonsterBuffId`, currently applied on context monster. If monster buff is not applied, token will substitute in `0`, if
-monster buff is not stackable but applied, token will substitute in `1`.
+monster buff is not stackable but applied, tokenizable string will substitute in `1`.

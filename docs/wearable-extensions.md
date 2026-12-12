@@ -99,9 +99,14 @@ extends `WearableExtensionData` and thus contains all of its values.
 | *common fields* | *various* | *(Optional)* See `WearableExtensionData` data model for generic fields supported by this data model. |
 
 
-# Triggers, trigger actions, GSQs stuff
+# Triggers, trigger actions, GSQs, tokenizables stuff
 
 ## Game state queries
+
+Required arguments are surrounded with `<>`, while optional with `[]`. If optional argument has `*` after it, it is optional
+only under certain conditions. If argument has `+` after it, then it can be added multiple times, and if argument is required,
+it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
+Every game state query can be alternatively prefixed with `WB11.CE_` instead of `WhyBother11.CombatExtended_`.
 
 ### `WhyBother11.CombatExtended_HAS_EQUIPPED`
 

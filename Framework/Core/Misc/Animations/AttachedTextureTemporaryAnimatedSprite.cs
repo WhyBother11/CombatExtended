@@ -52,7 +52,7 @@ public class AttachedTextureTemporaryAnimatedSprite : TextureTemporaryAnimatedSp
         return base.update(time);
     }
 
-    public static AttachedTextureTemporaryAnimatedSprite FromData(CombatTemporaryAnimatedSpriteData data, 
+    public static AttachedTextureTemporaryAnimatedSprite FromData(TemporaryAnimatedSpriteData data, 
         Vector2 position, Character charToAttach, float layerDepth = 1f)
     {
         Color? color = null;

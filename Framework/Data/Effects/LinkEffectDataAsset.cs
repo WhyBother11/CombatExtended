@@ -23,16 +23,16 @@ public class LinkEffectData
     public float Scale = 4f;
 
     [ContentSerializer(Optional = true)]
-    public LinkEffectTriggerEffectData? TriggerEffectData;
+    public LinkEffectTriggerData? TriggerData;
 }
 
-public class LinkEffectTriggerEffectData
+public class LinkEffectTriggerData
 {
     [ContentSerializer(Optional = true)]
-    public float DoMonsterEffectEverySec = 0;
+    public float DoMonsterTriggerEverySec = 0;
 
     [ContentSerializer(Optional = true)]
-    public float DoMonsterTouchEffectEverySec = 0;
+    public float DoMonsterTouchTriggerEverySec = 0;
 }
 
 [DataAsset("LinkEffects")]

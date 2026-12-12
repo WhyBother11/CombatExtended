@@ -3,7 +3,6 @@ using CombatExtended.Framework.UI.Layout;
 using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
-using StardewValley.Menus;
 
 namespace CombatExtended.Framework.UI.Components;
 
@@ -35,7 +34,7 @@ public class MonsterBuffComponent : IComponent
     {
         var displayName = Game1.parseText(MonsterBuff.DisplayName, Game1.smallFont, DrawUtil.MaxTooltipWidth);
         var description = Game1.parseText(MonsterBuff.GetDescription(), Game1.smallFont, DrawUtil.MaxTooltipWidth);
-        IClickableMenu.drawToolTip(spriteBatch, description, displayName, null);
+        DrawUtil.DrawTooltipWithKeywords(spriteBatch, description, displayName, MonsterBuff.Keywords);
     }
 
     public bool Contains(int x, int y) => Bounds.Contains(x, y);

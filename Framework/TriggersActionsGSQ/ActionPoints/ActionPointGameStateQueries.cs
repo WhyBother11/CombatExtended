@@ -9,6 +9,12 @@ namespace CombatExtended.Framework.TriggersActionsGSQ.ActionPoints;
 public class ActionPointGameStateQueries
 {
 
+    /// <summary>
+    /// Check if provided action point's amount is between provided arguments.
+    /// </summary>
+    /// <param name="query">The game state query.</param>
+    /// <param name="context">See <see cref="GameStateQueryContext"/>.</param>
+    /// <returns>The GSQ evaluation result.</returns>
     [GSQ]
     private static bool ACTION_POINTS(string[] query, GameStateQueryContext context)
     {
@@ -25,6 +31,12 @@ public class ActionPointGameStateQueries
         return pointAmount >= min && pointAmount <= max;
     }
     
+    /// <summary>
+    /// Check if provided action point's maximum amount is between provided arguments.
+    /// </summary>
+    /// <param name="query">The game state query.</param>
+    /// <param name="context">See <see cref="GameStateQueryContext"/>.</param>
+    /// <returns>The GSQ evaluation result.</returns>
     [GSQ]
     private static bool MAX_ACTION_POINTS(string[] query, GameStateQueryContext context)
     {

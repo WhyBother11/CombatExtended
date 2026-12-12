@@ -5,13 +5,13 @@ being existing buff id and value being data model described below. They are used
 
 ## BuffExtensionData
 
-| Field              | Type                         | Description                                                                                                                                                                                                                                                                 |
-|--------------------|------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `StackableData`    | `BuffExtensionStackableData` | *(Optional)* If present, buff can be stackable. Only applies to extra stacks (i.e. any extra stack after the first one, you still need to define `Effects` in `Data/Buffs` and it will be used to add the stats for first stack of buff. The data model is described below. |
-| `ExtraAttributes`  | `ExtraBuffAttributesData`    | *(Optional)* Analoguous to vanilla `BuffAttributesData` (`Effects` in `Data/Buffs`), used to add player stats added by this mod (e.g. `ArmorClass`). The data model is described below.                                                                                     |
-| `DoEffectEverySec` | `float`                      | *(Optional)* The time (in seconds) for buff effect to be triggered. If set to `0`, no effect is triggered. Defaults to `0`.                                                                                                                                                 |
-| `ActionsOnEffect`  | `List<string>`               | *(Optional)* The list of actions that should be triggered when the buff's effect is triggered (as per `DoEffectEverySec`).                                                                                                                                                  |
-| `MaxEffectAmount`  | `int`                        | *(Optional)* How many times should buff's effect be triggered. If set to `-2` there's no limit. Defaults to `-2`.                                                                                                                                                           |
+| Field               | Type                         | Description                                                                                                                                                                                                                                                                 |
+|---------------------|------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `StackableData`     | `BuffExtensionStackableData` | *(Optional)* If present, buff can be stackable. Only applies to extra stacks (i.e. any extra stack after the first one, you still need to define `Effects` in `Data/Buffs` and it will be used to add the stats for first stack of buff. The data model is described below. |
+| `ExtraAttributes`   | `ExtraBuffAttributesData`    | *(Optional)* Analoguous to vanilla `BuffAttributesData` (`Effects` in `Data/Buffs`), used to add player stats added by this mod (e.g. `ArmorClass`). The data model is described below.                                                                                     |
+| `DoTriggerEverySec` | `float`                      | *(Optional)* The period of time (in seconds) for buff to be triggered. If set to `0`, buff is not triggered. Defaults to `0`.                                                                                                                                               |
+| `ActionsOnTrigger`  | `List<string>`               | *(Optional)* The list of actions that should be triggered when the buff is triggered (as per `DoTriggerEverySec`).                                                                                                                                                          |
+| `MaxTriggerAmount`  | `int`                        | *(Optional)* How many times should buff be triggered. If set to `-2`, there's no limit. Defaults to `-2`.                                                                                                                                                                   |
 
 ### BuffExtensionStackableData
 
@@ -57,8 +57,8 @@ Example:
                             "FlatCriticalMultiplier": 2.5
                         }
                     },
-                    "DoEffectEverySec": 1,
-                    "ActionsOnEffect": [
+                    "DoTriggerEverySec": 1,
+                    "ActionsOnTrigger": [
                         "WhyBother11.CombatExtended_AddPlayerHealth 5 5 true"
                     ]
                 }
@@ -76,7 +76,7 @@ each for corresponding extra buff attribute:
 
 - `WhyBother11.CombatExtended_ArmorClass`, 
 - `WhyBother11.CombatExtended_FlatCriticalChance`
-- `FlatCriticalMultiplier`
+- `WhyBother11.CombatExtended_FlatCriticalMultiplier`
 
 The key (`float` type) is the buff extension stat value. `ArmorClass` buff stat has a custom icon and will be displayed 
 alongside vanilla buffs that are shown when hovering over buff icon (for example, `Speed`).
@@ -105,7 +105,7 @@ Example:
 }
 ```
 
-# Triggers, trigger actions, GSQs stuff
+# Triggers, trigger actions, GSQs, tokenizables stuff
 
 ## Buff trigger actions
 
@@ -132,6 +132,7 @@ not count as buff. `Amount` specifies how much armour class should be added.
 Required arguments are surrounded with `<>`, while optional with `[]`. If optional argument has `*` after it, it is optional
 only under certain conditions. If argument has `+` after it, then it can be added multiple times, and if argument is required,
 it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
+Every game state query can be alternatively prefixed with `WB11.CE_` instead of `WhyBother11.CombatExtended_`.
 
 ### `WhyBother11.CombatExtended_BUFF_STACKS`
 
@@ -155,6 +156,7 @@ max stacks respectively. Query returns `true` if buff's current maximum stack am
 Required arguments are surrounded with `<>`, while optional with `[]`. If optional argument has `*` after it, it is optional
 only under certain conditions. If argument has `+` after it, then it can be added multiple times, and if argument is required,
 it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
+Every tokenizable string can be alternatively prefixed with `WB11.CE_` instead of `WhyBother11.CombatExtended_`.
 
 ### `WhyBother11.CombatExtended_BuffStacks`
 

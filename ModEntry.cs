@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using CombatExtended.Framework.Managers;
 using CombatExtended.Framework.Managers.EffectAreas;
@@ -43,7 +42,7 @@ public class ModEntry : Mod
     #nullable restore
 
     private static readonly Dictionary<string, List<string>> ContextAwareTriggerActionArgumentsOrders = new ();
-    private static readonly Dictionary<string, List<string>> ContextAwareContextTokenArgumentsOrders = new ();
+    private static readonly Dictionary<string, List<string>> ContextAwareTokenizableStringArgumentsOrders = new ();
 
     public override void Entry(IModHelper helper)
     {
@@ -110,7 +109,6 @@ public class ModEntry : Mod
                 case var _ when method.IsDefined(typeof(Trigger)): RegisterTrigger(method); break;
                 case var _ when method.IsDefined(typeof(TriggerAction)): RegisterTriggerAction(method); break;
                 case var _ when method.IsDefined(typeof(TokenizableString)): RegisterTokenizableString(method); break;
-                case var _ when method.IsDefined(typeof(ContextToken)): RegisterContextToken(method); break;
             }
         }
     }
@@ -118,6 +116,7 @@ public class ModEntry : Mod
     private static void RegisterGameStateQuery(MethodInfo method)
     { 
         GameStateQuery.Register(method.Name.PrependId(), method.CreateDelegate<GameStateQueryDelegate>());
+        GameStateQuery.RegisterAlias(method.Name.Prepend("WB11.CE_"), method.Name.PrependId());
     }
 
     private static void RegisterTrigger(MethodInfo method)
@@ -155,7 +154,7 @@ public class ModEntry : Mod
             TriggerActionManager.RegisterAction(method.Name.PrependId(), ContextAwareDelegate);
         }
         return;
-        bool ContextAwareDelegate(string[] args, TriggerActionContext ctx, out string error)
+        bool ContextAwareDelegate(string[] args, TriggerActionContext ctx, out string? error)
         {
             List<object?> arguments = new();
             var errorIdx = 0;
@@ -191,17 +190,14 @@ public class ModEntry : Mod
 
     private static void RegisterTokenizableString(MethodInfo method)
     {
-        TokenParser.RegisterParser(method.Name.PrependId(), method.CreateDelegate<TokenParserDelegate>());
-    }
-
-    private static void RegisterContextToken(MethodInfo method)
-    {
-        var tokenName = method.Name;
-        if (!method.IsDefined(typeof(MonsterContextAware)) && !method.IsDefined(typeof(DamageContextAware))) 
-            ContextTokenParser.RegisterParser(tokenName, method.CreateDelegate<ContextTokenParserDelegate>());
+        if (!method.IsDefined(typeof(MonsterContextAware)) && !method.IsDefined(typeof(DamageContextAware)))
+        {
+            TokenParser.RegisterParser(method.Name.PrependId(), method.CreateDelegate<TokenParserDelegate>());
+            TokenParser.RegisterParser(method.Name.Prepend("WB11.CE_"), method.CreateDelegate<TokenParserDelegate>());
+        }
         else
         {
-            if (!ContextAwareContextTokenArgumentsOrders.TryGetValue(tokenName, out var args))
+            if (!ContextAwareTokenizableStringArgumentsOrders.TryGetValue(method.Name.PrependId(), out var args))
             {
                 args = new List<string>();
                 foreach (var parameterInfo in method.GetParameters())
@@ -210,23 +206,29 @@ public class ModEntry : Mod
                         args.Add("query");
                     if (parameterInfo.ParameterType == typeof(string).MakeByRefType())
                         args.Add("replacement");
-                    if (parameterInfo.ParameterType == typeof(ContextTokenContext))
-                        args.Add("ctx");
+                    if (parameterInfo.ParameterType == typeof(Random))
+                        args.Add("random");
+                    if (parameterInfo.ParameterType == typeof(Farmer))
+                        args.Add("player");
                     if (parameterInfo.ParameterType == typeof(Monster))
                         args.Add("monster");
                     if (parameterInfo.ParameterType == typeof(DamageWrapper)) 
                         args.Add("damage");
                 }
-                ContextAwareContextTokenArgumentsOrders[tokenName] = args;
+                ContextAwareTokenizableStringArgumentsOrders[method.Name.PrependId()] = args;
+                ContextAwareTokenizableStringArgumentsOrders[method.Name.Prepend("WB11.CE_")] = args;
             }
-            ContextTokenParser.RegisterParser(tokenName, ContextAwareDelegate);
+            TokenParser.RegisterParser(method.Name.PrependId(), ContextAwareDelegate);
+            TokenParser.RegisterParser(method.Name.Prepend("WB11.CE_"), ContextAwareDelegate);
         }
         return;
-        bool ContextAwareDelegate(string[] query, [NotNullWhen(true)] out string? replacement, ContextTokenContext context)
+        
+        bool ContextAwareDelegate(string[] query, out string? replacement, Random random, Farmer player)
         {
             List<object?> arguments = new();
             var replacementIdx = 0;
-            ContextAwareContextTokenArgumentsOrders[query[0]].ForEach(argName =>
+            var tokenContext = TokenContext.Value;
+            ContextAwareTokenizableStringArgumentsOrders[query[0]].ForEach(argName =>
             {
                 switch (argName)
                 {
@@ -235,13 +237,14 @@ public class ModEntry : Mod
                         replacementIdx = arguments.Count;
                         arguments.Add(null); 
                         break;
-                    case "ctx": arguments.Add(context); break;
+                    case "random": arguments.Add(random); break;
+                    case "player": arguments.Add(player); break;
                     case "monster":
-                        var monster = context.TriggerArgs?.FirstOrDefault(obj => obj is Monster);
+                        var monster = tokenContext?.TriggerArgs?.FirstOrDefault(obj => obj is Monster);
                         arguments.Add(monster);
                         break;
                     case "damage":
-                        var damageWrapper = context.TriggerArgs?.FirstOrDefault(obj => obj is DamageWrapper);
+                        var damageWrapper = tokenContext?.TriggerArgs?.FirstOrDefault(obj => obj is DamageWrapper);
                         arguments.Add(damageWrapper);
                         break;
                 }

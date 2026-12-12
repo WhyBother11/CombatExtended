@@ -6,10 +6,13 @@ using StardewValley.Menus;
 
 namespace CombatExtended.Framework.UI.Layout;
 
+/// <summary>
+/// The menu that enables the vertical scroll.
+/// </summary>
 public abstract class VerticalScrollableMenu : IClickableMenu
 {
     /// <summary>
-    /// The amount of pixels scrolled past initial scroll bounds.
+    /// The amount of pixels scrolled down, past initial scroll bounds.
     /// </summary>
     protected int Scroll { get; set; }
     

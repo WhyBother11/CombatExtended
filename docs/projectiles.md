@@ -46,7 +46,7 @@ Example:
                     "DamageType": "Poison",
                     "Bounces": 2,
                     "MaxDistance": 10,
-                    "Texture": "<Texture Asset Name>",
+                    "Texture": "Mods/{{ModID}}/Projectiles",
                     "SpriteIndex": 5,
                     "Animation": "5 10 6 10 7 15 6 10"
                 }
@@ -56,7 +56,7 @@ Example:
 }
 ```
 
-# Triggers, trigger actions, GSQs stuff
+# Triggers, trigger actions, GSQs, tokenizables stuff
 
 ## Projectile triggers
 
@@ -100,6 +100,7 @@ If used in `Monster context`, `FromMonster` specifies if projectile should be se
 Required arguments are surrounded with `<>`, while optional with `[]`. If optional argument has `*` after it, it is optional
 only under certain conditions. If argument has `+` after it, then it can be added multiple times, and if argument is required,
 it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
+Every game state query can be alternatively prefixed with `WB11.CE_` instead of `WhyBother11.CombatExtended_`.
 
 #### `WhyBother11.CombatExtended_PROJECTILE_ID`
 

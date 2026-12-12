@@ -6,10 +6,16 @@ using Utility = CombatExtended.Framework.Util.Utility;
 
 namespace CombatExtended.Framework.UI.Components;
 
+/// <summary>
+/// The component used to draw and hover over damage type icon.
+/// </summary>
 public class DamageIconComponent : IComponent
 {
     public Rectangle Bounds { get; set; }
 
+    /// <summary>
+    /// The associated damage type.
+    /// </summary>
     public DamageType DamageType;
 
     public DamageIconComponent(Rectangle bounds, DamageType damageType)
@@ -40,10 +46,16 @@ public class DamageIconComponent : IComponent
     public bool Contains(int x, int y) => Bounds.Contains(x, y);
 }
 
+/// <summary>
+/// The component used to draw and hover over damage resistance icon and resistance value text.
+/// </summary>
 public class ResistanceComponent : IComponent
 {
     public Rectangle Bounds { get; set; }
     
+    /// <summary>
+    /// The associated damage resistance.
+    /// </summary>
     public Resistance Resistance { get; set; }
 
     public ResistanceComponent(Rectangle bounds, Resistance resistance)
@@ -76,14 +88,26 @@ public class ResistanceComponent : IComponent
     public bool Contains(int x, int y) => Bounds.Contains(x, y);
 }
 
+/// <summary>
+/// The component used to draw and hover over combined damage and resistance components.
+/// </summary>
 public class DamageResistanceComponent : IComponent
 {
     public Rectangle Bounds { get; set; }
     
+    /// <summary>
+    /// The associated damage type.
+    /// </summary>
     public DamageType DamageType { get; set; }
     
+    /// <summary>
+    /// The associated damage resistance.
+    /// </summary>
     public Resistance Resistance { get; set; }
 
+    /// <summary>
+    /// Whether <see cref="_resistanceComponent"/> and <see cref="_damageIconComponent"/> should be recalculated.
+    /// </summary>
     private bool _dirty = true;
     
     #nullable disable

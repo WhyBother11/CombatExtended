@@ -8,7 +8,7 @@ namespace CombatExtended.Framework.TriggersActionsGSQ.Sequence;
 public class SequenceTriggerActions
 {
     [TriggerAction]
-    private static bool Sequence(string[] args, TriggerActionContext ctx, out string error)
+    private static bool Sequence(string[] args, TriggerActionContext ctx, out string? error)
     {
         var indexes = new LinkedList<int>();
         indexes.AddLast(1);

@@ -104,7 +104,7 @@ public class ActionPointIcons : GridMenu<ActionPointComponent>
                 ScaledFullIconSizeWidth, ScaledFullIconSizeHeight);
             updatedComponents.Add(new ActionPointComponent(ap, bounds, index));
         }
-        UpdateComponents(updatedComponents);
+        Components = updatedComponents;
         if (Hovered >= updatedComponents.Count) 
             Hovered = -1;
     }

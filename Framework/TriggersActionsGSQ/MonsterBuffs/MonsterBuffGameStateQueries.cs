@@ -11,6 +11,12 @@ public static class MonsterBuffGameStateQueries
 {
     public static readonly string MonsterBuffIdItemKey = "MonsterBuff_Id".PrependId();
 
+    /// <summary>
+    /// Check if monster buff ID matches one of provided IDs.
+    /// </summary>
+    /// <param name="query">The game state query.</param>
+    /// <param name="context">See <see cref="GameStateQueryContext"/>.</param>
+    /// <returns>The GSQ evaluation result.</returns>
     [GSQ]
     private static bool MONSTER_BUFF_ID(string[] query, GameStateQueryContext context)
     {
@@ -23,6 +29,12 @@ public static class MonsterBuffGameStateQueries
         return buffs.Contains(id);
     }
 
+    /// <summary>
+    /// Check if monster buff has one of provided context tags.
+    /// </summary>
+    /// <param name="query">The game state query.</param>
+    /// <param name="context">See <see cref="GameStateQueryContext"/>.</param>
+    /// <returns>The GSQ evaluation result.</returns>
     [GSQ]
     private static bool MONSTER_BUFF_CONTEXT_TAG(string[] query, GameStateQueryContext context)
     {

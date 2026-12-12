@@ -3,7 +3,7 @@ using Microsoft.Xna.Framework.Content;
 
 namespace CombatExtended.Framework.Data.Monsters;
 
-public class MonsterStatusData : DisplayableDataModel
+public class MonsterStatusData : KeywordDisplayableDataModel
 {
     [ContentSerializer(Optional = true)]
     public string? Condition;

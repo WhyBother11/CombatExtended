@@ -14,7 +14,10 @@ public class DisplayableDataModel
     
     public int SpriteIndex;
     #nullable restore
+}
 
+public class KeywordDisplayableDataModel : DisplayableDataModel
+{
     [ContentSerializer(Optional = true)]
     public List<string> Keywords = new ();
 }

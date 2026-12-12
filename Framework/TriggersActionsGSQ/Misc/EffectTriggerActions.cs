@@ -54,7 +54,7 @@ public static class EffectTriggerActions
     {
         if (!ArgUtility.TryGet(args, 1, out var spriteId, out error))
             return false;
-        if (!CombatTemporaryAnimatedSpriteDataAsset.Data.TryGetValue(spriteId, out var spriteData))
+        if (!TemporaryAnimatedSpriteDataAsset.Data.TryGetValue(spriteId, out var spriteData))
         {
             error = $"Unknown temporary sprite ID: '{spriteId}'";
             return false;

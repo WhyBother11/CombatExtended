@@ -1,21 +1,12 @@
 # Tokenizable strings
 
-The mod adds some tokenizable strings to substitute in values that are not dependent on any context, that can also be used
-in trigger actions, game state queries. They are not parsed by default by them, so use `WhyBother11.CombatExtended_ResolveTokenizables`
-trigger action or `WhyBother11.CombatExtended_RESOLVE_TOKENIZABLES` game state query.
+The mod adds some tokenizable strings to substitute in values, that can also be used in trigger actions, game state queries.
+They are not parsed by default by them, so use `WhyBother11.CombatExtended_ParseTokenizables` trigger action or
+`WhyBother11.CombatExtended_PARSE_TOKENIZABLES` game state query.
 
-# Context tokens
+Some tokenizable strings can be used only in certain contexts. If they are, their documentation will mention that.
 
-Context tokens are similar to tokenizable strings, except they may require context to be used. To use them, you should surround
-them with `<>` symbols. For example, to you can use context token in a trigger action added with Context Patcher as such:
-
-`WhyBother11.CombatExtended_ResolveTokenizables "WhyBother11.CombatExtended_DamageMonster Ice <DamageResult>"`.
-
-`DamageResult` here is a context token, while trigger action `WhyBother11.CombatExtended_ResolveTokenizables` is used to
-resolve context token, as they are not resolved by default in trigger actions and game state queries. However, fields in
-some data models can resolve context tokens, if they do their description will state that.
-
-# Triggers, trigger actions, GSQs stuff
+# Triggers, trigger actions, GSQs, tokenizables stuff
 
 ## Trigger actions
 
@@ -23,13 +14,13 @@ Required arguments are surrounded with `<>`, while optional with `[]`. If option
 only under certain conditions. If argument has `+` after it, then it can be added multiple times, and if argument is required,
 it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
 
-### `WhyBother11.CombatExtended_ResolveTokenizables`
+### `WhyBother11.CombatExtended_ParseTokenizables`
 
-Format: `WhyBother11.CombatExtended_ResolveTokenizables <Action>`
+Format: `WhyBother11.CombatExtended_ParseTokenizables <Action>`
 
-Used to resolve context tokens and tokenizable strings if they are used in `Action`. `Action` is the trigger action, inside
-which context tokens and tokenizable strings should be resolved. This action passes its context to `Action` (that is, if 
-used in `Monster context` any `Action` will receive `Monster context` as well).
+Used to parse tokenizable strings if they are used in `Action`. `Action` is the trigger action, inside which tokenizable 
+strings should be parsed. This action passes its context to `Action` (that is, if used in `Monster context` any `Action` 
+will receive `Monster context` as well).
 
 ## Game state queries
 
@@ -37,24 +28,25 @@ Required arguments are surrounded with `<>`, while optional with `[]`. If option
 only under certain conditions. If argument has `+` after it, then it can be added multiple times, and if argument is required,
 it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
 
-### `WhyBother11.CombatExtended_RESOLVE_TOKENIZABLES`
+### `WhyBother11.CombatExtended_PARSE_TOKENIZABLES`
 
-Format: `WhyBother11.CombatExtended_RESOLVE_TOKENIZABLES <GameStateQuery>`
+Format: `WhyBother11.CombatExtended_PARSE_TOKENIZABLES <GameStateQuery>`
 
-Used to resolve context tokens and tokenizable strings if they are used in `GameStateQuery`. `GameStateQuery` is the
-game state query, inside which context tokens and tokenizable strings should be resolved. This game state query passes its
-context to `GameStateQuery` (that is, if used in `Monster context` any `GameStateQuery` will receive `Monster context` as 
-well). Query returns `true` if `GameStateQuery` is evaluated to `true`, `false` otherwise.
+Used to parse tokenizable strings if they are used in `GameStateQuery`. `GameStateQuery` is the game state query, inside 
+which tokenizable strings should be parsed. This game state query passes its context to `GameStateQuery` (that is, if used 
+in `Monster context` any `GameStateQuery` will receive `Monster context` as well). Query returns `true` if `GameStateQuery` 
+is evaluated to `true`, `false` otherwise.
 
-## Context tokens
+## Tokenizable strings
 
 Required arguments are surrounded with `<>`, while optional with `[]`. If optional argument has `*` after it, it is optional
 only under certain conditions. If argument has `+` after it, then it can be added multiple times, and if argument is required,
 it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
+Every tokenizable string can be alternatively prefixed with `WB11.CE_` instead of `WhyBother11.CombatExtended_`.
 
-### `Query`
+### `WhyBother11.CombatExtended_Query`
 
-Format `Query <InitialValue> [<Operation> <%Value>]+`
+Format: `WhyBother11.CombatExtended_Query <%InitialValue> [<Operation> <%Value>]+`
 
 Used to perform mathematical operations. `InitialValue` is the initial value for query value. The operations are always
 applied sequentially. If you need non-sequential order of operations, you can use `Query` inside of another `Query`, so 
@@ -68,22 +60,33 @@ the inner query will be evaluated first which will constitute for parenthesis-li
 
 This context token will substitute in the query result.
 
-### `Int`
+### `WhyBother11.CombatExtended_QueryInt`
 
-Format: `Int <%Value>`
+Format: `WhyBother11.CombatExtended_Query <%InitialValue> [<Operation> <%Value>]+`
 
-Used to cast `Value` to `Int` type. This context token will substitute in the cast to integer `Value`.
+The same as `WhyBother11.CombatExtended_Query`, but the result will also be cast to integer type.
 
-### `Max`
+### `WhyBother11.CombatExtended_Int`
 
-Format: `Max <%Value1> <%Value2>`
+Format: `WhyBother11.CombatExtended_Int <%Value>`
 
-Used to choose maximum value between `Value1` and `Value2`. This context token will substitute in the maximum value between
-the arguments.
+This tokenizable string will substitute in `Value`, cast to the integer type.
 
-### `Min`
+### `WhyBother11.CombatExtended_Max`
 
-Format: `Min <%Value1> <%Value2>`
+Format: `WhyBother11.CombatExtended_Max <%Value1> <%Value2>`
 
-Used to choose minimum value between `Value1` and `Value2`. This context token will substitute in the minimum value between
-the arguments.
+This tokenizable string will substitute in the maximum value between `Value1` and `Value2`.
+
+### `WhyBother11.CombatExtended_Min`
+
+Format: `WhyBother11.CombatExtended_Min <%Value1> <%Value2>`
+
+This context token will substitute in the minimum value between `Value1` and `Value2`.
+
+### `WhyBother11.CombatExtended_Clamp`
+
+Format: `WhyBother11.CombatExtended_Clamp <%Value> <%Min> <%Max>`
+
+This context token will substitute in `Value` if it is between `Min` and `Max`, `Min` if `Value` is lower than `Min`, and
+`Max` if `Value` is higher than `Max`.
