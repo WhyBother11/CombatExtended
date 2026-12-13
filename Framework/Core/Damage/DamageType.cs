@@ -1,5 +1,4 @@
 using CombatExtended.Framework.Data.Damage;
-using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Graphics;
 using StardewValley.TokenizableStrings;
 
@@ -39,17 +38,10 @@ public class DamageType
 
     public static DamageType Create(string type, DamageTypeData data)
     {
-        Color? color = null;
-        if (!data.Color.StartsWith("-1"))
-        {
-            color = Utility.GetColor(data.Color);
-            if (color is null)
-                Log.Warn($"Cannot parse color data for damage type {data.DisplayName}, defaulting to physical damage color.");
-        }
-        var parsedColor = color ?? new Color(byte.MaxValue, 130, 0);
+        var color = SUtility.StringToColor(data.Color) ?? new Color(255, 130, 0);
         var displayName = TokenParser.ParseText(data.DisplayName);
         var description = TokenParser.ParseText(data.Description);
         var texture = Helper.GameContent.Load<Texture2D>(data.Texture);
-        return new DamageType(type, displayName, description, parsedColor, texture, data.SpriteIndex);
+        return new DamageType(type, displayName, description, color, texture, data.SpriteIndex);
     }
 }

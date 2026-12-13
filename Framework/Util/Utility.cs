@@ -1,20 +1,15 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection.Emit;
 using System.Text;
-using CombatExtended.Framework.Core.Buffs;
 using CombatExtended.Framework.Core.Monsters;
 using CombatExtended.Framework.Core.Monsters.Buffs;
-using CombatExtended.Framework.Data;
-using CombatExtended.Framework.TriggersActionsGSQ.Tokenizables;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using HarmonyLib;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewModdingAPI.Utilities;
 using StardewValley;
-using StardewValley.GameData.Buffs;
 using StardewValley.Monsters;
-using StardewValley.TokenizableStrings;
 using StardewValley.Tools;
 using StardewValley.Triggers;
 
@@ -344,13 +339,6 @@ public static class Utility
     /// <returns><paramref name="str"/> with prepended prefix.</returns>
     public static string Prepend(this string str, string prefix) => $"{prefix}{str}";
 
-    public static void AddExtraBuffEffects(this Buff buff, ExtraBuffAttributesData data)
-    {
-        BuffExtensionEnabler.AddArmourClass(buff, (int) data.ArmorClass);
-        BuffExtensionEnabler.AddFlatCritChance(buff, data.FlatCriticalChance);
-        BuffExtensionEnabler.AddFlatCritMult(buff, data.FlatCriticalMultiplier);
-    }
-
     /// <summary>
     /// Execute given <paramref name="action"/> and log error if run unsuccessfully.
     /// </summary>
@@ -372,34 +360,6 @@ public static class Utility
     public static int CheckIfIndefiniteAndModify<T>(this T value, Func<T, int> modify)
     {
         return value is Indefinite ? int.MaxValue : modify(value);
-    }
-
-    public static void ForEachBuffAttribute(this BuffAttributesData data, Action<BuffType, float> action)
-    {
-        action(BuffType.Attack, data.Attack);
-        action(BuffType.AttackMultiplier, data.AttackMultiplier);
-        action(BuffType.CombatLevel, data.CombatLevel);
-        action(BuffType.CriticalChanceMultiplier, data.CriticalChanceMultiplier);
-        action(BuffType.CriticalPowerMultiplier, data.CriticalPowerMultiplier);
-        action(BuffType.Defense, data.Defense);
-        action(BuffType.FarmingLevel, data.FarmingLevel);
-        action(BuffType.FishingLevel, data.FishingLevel);
-        action(BuffType.Immunity, data.Immunity);
-        action(BuffType.KnockbackMultiplier, data.KnockbackMultiplier);
-        action(BuffType.LuckLevel, data.LuckLevel);
-        action(BuffType.MagneticRadius, data.MagneticRadius);
-        action(BuffType.MaxStamina, data.MaxStamina);
-        action(BuffType.MiningLevel, data.MiningLevel);
-        action(BuffType.Speed, data.Speed);
-        action(BuffType.WeaponPrecisionMultiplier, data.WeaponPrecisionMultiplier);
-        action(BuffType.WeaponSpeedMultiplier, data.WeaponSpeedMultiplier);
-    }
-    
-    public static void ForEachBuffAttribute(this ExtraBuffAttributesData data, Action<BuffType, float> action)
-    {
-        action(BuffType.ArmourClass, data.ArmorClass);
-        action(BuffType.FlatCritChanceMultiplier, data.FlatCriticalChance);
-        action(BuffType.FlatCritPowerMultiplier, data.FlatCriticalMultiplier);
     }
 
     public static void DrawNumber(this SpriteBatch batch, char number, Vector2 position, float scale)
@@ -487,19 +447,29 @@ public static class Utility
             layerDepth);
     }
 
-    public static Color? GetColor(string rgb)
+    public static void DrawString(
+        this SpriteBatch batch,
+        SpriteFont font,
+        string text,
+        Vector2 position,
+        Color? color = null,
+        float rotation = 0f,
+        Vector2? origin = null,
+        float scale = 1f,
+        SpriteEffects? effects = null,
+        float layerDepth = 1f)
     {
-        try
-        {
-            var rgbArray = ArgUtility.SplitBySpace(rgb);
-            return new Color(
-                byte.Parse(rgbArray[0]), byte.Parse(rgbArray[1]), byte.Parse(rgbArray[2])
-            );
-        }
-        catch (Exception e) when (e is FormatException or OverflowException or IndexOutOfRangeException)
-        {
-            return null;
-        }
+        batch.DrawString(
+            font, 
+            text, 
+            position,
+            color ?? Color.White, 
+            rotation, 
+            origin ?? Vector2.Zero,
+            scale, 
+            effects ?? SpriteEffects.None, 
+            layerDepth
+        );
     }
 
     public static void GetTokenizableMinMaxValues(Monster monster, string tokenizedMin, string tokenizedMax, out int min, out int max)

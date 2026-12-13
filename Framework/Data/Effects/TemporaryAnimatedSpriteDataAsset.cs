@@ -12,6 +12,9 @@ public class TemporaryAnimatedSpriteData
 
     [ContentSerializer(Optional = true)]
     public bool Attached;
+
+    [ContentSerializer(Optional = true)]
+    public TokenizedVector PlacementForCharacter = new () { X = "0", Y = "0" };
     
     [ContentSerializer(Optional = true)] 
     public Vector2 Delta = Vector2.Zero;
@@ -20,7 +23,7 @@ public class TemporaryAnimatedSpriteData
     public Dictionary<string, Vector2>? DeltaByCharacter;
 
     [ContentSerializer(Optional = true)]
-    public Vector2? Movement;
+    public TokenizedVector Movement = new() { X = "0", Y = "0" };
     
     [ContentSerializer(Optional = true)]
     public Dictionary<string, Vector2>? MovementByCharacter;
@@ -29,7 +32,7 @@ public class TemporaryAnimatedSpriteData
     public bool RandomSpawn = false;
 
     [ContentSerializer(Optional = true)]
-    public Rectangle RandomBounds = Rectangle.Empty;
+    public TokenizedRectangle RandomBounds = new () { Width = "0", Height = "0" };
     
     [ContentSerializer(Optional = true)]
     public Dictionary<string, Rectangle>? RandomBoundsByCharacter;
@@ -66,6 +69,20 @@ public class TemporaryAnimatedSpriteData
     
     [ContentSerializer(Optional = true)]
     public float RotationChange;
+    
+    public class TokenizedVector
+    {
+        public string X;
+        
+        public string Y;
+    }
+    
+    public class TokenizedRectangle
+    {
+        public string Width;
+        
+        public string Height;
+    }
 }
 #pragma warning restore CS8618
 

@@ -37,7 +37,8 @@ public class ActionPointComponent : IComponent
     {
         var description = Game1.parseText(ActionPoint.GetDescription(), Game1.smallFont, DrawUtil.MaxTooltipWidth);
         var displayName = Game1.parseText(ActionPoint.DisplayName, Game1.smallFont, DrawUtil.MaxTooltipWidth);
-        DrawUtil.DrawTooltipWithKeywords(spriteBatch, description, displayName, ActionPoint.Keywords);   
+        DrawUtil.DrawTooltipWithKeywords(spriteBatch, description, displayName, DrawUtil.MaxTooltipWidth,
+            ActionPoint.Keywords);   
     }
     
     public bool Contains(int x, int y) => Bounds.Contains(x, y);

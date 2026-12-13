@@ -58,7 +58,7 @@ public class MonsterInfoMenu : VerticalScrollableMenu
         Monster = monster;
         MonsterArmourClass = monster.GetArmourClass();
         MonsterWeight = monster.GetWeight();
-        MonsterHitMissRate = monster.GetHitMissRate();
+        MonsterHitMissRate = monster.GetHitMissRate() * 100;
         
         MonsterBuffs = monster.GetMonsterBuffs();
         MonsterStatuses = monster.modData.TryGetValue(MonsterStatus.MonsterModDataStatusesKey, out var statusesStr)

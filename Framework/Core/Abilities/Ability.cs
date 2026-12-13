@@ -155,7 +155,7 @@ public class Ability
         return AbilityUpdateConstants.Active;
     }
 
-    public string GetDescription()
+    public virtual string GetDescription()
     {
         var description = new StringBuilder(Description)
             .If(CooldownSeconds > 0, value =>

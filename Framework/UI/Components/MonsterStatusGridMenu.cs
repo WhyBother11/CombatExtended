@@ -34,7 +34,8 @@ public class MonsterStatusComponent : IComponent
     {
         var displayName = Game1.parseText(MonsterStatus.DisplayName, Game1.smallFont, DrawUtil.MaxTooltipWidth);
         var description = Game1.parseText(MonsterStatus.GetDescription(), Game1.smallFont, DrawUtil.MaxTooltipWidth);
-        DrawUtil.DrawTooltipWithKeywords(spriteBatch, description, displayName, MonsterStatus.Keywords);
+        DrawUtil.DrawTooltipWithKeywords(spriteBatch, description, displayName, DrawUtil.MaxTooltipWidth,
+            MonsterStatus.Keywords);
     }
 
     public bool Contains(int x, int y) => Bounds.Contains(x, y);

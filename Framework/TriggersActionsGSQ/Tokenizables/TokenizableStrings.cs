@@ -9,7 +9,7 @@ public class TokenizableStrings
 {
 
     [TokenizableString]
-    private static bool Query(string[] query, out string replacement, Random random, Farmer player)
+    private static bool Eval(string[] query, out string replacement, Random random, Farmer player)
     {
         var num = float.Parse(query[1]);
         for (var i = 2; i < query.Length; i+=2)
@@ -30,9 +30,9 @@ public class TokenizableStrings
     }
 
     [TokenizableString]
-    private static bool QueryInt(string[] query, out string replacement, Random random, Farmer player)
+    private static bool EvalInt(string[] query, out string replacement, Random random, Farmer player)
     {
-        var result = Query(query, out replacement, random, player);
+        var result = Eval(query, out replacement, random, player);
         if (result) 
             replacement = ((int)float.Parse(replacement)).ToString();
         return result;

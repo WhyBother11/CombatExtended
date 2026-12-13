@@ -6,6 +6,7 @@ using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI.Events;
 using StardewValley;
 using StardewValley.Monsters;
+using StardewValley.TokenizableStrings;
 using Utility = CombatExtended.Framework.Util.Utility;
 
 namespace CombatExtended.Framework.Core.Damage;
@@ -28,6 +29,7 @@ public static class DamageTypeUtils
     public static void Register()
     {
         Helper.Events.Content.AssetRequested += OnAssetRequested_LoadDamageTypesTexture;
+        Helper.Events.Content.LocaleChanged += OnLocaleChanged_UpdateDamageTypes;
         DamageTypeDataAsset.SubscribeOn(SubscribeTo.Ready, () => { _damageTypes = GetDamageTypes(); });
         DamageTypeDataAsset.SubscribeOn(SubscribeTo.Invalidated, () => { _damageTypes = null; });
     }
@@ -100,6 +102,16 @@ public static class DamageTypeUtils
         if (e.NameWithoutLocale.IsEquivalentTo($"Mods/{Id}/DamageTypeTexture"))
         {
             e.LoadFromModFile<Texture2D>(DamageTypeTexturePath, AssetLoadPriority.Exclusive);
+        }
+    }
+
+    private static void OnLocaleChanged_UpdateDamageTypes(object? sender, LocaleChangedEventArgs e)
+    {
+        foreach (var (id, damageType) in DamageTypes)
+        {
+            var data = DamageTypeDataAsset.Data[id];
+            damageType.DisplayName = TokenParser.ParseText(data.DisplayName);
+            damageType.Description = TokenParser.ParseText(data.Description);
         }
     }
 

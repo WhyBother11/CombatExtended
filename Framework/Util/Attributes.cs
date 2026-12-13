@@ -15,9 +15,6 @@ public class TriggerAction : Attribute { }
 [AttributeUsage(AttributeTargets.Method)]
 public class TokenizableString : Attribute { }
 
-[AttributeUsage(AttributeTargets.Method)]
-public class ContextToken : Attribute { }
-
 [AttributeUsage(AttributeTargets.Class)]
 public class DataAsset : Attribute
 {
@@ -28,3 +25,6 @@ public class DataAsset : Attribute
 
 [AttributeUsage(AttributeTargets.Class)]
 public class Registrable : Attribute { }
+
+[AttributeUsage(AttributeTargets.Class)]
+public class Command : Attribute { }

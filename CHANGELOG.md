@@ -6,15 +6,15 @@
 
 - `WhyBother11.CombatExtended_ParseTokenizables` trigger action and `WhyBother11.CombatExtended_PARSE_TOKENIZABLES`
 game state query to parse tokenizable strings.
-- `WhyBother11.CombatExtended_Query`, `WhyBother11.CombatExtended_Int`, `WhyBother11.CombatExtended_Max`, `WhyBother11.CombatExtended_Min`,
-`WhyBother11.CombatExtended_DamageResult`, `WhyBother11.CombatExtended_DamageByType`, `WhyBother11.CombatExtended_MonsterStat`,
-`WhyBother11.CombatExtended_MonsterBuffStacks`, `WhyBother11.CombatExtended_BuffStacks` and `WhyBother11.CombatExtended_ActionPoints`
-tokenizable strings.
+- `WhyBother11.CombatExtended_Eval`, `WhyBother11.CombatExtended_EvalInt`, `WhyBother11.CombatExtended_Int`, `WhyBother11.CombatExtended_Max`,
+`WhyBother11.CombatExtended_Min`, `WhyBother11.CombatExtended_DamageResult`, `WhyBother11.CombatExtended_DamageByType`,
+`WhyBother11.CombatExtended_MonsterStat`, `WhyBother11.CombatExtended_MonsterBuffStacks`, `WhyBother11.CombatExtended_BuffStacks`
+and `WhyBother11.CombatExtended_ActionPoints` tokenizable strings.
 - `WhyBother11.CombatExtended_DAMAGE_BY_TYPE` game state query to check dealt damage by damage type.
 - `WhyBother11.CombatExtended_HAS_EFFECT_OF_RING` game state query to check if player rings have effect of certain rings.
 - `WhyBother11.CombatExtended_MONSTER_RESISTANCE` game state query to check monster's damage resistances.
 - `Description` field to `DamageTypeData`.
-- `WhyBother11.CombatExtended_Keywords` data asset for keywords and their descriptions, as well as their display with tooltips.
+- `Mods/WhyBother11.CombatExtended/Keywords` data asset for keywords and their descriptions, as well as their display with tooltips.
 - `Toggleable` type of `AbilityData`, as well as `WhyBother11.CombatExtended_ABILITY_ENABLED` to check their enabled status.
 
 ### Changed
@@ -45,9 +45,9 @@ in `LinkEffectData`.
 attack is used and sword parry special is successfully performed, respectively.
 - `WhyBother11.CombatExtended_UnlinkMonster` trigger action to remove link effect between player and monster.
 - `MonsterInfoMenu` for UI element with detailed info on monster stats, including added by the mod, its resistances and tags.
-- `WhyBother11.CombatExtended_RingExtensionData`, `WhyBother11.CombatExtended_HatExtensionData`, `WhyBother11.CombatExtended_BootsExtensionData`,
-`WhyBother11.CombatExtended_ShirtExtensionData`, `WhyBother11.CombatExtended_PantsExtensionData` data assets to extend wearables,
-as well as `WhyBother11.CombatExtended_HAS_EQUIPPED` game state query to check player's equipped items.
+- `Mods/WhyBother11.CombatExtended/RingExtensionData`, `Mods/WhyBother11.CombatExtended/HatExtensionData`, `Mods/WhyBother11.CombatExtended/BootsExtensionData`,
+`Mods/WhyBother11.CombatExtended/ShirtExtensionData`, `Mods/WhyBother11.CombatExtended/PantsExtensionData` data assets
+to extend wearables, as well as `WhyBother11.CombatExtended_HAS_EQUIPPED` game state query to check player's equipped items.
 - `WhyBother11.CombatExtended_RepeatAction` trigger action to execute repeatable actions, and `WhyBother11.CombatExtended_StopRepeatAction`
 to stop them.
 - `Attack` field to `MonsterBuffData` and `MonsterStatusData` to reduce monster's damage.
@@ -81,7 +81,7 @@ is, animations and other type that can not be just executed on one tick). As wel
 trigger action to launch such sequences.
 - `WhyBother11.CombatExtended_DelayedAction` for delayed trigger actions that allow them to receive the same context.
 - `WhyBother11.CombatExtended_SetMoving` to toggle whether player should move.
-- `WhyBother11.CombatExtended_LinkEffects` data asset for creating link effects between players and different targets.
+- `Mods/WhyBother11.CombatExtended/LinkEffects` data asset for creating link effects between players and different targets.
 - `LinkEffect` and `DestroyOnWarp` fields into `ProjectileData`.
 
 ### Fixed
@@ -103,8 +103,8 @@ trigger action to launch such sequences.
 - Mouse wheel support for ability hotbar, as well as next ability keybinds to select next ability.
 - `WhyBother11.CombatExtended_AbilityEffectTriggered` trigger for `Continuous` ability effects.
 - `ExtraWeight` stat for monsters.
-- `WhyBother11.CombatExtended_PullMonster` trigger action to pull monsters in some direction.
-- `WhyBother11.CombatExtended_MonsterStatuses` data asset to define monster statuses applied passively based on conditions
+- `WhyBother11.CombatExtended_DragMonster` trigger action to pull monsters in some direction.
+- `Mods/WhyBother11.CombatExtended/MonsterStatuses` data asset to define monster statuses applied passively based on conditions
 and by other mod systems.
 - `DoEffectEverySec` and `ActionsOnEffect` fields for `BuffExtensionData` for player buffs to have timed effects akin to
 monster buffs.
@@ -138,7 +138,7 @@ into new trigger action `WhyBother11.CombatExtended_LaunchProjectileMonsterClose
 
 ### Added
 
-- `WhyBother11.CombatExtended_DamageModifiers` data asset to define damage modifiers used on various stages of damage calculation.
+- `Mods/WhyBother11.CombatExtended/DamageModifiers` data asset to define damage modifiers used on various stages of damage calculation.
 - `Id` field to `DamageTypeWeaponExtensionData`, `RangeTileData`, `RangeTileData_Rectangle`, `RangeTileData_Line` and 
 `RangeTileData_CursorLine` so they may be targetable by CP.
 
@@ -153,30 +153,30 @@ into new trigger action `WhyBother11.CombatExtended_LaunchProjectileMonsterClose
 
 ### Added
 
-- `WhyBother11.CombatExtended_Abilities` data asset for ability data, defining its type (`Default`, `Continuous` for abilities 
+- `Mods/WhyBother11.CombatExtended/Abilities` data asset for ability data, defining its type (`Default`, `Continuous` for abilities 
 with duration and `Throw` for abilities to throw items), cooldown and more, as well as various related triggers, trigger
 actions and game state queries.
 - `AbilityHotbar` UI element to display abilities and interact with them.
-- `WhyBother11.CombatExtended_ActionPoints` data asset for action point data, as well as various related trigger actions
+- `Mods/WhyBother11.CombatExtended/ActionPoints` data asset for action point data, as well as various related trigger actions
 and game state queries.
 - `ActionPointIcons` UI element to display action points.
-- `WhyBother11.CombatExtended_BuffExtensionDataAsset` data asset to extend buffs with added buff stats (`ArmourClass` for 
+- `Mods/WhyBother11.CombatExtended/BuffExtensionDataAsset` data asset to extend buffs with added buff stats (`ArmourClass` for 
 player dodge chance, `FlatCriticalChance` for critical chance added on top of used in calculations, `FlatCriticalMultiplier`
 for critical multiplier added on top of used in calculations) and being stackable. As well as various related triggers, 
 trigger actions and game state queries.
-- `WhyBother11.CombatExtended_CombatTemporaryAnimatedSprites` data asset for using temporary animated sprites with monster buffs.
-- `WhyBother11.CombatExtended_DamageTypes` data asset for different damage types, also containing default ones.
-- `WhyBother11.CombatExtended_MonsterBuffs` data asset for monster buff data, defining its type (`Default`, `Stackable` 
+- `Mods/WhyBother11.CombatExtended/TemporaryAnimatedSprites` data asset for defining temporary animated sprites.
+- `Mods/WhyBother11.CombatExtended/DamageTypes` data asset for different damage types, also containing default ones.
+- `Mods/WhyBother11.CombatExtended/MonsterBuffs` data asset for monster buff data, defining its type (`Default`, `Stackable` 
 for buffs with stacks), stats added to the monster while buff is active, including added stats. As well as various related
 triggers, trigger actions and game state queries.
-- `WhyBother11.CombatExtended_MonsterExtensionData` data asset to extend monsters with tags and added monster stats (`ArmourClass`
+- `Mods/WhyBother11.CombatExtended/MonsterExtensionData` data asset to extend monsters with tags and added monster stats (`ArmourClass`
 for monster miss chance), as well as various related triggers and game state queries.
-- `WhyBother11.CombatExtended_Projectiles` data asset for custom monster hitting projectiles, as well as various related
+- `Mods/WhyBother11.CombatExtended/Projectiles` data asset for custom monster hitting projectiles, as well as various related
 triggers, trigger actions and game state queries.
-- `WhyBother11.CombatExtended_Ranges` data asset for defining ranges used primarily with added actions that specify its
+- `Mods/WhyBother11.CombatExtended/Ranges` data asset for defining ranges used primarily with added actions that specify its
 effect range.
-- `WhyBother11.CombatExtended_Tags` data asset for assigning monsters different tags, also containing default ones.
-- `WhyBother11.CombatExtended_WeaponExtensionData` data asset to extend weapons with added systems (tied to weapon abilities
+- `Mods/WhyBother11.CombatExtended/Tags` data asset for assigning monsters different tags, also containing default ones.
+- `Mods/WhyBother11.CombatExtended/WeaponExtensionData` data asset to extend weapons with added systems (tied to weapon abilities
 and action points) and different states, as well as various related trigger actions and game state queries.
 - Various triggers, trigger actions and game state queries related to dealing damage to monsters.
 - Various events for use with C#, related to weapon changing and damage dealing.

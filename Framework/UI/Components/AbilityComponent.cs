@@ -52,7 +52,8 @@ public class AbilityComponent : IComponent
     {
         var description = Game1.parseText(Ability.GetDescription(), Game1.smallFont, DrawUtil.MaxTooltipWidth);
         var displayName = Game1.parseText(Ability.DisplayName, Game1.smallFont, DrawUtil.MaxTooltipWidth);
-        DrawUtil.DrawTooltipWithKeywords(spriteBatch, description, displayName, Ability.Keywords);
+        DrawUtil.DrawTooltipWithKeywords(spriteBatch, description, displayName, DrawUtil.MaxTooltipWidth, 
+            Ability.Keywords);
     }
     
     public bool Contains(int x, int y) => Bounds.Contains(x, y);

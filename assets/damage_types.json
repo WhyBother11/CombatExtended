@@ -2,7 +2,7 @@
     "Physical": {
         "DisplayName": "[WhyBother11.CombatExtended_LocalizedDamageType physical]",
         "Description": "The damage from weapons and other physical objects. In general, monsters with sturdy armor are more resistant to it, while squishy ones are less.",
-        "Color": "-1",
+        "Color": "255 130 0",
         "Texture": "Mods/WhyBother11.CombatExtended/DamageTypeTexture",
         "SpriteIndex": 0
     },

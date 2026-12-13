@@ -1,3 +1,4 @@
+using CombatExtended.Framework.Core.Buffs;
 using CombatExtended.Framework.Data;
 using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.UI.Vanilla;

@@ -1,6 +1,5 @@
 using CombatExtended.Framework.Data.Effects;
 using StardewValley;
-using Utility = CombatExtended.Framework.Util.Utility;
 
 namespace CombatExtended.Framework.Core.Misc.Animations;
 
@@ -32,13 +31,7 @@ public class TextureTemporaryAnimatedSprite : TemporaryAnimatedSprite
     public static TextureTemporaryAnimatedSprite FromData(TemporaryAnimatedSpriteData data,
         Vector2 position, float layerDepth = 1f)
     {
-        Color? color = null;
-        if (data.Color is not null)
-        {
-            color = Utility.GetColor(data.Color);
-            if (color is null)
-                Log.Error($"Cannot parse color data: '{data.Color}'.");
-        }
+        var color = SUtility.StringToColor(data.Color);
         return new TextureTemporaryAnimatedSprite(
             texturePath: data.Texture,
             sourceRect: data.SourceRect,

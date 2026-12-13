@@ -253,6 +253,7 @@ public class MonsterBuff
     {
         foreach (var temporaryAnimatedSprite in TasList)
         {
+            temporaryAnimatedSprite.timer = 0;
             location.temporarySprites.Remove(temporaryAnimatedSprite);
         }
     }

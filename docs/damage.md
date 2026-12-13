@@ -9,13 +9,13 @@ new damage type so it can be used by other mods.
 
 ## DamageTypeData
 
-| Field         | Type     | Description                                                                                                                                                                                                                                                                           |
-|---------------|----------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `DisplayName` | `string` | The tokenizable text for in-game display name of this damage type.                                                                                                                                                                                                                    |
-| `Description` | `string` | The tokenizable text for in-game description of this damage type.                                                                                                                                                                                                                     |
-| `Color`       | `string` | The color that should be used to display damage numbers when dealing damage with this damage type. If it starts with `-1`, the vanilla damage color is used. Otherwise it should contain three different numbers in RGB format (for example, `255 0 0` will correspond to red colour. |
-| `Texture`     | `string` | The asset name containing icon for this damage type. The icon should be 10x10 (yes).                                                                                                                                                                                                  |
-| `SpriteIndex` | `int`    | The index within `Texture` of icon for this damage type.                                                                                                                                                                                                                              |
+| Field         | Type     | Description                                                                                                                                                                                                     |
+|---------------|----------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `DisplayName` | `string` | The tokenizable text for in-game display name of this damage type.                                                                                                                                              |
+| `Description` | `string` | The tokenizable text for in-game description of this damage type.                                                                                                                                               |
+| `Color`       | `string` | The color that should be used to display damage numbers when dealing damage with this damage type. Available formats are specified [here](https://stardewvalleywiki.com/Modding:Common_data_field_types#Color). |
+| `Texture`     | `string` | The asset name containing icon for this damage type. The icon should be 10x10 (yes).                                                                                                                            |
+| `SpriteIndex` | `int`    | The index within `Texture` of icon for this damage type.                                                                                                                                                        |
 
 Example:
 

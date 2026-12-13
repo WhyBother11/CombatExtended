@@ -44,13 +44,14 @@ only under certain conditions. If argument has `+` after it, then it can be adde
 it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
 Every tokenizable string can be alternatively prefixed with `WB11.CE_` instead of `WhyBother11.CombatExtended_`.
 
-### `WhyBother11.CombatExtended_Query`
+### `WhyBother11.CombatExtended_Eval`
 
-Format: `WhyBother11.CombatExtended_Query <%InitialValue> [<Operation> <%Value>]+`
+Format: `WhyBother11.CombatExtended_Eval <%InitialValue> [<Operation> <%Value>]+`
 
-Used to perform mathematical operations. `InitialValue` is the initial value for query value. The operations are always
-applied sequentially. If you need non-sequential order of operations, you can use `Query` inside of another `Query`, so 
-the inner query will be evaluated first which will constitute for parenthesis-like behaviour. `Operation` can be one of:
+Used to perform mathematical operations. `InitialValue` is the initial value. The operations are always applied sequentially.
+If non-sequential order of operations is needed, you can use `WhyBother11.CombatExtended_Eval` inside of another
+`WhyBother11.CombatExtended_Eval`, so the inner tokenizable string will be evaluated first, which will constitute for
+parenthesis-like behaviour. `Operation` can be one of:
 
 - `Add`, which will add `Value` to the current query value.
 - `Sub`, which will subtract `Value` from the current query value.
@@ -58,13 +59,13 @@ the inner query will be evaluated first which will constitute for parenthesis-li
 - `Div`, which will divide current query value by `Value`.
 - `Pow`, which will raise current query value to a power of `Value`.
 
-This context token will substitute in the query result.
+This context token will substitute in the evaluation result.
 
-### `WhyBother11.CombatExtended_QueryInt`
+### `WhyBother11.CombatExtended_EvalInt`
 
-Format: `WhyBother11.CombatExtended_Query <%InitialValue> [<Operation> <%Value>]+`
+Format: `WhyBother11.CombatExtended_EvalInt <%InitialValue> [<Operation> <%Value>]+`
 
-The same as `WhyBother11.CombatExtended_Query`, but the result will also be cast to integer type.
+The same as `WhyBother11.CombatExtended_Eval`, but the result will also be cast to integer type.
 
 ### `WhyBother11.CombatExtended_Int`
 

@@ -210,6 +210,35 @@ public static class Extensions
                Math.Abs(monsterTile.Y - tile.Y) <= monster.Sprite.SpriteHeight / 16f;
     }
 
+    public static Vector2 GetTopLeftCorner(this Monster monster)
+    {
+        var position = monster.Position;
+        var width = monster.Sprite.SpriteWidth;
+        var height = monster.Sprite.SpriteHeight;
+        switch (monster)
+        {
+            case GreenSlime: break;
+            case Fly:
+                position.Y -= 64; break;
+            case Serpent:
+                position.Y += 32; break;
+            case Bat { magmaSprite.Value: true }:
+                position.Y -= 16; break;
+            case Bat:
+                position.Y += 4; break;
+            case BigSlime:
+                position.Y += 16; break;
+            case DinoMonster:
+                position.Y -= 56; break;
+            case SquidKid or DwarvishSentry or Bug:
+                position.Y -= 32; break;
+            case { Sprite: { SpriteWidth: 16, SpriteHeight: 16 } }: break;
+            case { Sprite.SpriteHeight: > 16 }:
+                position.Y -= (height - 16) * 4; break;
+        }
+        return position;
+    }
+
     /// <summary>
     /// Get list of monster's buff from <paramref name="monster"/>'s mod data, taking most values from monster buff data,
     /// with only stack amount being actual value if the monster buff is stackable. That is, duration ticks elapsed and
