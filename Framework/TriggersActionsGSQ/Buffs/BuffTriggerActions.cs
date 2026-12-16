@@ -10,7 +10,7 @@ namespace CombatExtended.Framework.TriggersActionsGSQ.Buffs;
 public static class BuffTriggerActions
 {
     /// <summary>
-    /// Trigger action to change maximum buff stacks for provided buff to provided limit, or to indefinite if <c>-2</c> provided.
+    /// Change maximum buff stacks for provided buff to provided limit, or to indefinite if <c>-2</c> provided.
     /// </summary>
     /// <param name="args">The trigger action args.</param>
     /// <param name="ctx"><see cref="TriggerActionContext"/>.</param>
@@ -37,7 +37,7 @@ public static class BuffTriggerActions
     }
 
     /// <summary>
-    /// Trigger action to add provided armour class amount to current player until the end of the day.
+    /// Add provided armour class amount to current player until the end of the day.
     /// </summary>
     /// <param name="args">The trigger action args.</param>
     /// <param name="ctx"><see cref="TriggerActionContext"/>.</param>

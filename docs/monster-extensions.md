@@ -104,9 +104,7 @@ only under certain conditions. If argument has `+` after it, then it can be adde
 it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
 Every game state query can be alternatively prefixed with `WB11.CE_` instead of `WhyBother11.CombatExtended_`.
 
-### `WhyBother11.CombatExtended_MONSTER_STAT`
-
-Format: `WhyBother11.CombatExtended_MONSTER_STAT <StatType> [%Min]* [%Max]`
+### `WhyBother11.CombatExtended_MONSTER_STAT <StatType> [%Min]* [%Max]`
 
 Can be used only in `Monster context`. Used to check value of particular monster stat. `StatType` corresponds to which 
 monster stat to check. Elligible stat types are the same as defined fields [here](https://github.com/WhyBother11/CombatExtended/blob/master/docs/monster-buffs.md#monsterbuffattributesdata),
@@ -122,9 +120,7 @@ of `[0, 1]`, `StunTime` is in milliseconds.
 Query will return `true` if mentioned special cases are fulfilled or if monster stat value is between `Min` and `Max` in
 non-special cases, `false` otherwise.
 
-### `WhyBother11.CombatExtended_MONSTER_RESISTANCE`
-
-Format: `WhyBother11.CombatExtended_MONSTER_RESISTANCE <DamageTypeId> <MinResistance> [MaxResistance]`
+### `WhyBother11.CombatExtended_MONSTER_RESISTANCE <DamageTypeId> <MinResistance> [MaxResistance]`
 
 Can be used only in `Monster context`. Used to check damage resistance of context monster. `DamageTypeId` corresponds to
 the [damage type](https://github.com/WhyBother11/CombatExtended/blob/master/docs/damage.md#damage-types) to which monster's
@@ -133,40 +129,30 @@ value of resistances to check (the order from highest to lowest is `Immune`, `Re
 and `Vulnerable`). Query returns `true` if monster's resistance to given `DamageTypeId` is between `MinResistance` and
 `MaxResistance`, `false` otherwise.
 
-### `WhyBother11.CombatExtended_MONSTER_HAS_TAG`
-
-Format: `WhyBother11.CombatExtended_MONSTER_HAS_TAG <TagId>+`
+### `WhyBother11.CombatExtended_MONSTER_HAS_TAG <TagId>+`
 
 Can be used only in `Monster context`. Used to check monster's tags. `TagId` corresponds to multiple possible tag IDs to 
 check against. Query returns `true` if any `TagId` is equal to ID of one of context monster's tags, `false` otherwise.
 
-### `WhyBother11.CombatExtended_MONSTER_NAME`
-
-Format: `WhyBother11.CombatExtended_MONSTER_NAME <MonsterName>+`
+### `WhyBother11.CombatExtended_MONSTER_NAME <MonsterName>+`
 
 Can be used only in `Monster context`. Used to check monster's name, as defined in `Data/Monsters`. `MonsterName` corresponds 
 to multiple possible monster names to check against. Query returns `true` if any `MonsterName` is equal to monster name 
 of context monster, `false` otherwise.
 
-### `WhyBother11.CombatExtended_MONSTER_HAS_BUFF`
-
-Format: `WhyBother11.CombatExtended_MONSTER_HAS_BUFF <MonsterBuffId>+`
+### `WhyBother11.CombatExtended_MONSTER_HAS_BUFF <MonsterBuffId>+`
 
 Can be used only in `Monster context`. Used to check monster's buffs. `MonsterBuffId` corresponds to multiple possible 
 monster buff IDs to check against. Query returns `true` if any `MonsterBuffId` is equal to one of context monster's currently 
 applied monster buffs, `false` otherwise.
 
-### `WhyBother11.CombatExtended_MONSTER_HAS_STATUS`
-
-Format: `WhyBother11.CombatExtended_MONSTER_HAS_STATUS <MonsterStatusId>+`
+### `WhyBother11.CombatExtended_MONSTER_HAS_STATUS <MonsterStatusId>+`
 
 Can be used only in `Monster context`. Used to check monster's statuses. `MonsterStatusId` corresponds to multiple possible
 monster status IDs to check against. Query returns `true` if any `MonsterStatusId` is equal to one of context monster's currently
 applied monster statuses, `false` otherwise.
 
-### `WhyBother11.CombatExtended_MONSTER_BUFF_STACKS`
-
-Format: `WhyBother11.CombatExtended_MONSTER_BUFF_STACKS <MonsterBuffId> <#Min> [#Max]`
+### `WhyBother11.CombatExtended_MONSTER_BUFF_STACKS <MonsterBuffId> <#Min> [#Max]`
 
 Can be used only in `Monster context`. Used to check stack amount of given monster buff inflicted upon context monster. 
 `MonsterBuffId` corresponds to monster buff whose stack amount should be checked. `Min` and `Max` (defaults to `int` max value) 
@@ -180,18 +166,14 @@ only under certain conditions. If argument has `+` after it, then it can be adde
 it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
 Every tokenizable string can be alternatively prefixed with `WB11.CE_` instead of `WhyBother11.CombatExtended_`.
 
-### `WhyBother11.CombatExtended_MonsterStat`
-
-Format: `WhyBother11.CombatExtended_MonsterStat <MonsterStat>`
+### `WhyBother11.CombatExtended_MonsterStat <MonsterStat>`
 
 Can be used only in `Monster context`. This tokenizable string will substitute in the value of context monster stat, as specified
 by `MonsterStat`. Elligible stat types are the same as defined fields [here](https://github.com/WhyBother11/CombatExtended/blob/master/docs/monster-buffs.md#monsterbuffattributesdata),
 minus `DamageData` and `ResistanceData` fields. `MissChance` and `HitMissRate` values will be in range of `[0, 1]`,
 `StunTime` will be in milliseconds.
 
-### `WhyBother11.CombatExtended_MonsterBuffStacks`
-
-Format: `WhyBother11.CombatExtended_MonsterBuffStacks <MonsterBuffId>`
+### `WhyBother11.CombatExtended_MonsterBuffStacks <MonsterBuffId>`
 
 Can be used only in `Monster context`. This tokenizable string will substitute in the stack amount of monster buff specified
 by `MonsterBuffId`, currently applied on context monster. If monster buff is not applied, token will substitute in `0`, if

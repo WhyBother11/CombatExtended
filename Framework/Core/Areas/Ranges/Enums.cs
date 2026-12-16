@@ -4,7 +4,8 @@ public enum RelativeToType
 {
     Cursor,
     Player,
-    Special
+    Monster,
+    Projectile
 }
 
 public enum BuilderType

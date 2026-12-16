@@ -17,7 +17,7 @@ data model described below.
 |---------------|---------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `Id`          | `string`                        | The unique ID of this range builder within the list.                                                                                                       |
 | `Type`        | `string`                        | The type of this range builder. Can be `Add`, in which case tiles that match described parameters below should be added to range, or `Remove`, if removed. |
-| `RelativeTo`  | `string`                        | Relative to what tile should this data be calculated. Can be one of `Cursor`, `Player`, `Special`.                                                         |
+| `RelativeTo`  | `string`                        | Relative to what tile should this data be calculated. Can be one of `Cursor`, `Player`, `Monster` or `Projectile`.                                         |
 | `Rectangles`  | `List<RangeTileData_Rectangle>` | *(Optional)* The list of rectangles that should be used to calculate tiles.                                                                                |
 | `Radius`      | `List<RangeTileData_Circle>`    | *(Optional)* The list of circles that should be used to calculate tiles.                                                                                   |
 | `Lines`       | `List<RangeTileData_Line>`      | *(Optional)* The list of lines that should be used to calculate tiles.                                                                                     |
@@ -68,11 +68,11 @@ data model described below.
 
 ### RangeAnimationTileData
 
-| Field        | Type         | Description                                                                                                  |
-|--------------|--------------|--------------------------------------------------------------------------------------------------------------|
-| `Id`         | `string`     | The unique ID of this range animation tile within the list.                                                  |
-| `RelativeTo` | `string`     | Relative to what tile should this animation tile be calculated. Can be one of `Cursor`, `Player`, `Special`. |
-| `Delta`      | `Coordinate` | *(Optional)* The delta to apply to this animation tile.                                                      |
+| Field        | Type         | Description                                                                                                                  |
+|--------------|--------------|------------------------------------------------------------------------------------------------------------------------------|
+| `Id`         | `string`     | The unique ID of this range animation tile within the list.                                                                  |
+| `RelativeTo` | `string`     | Relative to what tile should this animation tile be calculated. Can be one of `Cursor`, `Player`, `Monster` or `Projectile`. |
+| `Delta`      | `Coordinate` | *(Optional)* The delta to apply to this animation tile.                                                                      |
 
 Example:
 
@@ -136,10 +136,12 @@ If rectangles were first, the result will be just a circle, because no tiles wer
 
 `RelativeTo` describes against which tile range should be calculated.
 
-- If it is `player`, the range is calculated relative to player tile.
-- If it is `cursor`, the range is calculated relative to cursor tile.
-- Ranges containing `special` can be used effectively in certain contexts and represent context dependant tiles. Currently,
-it can be used in `Monster context`, in which case it assumes context monster tile. 
+- If it is `Player`, the range is calculated relative to player tile.
+- If it is `Cursor`, the range is calculated relative to cursor tile.
+- If it is `Monster`, the whole range can be used only in `Monster context`. In this case the range is calculated relative
+to context monster tile.
+- If it is `Projectile`, the whole range can be used only in `Projectile context`. In this case the range is calculated
+relative to the tile under the context projectile.
 
 For example, `RangeTileData` with `RelativeTo` being `cursor` and `RangeTileData` containing rectangle defined with points
 `(-2, -2)` and `(2, 2)` will result in a 3x3 range with center in cursor's current tile.

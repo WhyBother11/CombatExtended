@@ -100,12 +100,13 @@ public static class ArmourClass
         var result = random < armourClass;
         if (result)
         {
-            var debrisOrigin = new Vector2(
-                player.Position.X - Game1.viewport.X, player.Position.Y - Game1.viewport.Y
-            );
-            // TODO: replace MISS with actual i18n string (and test if it even works)
-            // todo: not spawned correctly
-            Game1.player.currentLocation.debris.Add(new Debris("MISS!!!", 1, debrisOrigin, Color.LightGray, 1f, 0.0f));
+            player.temporarilyInvincible = true;
+            player.flashDuringThisTemporaryInvincibility = false;
+            player.temporaryInvincibilityTimer = 0;
+            player.currentTemporaryInvincibilityDuration = 1200;
+            var standingPixel = player.StandingPixel;
+            Game1.player.currentLocation.debris.Add(new Debris(Helper.Translation.Get("string.player.dodged"), 
+                1, new Vector2(standingPixel.X + 8, standingPixel.Y), Color.LightGray, 1f, 0.0f));
         }
         return result;
     }

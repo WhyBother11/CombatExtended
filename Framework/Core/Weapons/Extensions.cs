@@ -48,7 +48,12 @@ public static class Extensions
             var actions = ArgUtility.SplitBySpace(actionPointsStr);
             foreach (var action in actions)
             {
-                Utility.TryWithWarning<ArgumentException>(Log, () => result.Add(ActionPoint.Create(action)));
+                Utility.TryWithWarning<ArgumentException>(Log, () =>
+                {
+                    var actionPoint = ActionPoint.Create(action);
+                    actionPoint.Weapon = weapon;
+                    result.Add(actionPoint);
+                });
             }
         }
         return result;

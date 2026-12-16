@@ -46,7 +46,7 @@ public class AbilityHotbar : GridMenu<AbilityComponent>
         //_farmerAbilities.Sort((a1, a2) => a1.Id.CompareTo(a2.Id));
         var abilities = new List<Ability>();
         abilities.AddRange(AbilityManager.WeaponAbilities.Values.ToList());
-        abilities.AddRange(AbilityManager.FarmerAbilities.Values.ToList());
+        abilities.AddRange(AbilityManager.PlayerAbilities.Values.ToList());
         _abilities = abilities;
         _dirty = true;
     }

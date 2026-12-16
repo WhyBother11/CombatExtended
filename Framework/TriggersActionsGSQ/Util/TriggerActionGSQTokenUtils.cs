@@ -10,7 +10,6 @@ using CombatExtended.Framework.Core.Projectiles;
 using CombatExtended.Framework.Data.Areas;
 using CombatExtended.Framework.TriggersActionsGSQ.Abilities;
 using CombatExtended.Framework.TriggersActionsGSQ.MonsterBuffs;
-using CombatExtended.Framework.TriggersActionsGSQ.Projectiles;
 using CombatExtended.Framework.TriggersActionsGSQ.Tokenizables;
 using CombatExtended.Framework.Util;
 using StardewValley;
@@ -105,8 +104,9 @@ public static class TriggerActionGSQTokenUtils
 
     public static void PackProjectileInfo(this Item item, CustomProjectile projectile)
     {
-        item.modData[ProjectileGameStateQueries.ProjectileIdItemKey] = projectile.Id;
-        item.modData[ProjectileGameStateQueries.ProjectilePiercesItemKey] = projectile.piercesLeft.ToString();
+        item.modData[ModDataKeys.ProjectileIdItemKey] = projectile.Id;
+        item.modData[ModDataKeys.ProjectilePiercesItemKey] = projectile.piercesLeft.ToString();
+        item.modData[ModDataKeys.ProjectileBouncesItemKey] = projectile.bouncesLeft.ToString();
     }
 
     public static void PackDamageInfo(this Item item, bool isCrit, int damage, Dictionary<string, int> damageByType)
@@ -219,15 +219,16 @@ public static class TriggerActionGSQTokenUtils
         return true;
     }
 
-    public static bool TryHandleRange(string rangeId, Monster? monster, Farmer player, out string error,
-        Action<Monster>? monsterHandler = null, Action<Farmer>? playerHandler = null)
+    public static bool TryHandleRange(string rangeId, Monster? monster, CustomProjectile? projectile, Farmer player,
+        out string error, Action<Monster>? monsterHandler = null, Action<Farmer>? playerHandler = null)
     {
         if (!RangeDataAsset.Exists(rangeId))
         {
             error = $"Unknown range ID: '{rangeId}'.";
             return false;
         }
-        RangeUtil.GetAffectedByRange(rangeId, player, monster, out var affectedPlayers, out var affectedMonsters);
+        RangeUtil.GetAffectedByRange(rangeId, player, monster, projectile,
+            out var affectedPlayers, out var affectedMonsters);
         if (monsterHandler is not null)
         {
             foreach (var affectedMonster in affectedMonsters

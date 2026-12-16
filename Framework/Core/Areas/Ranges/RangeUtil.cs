@@ -1,3 +1,4 @@
+using CombatExtended.Framework.Core.Projectiles;
 using CombatExtended.Framework.Data.Areas;
 using StardewValley;
 using StardewValley.Extensions;
@@ -7,23 +8,23 @@ namespace CombatExtended.Framework.Core.Areas.Ranges;
 
 public static class RangeUtil
 {
-    public static void GetAffectedByRange(string rangeId, Farmer player, Monster? monster,
+    public static void GetAffectedByRange(string rangeId, Farmer player, Monster? monster, CustomProjectile? projectile,
         out List<Farmer> affectedFarmers, out List<Monster> affectedMonsters)
     {
         var playerTile = player.Tile;
         var cursorTile = Helper.Input.GetCursorPosition().Tile;
-        var specialTile = monster?.Tile;
+        var monsterTile = monster?.Tile;
+        var projectileTile = projectile?.Tile;
         var parsedTiles = RangeBuilder.BuildRange(rangeId, RangeDataAsset.Data[rangeId]);
-        var tiles = GetTilesFromRelative(parsedTiles, cursorTile, playerTile, specialTile);
+        var tiles = GetTilesFromRelative(parsedTiles, cursorTile, playerTile, monsterTile, projectileTile);
         GetAffectedByRange(player.currentLocation, tiles, out affectedFarmers, out affectedMonsters);
     }
     
     
     public static HashSet<Vector2> GetTilesFromRelative(HashSet<ParsedVector> relativeTiles, Vector2 cursorTile,
-        Vector2 playerTile, Vector2? specialTile = null)
+        Vector2 playerTile, Vector2? monsterTile = null, Vector2? projectileTile = null)
     {
         var tiles = new HashSet<Vector2>();
-        specialTile ??= playerTile;
         foreach (var tile in relativeTiles)
         {
             switch (tile.RelativeTo)
@@ -36,9 +37,23 @@ public static class RangeUtil
                     tiles.Add(
                         new Vector2(tile.Tile.X + playerTile.X, tile.Tile.Y + playerTile.Y)
                     ); break;
-                case RelativeToType.Special:
+                case RelativeToType.Monster:
+                    if (monsterTile is null)
+                    {
+                        Log.Error("One of range builders has 'monster' type but was not used in monster context.");
+                        break;
+                    }
                     tiles.Add(
-                        new Vector2(tile.Tile.X + specialTile.Value.X, tile.Tile.Y + specialTile.Value.Y)
+                        new Vector2(tile.Tile.X + monsterTile.Value.X, tile.Tile.Y + monsterTile.Value.Y)
+                    ); break;
+                case RelativeToType.Projectile:
+                    if (projectileTile is null)
+                    {
+                        Log.Error("One of range builders has 'projectile' type but was not used in projectile context.");
+                        break;
+                    }
+                    tiles.Add(
+                        new Vector2(tile.Tile.X + projectileTile.Value.X, tile.Tile.Y + projectileTile.Value.Y)
                     ); break;
             }
         }

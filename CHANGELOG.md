@@ -16,6 +16,8 @@ and `WhyBother11.CombatExtended_ActionPoints` tokenizable strings.
 - `Description` field to `DamageTypeData`.
 - `Mods/WhyBother11.CombatExtended/Keywords` data asset for keywords and their descriptions, as well as their display with tooltips.
 - `Toggleable` type of `AbilityData`, as well as `WhyBother11.CombatExtended_ABILITY_ENABLED` to check their enabled status.
+- `DoAnimationEverySec`, `TemporaryAnimatedSprites`, `AnimationTemporaryAnimatedSprites` fields to `BuffExtensionData` to
+display TASes like for monster buffs.
 
 ### Changed
 
@@ -31,6 +33,12 @@ Renamed following fields in `AbilityContinousData`: `EffectActionCondition` to `
 to `ActionsOnTrigger`, `DoEffectEverySec` to `DoTriggerEverySec`. As well as renamed triggers `WhyBother11.CombatExtended_AbilityTriggered`
 and `WhyBother11.CombatExtended_AbilityEffectTriggered` to `WhyBother11.CombatExtended_AbilityUsed` and 
 `WhyBother11.CombatExtended_AbilityTriggered` respectively.
+- Renamed `WhyBother11.CombatExtended_AddWeaponAbility` and `WhyBother11.CombatExtended_RemoveWeaponAbility` to `WhyBother11.CombatExtended_AddAbility`
+and `WhyBother11.CombatExtended_RemoveAbility` respectively, made `WeaponId` optional.
+
+### Fixed
+
+- Incorrect placement of dodge debris and made them not spawn multiple time per one dodge.
 
 ## 0.9.0
 

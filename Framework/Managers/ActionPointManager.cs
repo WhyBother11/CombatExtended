@@ -26,9 +26,15 @@ public class ActionPointManager
     public const int BaseTicks = 20;
     
     /// <summary>
-    /// Used to store all active action points.
+    /// Used to store all active and not hidden action points.
     /// </summary>
-    public Dictionary<string, ActionPoint> ActionPoints { get; } = new ();
+    private Dictionary<string, ActionPoint> AllActionPoints { get; } = new ();
+    
+    public Dictionary<string, ActionPoint> ActionPoints => AllActionPoints
+        .Where(kvp => _hidden.Contains(kvp.Key))
+        .ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
+
+    private HashSet<string> _hidden = new();
     
     /// <summary>
     /// Used to store action point amount when it is disabled to restore later.
@@ -44,7 +50,7 @@ public class ActionPointManager
         Helper.Events.GameLoop.UpdateTicked += PerScreenInstance.Value.OnUpdateTicked_HandleActionPointReplenish;
         Helper.Events.Content.LocaleChanged += PerScreenInstance.Value.OnLocaleChanged_UpdateActionPointDisplay;
         Event.OnWeaponEquipped += PerScreenInstance.Value.OnWeaponEquipped_EnableActionPoints;
-        Event.OnWeaponUnequipped += PerScreenInstance.Value.OnWeaponUnequipped_EnableActionPoints;
+        Event.OnWeaponUnequipped += PerScreenInstance.Value.OnWeaponUnequipped_HideActionPoints;
     }
 
     public static void Unregister()
@@ -52,7 +58,7 @@ public class ActionPointManager
         Helper.Events.GameLoop.UpdateTicked -= PerScreenInstance.Value.OnUpdateTicked_HandleActionPointReplenish;
         Helper.Events.Content.LocaleChanged -= PerScreenInstance.Value.OnLocaleChanged_UpdateActionPointDisplay;
         Event.OnWeaponEquipped -= PerScreenInstance.Value.OnWeaponEquipped_EnableActionPoints;
-        Event.OnWeaponUnequipped -= PerScreenInstance.Value.OnWeaponUnequipped_EnableActionPoints;
+        Event.OnWeaponUnequipped -= PerScreenInstance.Value.OnWeaponUnequipped_HideActionPoints;
     }
 
     /// <summary>
@@ -60,10 +66,11 @@ public class ActionPointManager
     /// </summary>
     /// <param name="id">The action point ID.</param>
     /// <param name="amount">The amount to add.</param>
-    public void AddActionPoint(string id, int amount)
+    /// <param name="capped">Whether result action point amount should be capped by its maximum amount.</param>
+    public void AddActionPoint(string id, int amount, bool capped = true)
     {
-        if (!ActionPoints.TryGetValue(id, out var actionPoint)) return;
-        if (amount >= 0) actionPoint.Add(amount);
+        if (!AllActionPoints.TryGetValue(id, out var actionPoint)) return;
+        if (amount >= 0) actionPoint.Add(amount, capped);
         else actionPoint.Spend(Math.Abs(amount));
     }
 
@@ -74,7 +81,7 @@ public class ActionPointManager
     /// <returns>The amount of action points.</returns>
     public int GetActionPointAmount(string id)
     {
-        if (ActionPoints.TryGetValue(id, out var actionPoint))
+        if (AllActionPoints.TryGetValue(id, out var actionPoint))
             return actionPoint.CurrentAmount;
         return 0;
     }
@@ -101,7 +108,9 @@ public class ActionPointManager
         }
         if (overrideAmount >= 0)
             actionPoint.CurrentAmount = overrideAmount;
-        ActionPoints[id] = actionPoint;
+        AllActionPoints[id] = actionPoint;
+        _hidden.Remove(id);
+        ActionPointIcons.Icons().NotifyActionPointsUpdated();
     }
     
     /// <summary>
@@ -110,8 +119,15 @@ public class ActionPointManager
     /// <param name="id">The action point ID.</param>
     public void DisableActionPoint(string id)
     {
-        if (ActionPoints.Remove(id, out var removed)) 
+        if (AllActionPoints.Remove(id, out var removed)) 
             _savedActionPointAmounts[id] = removed.CurrentAmount;
+        _hidden.Remove(id);
+        ActionPointIcons.Icons().NotifyActionPointsUpdated();
+    }
+
+    public void HideActionPoint(string id)
+    {
+        _hidden.Add(id);
     }
     
     /// <summary>
@@ -131,7 +147,7 @@ public class ActionPointManager
     /// <param name="maxAmount">The max amount override.</param>
     public void SetMaxAmount(string id, int maxAmount)
     {
-        if (ActionPoints.TryGetValue(id, out var actionPoint))
+        if (AllActionPoints.TryGetValue(id, out var actionPoint))
             actionPoint.MaxAmount = maxAmount;
         else _maxAmountOverrides[id] = maxAmount;
     }
@@ -143,7 +159,7 @@ public class ActionPointManager
     public void RestoreMaxAmount(string id)
     {
         _maxAmountOverrides.Remove(id);
-        if (ActionPoints.TryGetValue(id, out var actionPoint))
+        if (AllActionPoints.TryGetValue(id, out var actionPoint))
             actionPoint.MaxAmount = ActionPointDataAsset.Data[id].MaxAmount;
     }
 
@@ -154,6 +170,8 @@ public class ActionPointManager
     public void RestoreReplenishTime(string id)
     {
         _replenishTimeTicksOverrides.Remove(id);
+        if (AllActionPoints.TryGetValue(id, out var actionPoint))
+            actionPoint.ReplenishTimeTicks = ActionPointDataAsset.Data[id].ReplenishTime.ToTicks();
     }
 
     /// <summary>
@@ -172,9 +190,9 @@ public class ActionPointManager
     /// </summary>
     /// <param name="sender">Event sender.</param>
     /// <param name="e"><see cref="WeaponUnequippedEventArgs"/>.</param>
-    private void OnWeaponUnequipped_EnableActionPoints(object? sender, WeaponUnequippedEventArgs e)
+    private void OnWeaponUnequipped_HideActionPoints(object? sender, WeaponUnequippedEventArgs e)
     {
-        e.Unequipped.GetActionPoints().ForEach(ap => DisableActionPoint(ap.Id));
+        e.Unequipped.GetActionPoints().ForEach(ap => HideActionPoint(ap.Id));
         ActionPointIcons.Icons().NotifyActionPointsUpdated();
     }
     
@@ -187,25 +205,24 @@ public class ActionPointManager
     {
         if (!e.IsMultipleOf(BaseTicks) || !Context.IsPlayerFree) return;
         
-        foreach (var (_, ap) in ActionPoints)
+        foreach (var (_, ap) in AllActionPoints)
         {
+            var replenishTimeTicks = _replenishTimeTicksOverrides.GetValueOrDefault(ap.Id, ap.ReplenishTimeTicks);
             // should not be replenished
-            if (ap.ReplenishTimeTicks <= 0) continue;
-            if (_replenishTimeTicksOverrides.TryGetValue(ap.Id, out var replenishTimeTicks))
+            if (replenishTimeTicks <= 0) continue;
+            if (ap.ReplenishTicksElapsed >= replenishTimeTicks && 
+                (ap.ReplenishInInventory || 
+                 Utility.TryGetCurrentWeapon(out var weapon) && weapon.ItemId == ap.Weapon?.ItemId))
             {
-                // should not be replenished
-                if (replenishTimeTicks <= 0) continue;
-                if (ap.ReplenishTicksElapsed >= replenishTimeTicks)
-                    ap.Replenish();
-            } else if (ap.ReplenishTicksElapsed >= ap.ReplenishTimeTicks)
                 ap.Replenish();
+            }
             else ap.ReplenishTicksElapsed += BaseTicks;
         }
     }
 
     private void OnLocaleChanged_UpdateActionPointDisplay(object? sender, LocaleChangedEventArgs e)
     {
-        foreach (var (_, ap) in ActionPoints)
+        foreach (var (_, ap) in AllActionPoints)
         {
             var data = ActionPointDataAsset.Data[ap.Id];
             ap.DisplayName = TokenParser.ParseText(data.DisplayName);

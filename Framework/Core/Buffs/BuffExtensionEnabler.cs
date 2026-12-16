@@ -1,7 +1,9 @@
 using System.Runtime.CompilerServices;
+using CombatExtended.Framework.Core.Misc.Animations;
 using CombatExtended.Framework.Core.Weapons;
 using CombatExtended.Framework.Core.Wearables;
 using CombatExtended.Framework.Data;
+using CombatExtended.Framework.Data.Effects;
 using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.Data.Player.Items;
 using CombatExtended.Framework.Util;
@@ -14,7 +16,6 @@ using StardewValley.Buffs;
 using StardewValley.Extensions;
 using StardewValley.GameData.Objects;
 using StardewValley.Menus;
-using StardewValley.Tools;
 using Utility = CombatExtended.Framework.Util.Utility;
 
 namespace CombatExtended.Framework.Core.Buffs;
@@ -172,14 +173,23 @@ public static class BuffExtensionEnabler
         {
             if (data.ExtraAttributes is not null) 
                 buff.AddExtraBuffEffects(data.ExtraAttributes);
-            if (data is { DoTriggerEverySec: > 0, ActionsOnTrigger: not null })
+            if (data is { DoTriggerEverySec: > 0, ActionsOnTrigger: not null } or { DoAnimationEverySec: > 0 })
             {
                 var buffExtension = Extensions.Value.GetValue(buff, _ => new BuffExtension());
-                buffExtension.ActionsOnEffect = data.ActionsOnTrigger ?? new List<string>();
-                buffExtension.DoEffectEveryMillis = data.DoTriggerEverySec.ToMilliseconds();
-                buffExtension.MaxEffectTimesTriggered = data.MaxTriggerAmount != -2
+                buffExtension.ActionsOnTriggered = data.ActionsOnTrigger ?? new List<string>();
+                buffExtension.DoTriggerEveryMillis = data.DoTriggerEverySec.ToMilliseconds();
+                buffExtension.MaxTimesTriggered = data.MaxTriggerAmount != -2
                     ? data.MaxTriggerAmount
                     : int.MaxValue;
+                buffExtension.DoAnimationEveryMillis = data.DoAnimationEverySec.ToMilliseconds();
+                buffExtension.TemporaryAnimatedSprites = data.AnimationTemporaryAnimatedSprites ?? new List<string>();
+            }
+            foreach (var tas in data.TemporaryAnimatedSprites ?? new List<string>())
+            {
+                if (TemporaryAnimatedSpriteDataAsset.Data.TryGetValue(tas, out var tasData))
+                {
+                    AnimationUtils.SpawnTemporaryAnimatedSpriteForCharacter(Game1.player, tasData);
+                } else Log.Error($"Unknown temporary animated sprite: '{tas}'.");
             }
             return;
         }
@@ -279,13 +289,36 @@ public static class BuffExtensionEnabler
         {
             if (Extensions.Value.TryGetValue(__instance, out var buffExtension))
             {
-                buffExtension.MillisElapsed += time.ElapsedGameTime.Milliseconds;
-                if (buffExtension.MillisElapsed < buffExtension.DoEffectEveryMillis) return;
-                buffExtension.MillisElapsed = 0;
-                if (buffExtension.EffectTimesTriggered >= buffExtension.MaxEffectTimesTriggered) return;
-                buffExtension.ActionsOnEffect.ForEach(action =>
-                    Utility.RunAndLogAction(action, $"buff '{__instance.id}'"));
-                buffExtension.EffectTimesTriggered += 1;
+                if (buffExtension.DoTriggerEveryMillis > 0)
+                {
+                    buffExtension.TriggerMillisElapsed += time.ElapsedGameTime.Milliseconds;
+                    if (buffExtension.TriggerMillisElapsed >= buffExtension.DoTriggerEveryMillis)
+                    {
+                        buffExtension.TriggerMillisElapsed = 0;
+                        if (buffExtension.TimesTriggered < buffExtension.MaxTimesTriggered)
+                        {
+                            buffExtension.ActionsOnTriggered.ForEach(action =>
+                                Utility.RunAndLogAction(action, $"buff '{__instance.id}'"));
+                            buffExtension.TimesTriggered += 1;
+                        }
+                        
+                    }
+                }
+                if (buffExtension.DoAnimationEveryMillis > 0)
+                {
+                    buffExtension.AnimationTicksElapsed += time.ElapsedGameTime.Milliseconds;
+                    if (buffExtension.AnimationTicksElapsed >= buffExtension.DoAnimationEveryMillis)
+                    {
+                        foreach (var tas in buffExtension.TemporaryAnimatedSprites)
+                        {
+                            if (TemporaryAnimatedSpriteDataAsset.Data.TryGetValue(tas, out var tasData))
+                            {
+                                AnimationUtils.SpawnTemporaryAnimatedSpriteForCharacter(Game1.player, tasData);
+                            } else Log.Error($"Unknown temporary animated sprite: '{tas}'.");
+                        }
+                        buffExtension.AnimationTicksElapsed = 0;
+                    }
+                }
             }
             return;
         }
@@ -295,15 +328,21 @@ public static class BuffExtensionEnabler
     private class BuffExtension : ExtraBuffAttributes
     {
 
-        public int DoEffectEveryMillis;
+        public int DoTriggerEveryMillis;
         
-        public List<string> ActionsOnEffect = new ();
+        public List<string> ActionsOnTriggered = new ();
 
-        public int EffectTimesTriggered;
+        public int TimesTriggered;
         
-        public int MaxEffectTimesTriggered;
+        public int MaxTimesTriggered;
 
-        public int MillisElapsed;
+        public int TriggerMillisElapsed;
+        
+        public int DoAnimationEveryMillis;
+        
+        public int AnimationTicksElapsed;
+
+        public List<string> TemporaryAnimatedSprites = new ();
     }
     
     private class ExtraBuffAttributes

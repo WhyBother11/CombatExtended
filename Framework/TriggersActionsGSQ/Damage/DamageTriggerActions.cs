@@ -1,6 +1,7 @@
 using CombatExtended.Framework.Core.Damage;
 using static CombatExtended.Framework.TriggersActionsGSQ.Util.TriggerActionGSQTokenUtils;
 using CombatExtended.Framework.Core.Monsters;
+using CombatExtended.Framework.Core.Projectiles;
 using CombatExtended.Framework.Data.Damage;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using CombatExtended.Framework.Util;
@@ -15,16 +16,19 @@ public static class DamageTriggerActions
 {
 
     /// <summary>
-    /// Trigger action to damage monster with provided damage type and minimum and maximum damage.
+    /// Damage monster with provided damage type and minimum and maximum damage.
     /// </summary>
     /// <param name="args">The trigger action args.</param>
     /// <param name="ctx"><see cref="TriggerActionContext"/>.</param>
     /// <param name="monster">The context monster, if any.</param>
+    /// <param name="projectile">The context projectile, if any.</param>
     /// <param name="error">The error if ran unsuccessfully.</param>
     /// <returns>Whether trigger action was ran successfully.</returns>
     [TriggerAction]
     [MonsterContextAware]
-    private static bool DamageMonster(string[] args, TriggerActionContext ctx, Monster? monster, out string error)
+    [ProjectileContextAware]
+    private static bool DamageMonster(string[] args, TriggerActionContext ctx, Monster? monster, 
+        CustomProjectile? projectile, out string error)
     {
         if (!ArgUtility.TryGet(args, 1, out var damageTypeId, out error) ||
             !ArgUtility.TryGetInt(args, 2, out var min, out error))
@@ -42,7 +46,7 @@ public static class DamageTriggerActions
         
         if (ArgUtility.TryGet(args, 4, out var rangeId, out _))
         {
-            return TryHandleRange(rangeId, monster, player, out error,
+            return TryHandleRange(rangeId, monster, projectile, player, out error,
                 monsterHandler: m => m.currentLocation.DamageMonsterDirectly(m, damageAmount, player, damageType));
         }
 
@@ -65,6 +69,13 @@ public static class DamageTriggerActions
         return true;
     }
 
+    /// <summary>
+    /// Add provided amount to the player's health.
+    /// </summary>
+    /// <param name="args">The trigger action args.</param>
+    /// <param name="ctx"><see cref="TriggerActionContext"/>.</param>
+    /// <param name="error">The error if ran unsuccessfully.</param>
+    /// <returns>Whether trigger action was ran successfully.</returns>
     [TriggerAction]
     private static bool AddPlayerHealth(string[] args, TriggerActionContext ctx, out string error)
     {

@@ -5,6 +5,7 @@ using CombatExtended.Framework.Util;
 using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
 using StardewValley.TokenizableStrings;
+using StardewValley.Tools;
 
 namespace CombatExtended.Framework.Core.Misc.ActionPoints;
 
@@ -45,6 +46,8 @@ public class ActionPoint
     /// </summary>
     public float ReplenishTimeSeconds { get; set; }
     
+    public bool ReplenishInInventory { get; set; }
+    
     /// <summary>
     /// The texture used to draw icon for this action point.
     /// </summary>
@@ -61,6 +64,8 @@ public class ActionPoint
     public int ReplenishTicksElapsed { get; set; }
     
     public List<Keyword> Keywords { get; set; }
+    
+    public MeleeWeapon? Weapon { get; set; }
 
     protected ActionPoint(string id, ActionPointData data)
     {
@@ -71,6 +76,7 @@ public class ActionPoint
         CurrentAmount = MaxAmount;
         ReplenishTimeTicks = data.ReplenishTime.ToTicks();
         ReplenishTimeSeconds = data.ReplenishTime;
+        ReplenishInInventory = data.ReplenishInInventory;
         Texture = Helper.GameContent.Load<Texture2D>(data.Texture);
         SpriteIndex = data.SpriteIndex;
         Keywords = KeywordUtils.GetKeywordsById(data.Keywords);
@@ -90,10 +96,12 @@ public class ActionPoint
     /// Add <paramref name="amount"/> number of points directly, capping at <see cref="MaxAmount"/>.
     /// </summary>
     /// <param name="amount">The number of points to add.</param>
-    public virtual void Add(int amount = 1)
+    /// <param name="capped">Whether result amount should be capped by <see cref="MaxAmount"/>.</param>
+    public virtual void Add(int amount = 1, bool capped = true)
     {
         if (CurrentAmount >= MaxAmount) return;
-        CurrentAmount = Math.Min(CurrentAmount + amount, MaxAmount);
+        var result = CurrentAmount + amount;
+        CurrentAmount = capped ? Math.Min(result, MaxAmount) : result;
     }
 
     /// <summary>

@@ -8,3 +8,6 @@ public class MonsterContextAware : Attribute { }
 
 [AttributeUsage(AttributeTargets.Method)]
 public class DamageContextAware : Attribute { }
+
+[AttributeUsage(AttributeTargets.Method)]
+public class ProjectileContextAware : Attribute { }

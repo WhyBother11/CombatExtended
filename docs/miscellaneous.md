@@ -42,26 +42,20 @@ it should be present at least one time. `int` type arguments are prefixed with `
 Used to start a sequence. `Action1`, `Action2`, all the way to `ActionN` (that is, arbitrary `N` amount of trigger actions) 
 describe what trigger actions should be executed sequentially. For more information on sequences refer to the above paragraph.
 
-### `WhyBother11.CombatExtended_CooldownAction`
-
-Format: `WhyBother11.CombatExtended_CooldownAction <Id> <%Time> <Action>`
+### `WhyBother11.CombatExtended_CooldownAction <Id> <%Time> <Action>`
 
 Used to make actions have cooldown without requiring use of abilities. `Id` is unique ID to associate with given action.
 `Time` specifies cooldown time in seconds. `Action` is trigger action that should be run if cooldown is not active. Triggering
 `CooldownAction` while cooldown is active will not execute any `Action`.
 
-### `WhyBother11.CombatExtended_DelayedAction`
-
-Format: `WhyBother11.CombatExtended_DelayedAction <%Delay> <Action>`
+### `WhyBother11.CombatExtended_DelayedAction <%Delay> <Action>`
 
 Used to execute action after some delay. `Sequence aware` trigger action, the following actions will be executed after
 `Action` was executed. `Delay` specifies delay time in seconds. `Action` is trigger action that should be run after `Delay` 
 seconds passed. This action passes its context to `Action` (that is, if used in `Monster context` any `Action` will receive 
 `Monster context` as well).
 
-### `WhyBother11.CombatExtended_DragMonster`
-
-Format: `WhyBother11.CombatExtended_DragMonster <Direction> <%Power> [Distance] [?IgnoreWeight] [RangeId]*`
+### `WhyBother11.CombatExtended_DragMonster <Direction> <%Power> [Distance] [?IgnoreWeight] [RangeId]*`
 
 Can be used only in `Monster` context. `Sequence aware` trigger action. Used to drag a monster in some direction. `Direction` is the direction in which monster
 should be dragged. It can be one of the following:
@@ -76,9 +70,7 @@ monster. Otherwise, `Distance` should have `float` type and specify distance in 
 (defaults to `true`) specifies if monster's weight should be used to adjust `Power` (that is, the provided `Power` is used 
 as a base and is increased or decreased based on monster's weight).
 
-### `WhyBother11.CombatExtended_SetMoving`
-
-Format: `WhyBother11.CombatExtended_SetMoving <?CanMove>`
+### `WhyBother11.CombatExtended_SetMoving <?CanMove>`
 
 Used to toggle whether player can move. If `CanMove` is `true`, set player to be able to move, otherwise prevent it.
 
@@ -89,18 +81,14 @@ only under certain conditions. If argument has `+` after it, then it can be adde
 it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
 Every game state query can be alternatively prefixed with `WB11.CE_` instead of `WhyBother11.CombatExtended_`.
 
-### `WhyBother11.CombatExtended_MINE_LEVEL`
-
-Format: `WhyBother11.CombatExtended_MINE_LEVEL <#Min> [#Max]`
+### `WhyBother11.CombatExtended_MINE_LEVEL <#Min> [#Max]`
 
 Used to check current mine level the current player is on. `Min` and `Max` (defaults to `int` max value) are used to define
 minimum and maximum possible level of current mine level. Can be used in skull cavern, with 121st level being its 1st level.
 Query returns `true` if current mine level is between `Min` and `Max`, `false` otherwise or if player is not in regular 
 mines or skull cavern.
 
-### `WhyBother11.CombatExtended_VOLCANO_DUNGEON_LEVEL`
-
-Format: `WhyBother11.CombatExtended_VOLCANO_DUNGEON_LEVEL <#Min> [#Max]`
+### `WhyBother11.CombatExtended_VOLCANO_DUNGEON_LEVEL <#Min> [#Max]`
 
 Used to check current volcano dungeon level the current player is on. `Min` and `Max` (defaults to `int` max value) are used 
 to define minimum and maximum possible level of current volcano dungeon level. Query returns `true` if current mine level 

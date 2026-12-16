@@ -12,6 +12,15 @@ public class BuffExtensionData
 
     [ContentSerializer(Optional = true)] 
     public ExtraBuffAttributesData? ExtraAttributes;
+    
+    [ContentSerializer(Optional = true)]
+    public float DoAnimationEverySec = 0;
+
+    [ContentSerializer(Optional = true)] 
+    public List<string>? AnimationTemporaryAnimatedSprites;
+
+    [ContentSerializer(Optional = true)] 
+    public List<string>? TemporaryAnimatedSprites;
 
     [ContentSerializer(Optional = true)] 
     public float DoTriggerEverySec = 0;

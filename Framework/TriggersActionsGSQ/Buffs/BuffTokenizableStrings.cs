@@ -7,6 +7,14 @@ namespace CombatExtended.Framework.TriggersActionsGSQ.Buffs;
 [TriggerActionGSQToken_Holder]
 public class BuffTokenizableStrings
 {
+    /// <summary>
+    /// Substitute in the amount of buff stacks for the provided ID.
+    /// </summary>
+    /// <param name="query">The tokenizable string.</param>
+    /// <param name="replacement">The replacement for given tokenizable string.</param>
+    /// <param name="random">The random to use.</param>
+    /// <param name="player">The player for which to parse tokenizable string.</param>
+    /// <returns>Whether tokenizable string was parsed successfully.</returns>
     [TokenizableString]
     private static bool BuffStacks(string[] query, out string replacement, Random random, Farmer player)
     {

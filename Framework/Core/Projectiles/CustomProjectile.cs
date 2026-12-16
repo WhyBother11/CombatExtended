@@ -3,7 +3,6 @@ using CombatExtended.Framework.Data.Damage;
 using CombatExtended.Framework.Data.Effects;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using CombatExtended.Framework.Util;
-using HarmonyLib;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI.Events;
@@ -15,7 +14,6 @@ using StardewValley.Triggers;
 
 namespace CombatExtended.Framework.Core.Projectiles;
 
-[HarmonyPatch]
 [Registrable]
 public class CustomProjectile : Projectile
 {
@@ -29,6 +27,8 @@ public class CustomProjectile : Projectile
     public Farmer Owner { get; private set; }
     
     public float Angle { get; private set; }
+
+    public Vector2 Tile => new ((int)(position.X / 64), (int)(position.Y / 64));
     
     private readonly List<Action<GameLocation, Farmer>> _destroyListeners = new ();
 
@@ -39,6 +39,10 @@ public class CustomProjectile : Projectile
     private bool _shouldDestroy;
 
     private readonly bool _destroyOnWallContact;
+
+    private int _triggerTimeElapsed;
+
+    private int _doTriggerEveryMillis;
 
     public CustomProjectile(
         string id,
@@ -86,6 +90,7 @@ public class CustomProjectile : Projectile
         if (onDestroy is not null) 
             _destroyListeners.Add(onDestroy);
         _destroyOnWallContact = destroyOnWallContact;
+        _doTriggerEveryMillis = data.DoTriggerEverySec.ToMilliseconds();
     }
     
     public override void updatePosition(GameTime time)
@@ -97,7 +102,32 @@ public class CustomProjectile : Projectile
         if (_destroyOnWallContact && _location.getTileIndexAt((int)(position.X / 64), (int)(position.Y / 64), "Buildings") != -1)
             _shouldDestroy = true;
     }
-    
+
+    public override bool update(GameTime time, GameLocation location)
+    {
+        var result = base.update(time, location);
+        if (Game1.player.UniqueMultiplayerID != Owner.UniqueMultiplayerID) return result;
+        if (_shouldDestroy || result)
+        {
+            result = true;
+            _destroyListeners.ForEach(action => action.Invoke(_location, Owner));
+        }
+        else
+        {
+            _triggerTimeElapsed += time.ElapsedGameTime.Milliseconds;
+            if (_triggerTimeElapsed >= _doTriggerEveryMillis)
+            {
+                _triggerTimeElapsed = 0;
+                var item = ItemRegistry.Create("(O)168");
+                item.PackProjectileInfo(this);
+                var triggerArgs = new object[] { this };
+                TriggerActionManager.Raise(Triggers.ProjectileTriggered, triggerArgs, player: Owner,
+                    location: _location, targetItem: item);
+            }
+        }
+        return result;
+    }
+
     public override void behaviorOnCollisionWithMonster(NPC n, GameLocation location)
     {
         var farmer = this.GetLocalFarmer(location);
@@ -112,7 +142,7 @@ public class CustomProjectile : Projectile
         item.PackMonsterInfo(monster);
         TriggerActionManager.Raise(
             Triggers.ProjectileHitMonster,
-            new object[] { monster },
+            new object[] { monster, this },
             location: _location,
             player: Owner,
             targetItem: item
@@ -195,19 +225,5 @@ public class CustomProjectile : Projectile
             .OfType<CustomProjectile>()
             .Where(projectile => projectile.Data.DestroyOnWarp);
         e.OldLocation.projectiles.RemoveWhere(projectiles.Contains);
-    }
-
-    [HarmonyPatch(typeof(Projectile), nameof(update))]
-    [HarmonyPostfix]
-    private static void Projectile_update_Postfix(Projectile __instance, ref bool __result)
-    {
-        if (__instance is not CustomProjectile customProjectile) return;
-        if (customProjectile._shouldDestroy) 
-            __result = true;
-        if (__result)
-        {
-            customProjectile._destroyListeners.ForEach(action => 
-                action.Invoke(customProjectile._location, customProjectile.Owner));
-        }
     }
 }

@@ -108,17 +108,13 @@ only under certain conditions. If argument has `+` after it, then it can be adde
 it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
 Every game state query can be alternatively prefixed with `WB11.CE_` instead of `WhyBother11.CombatExtended_`.
 
-### `WhyBother11.CombatExtended_HAS_EQUIPPED`
-
-Format: `WhyBother11.CombatExtended_HAS_EQUIPPED <ItemId>+`
+### `WhyBother11.CombatExtended_HAS_EQUIPPED <ItemId>+`
 
 Used to check if player has currently equipped items. Those items include equipped tools, hats, shirts, boots and rings.
 `ItemId` corresponds to multiple possible *qualified* item IDs to check against. Query returns `true` if player has any
 equipped item with qualified ID equal to one of `ItemId`, `false` otherwise.
 
-### `WhyBother11.CombatExtended_HAS_EFFECT_OF_RING`
-
-Format: `WhyBother11.CombatExtended_HAS_EFFECT_OF_RING <RingId>+`
+### `WhyBother11.CombatExtended_HAS_EFFECT_OF_RING <RingId>+`
 
 Used to check if one of player's equipped rings has effect of given ring. `RindId` corresponds to multiple possible
 *unqualified* ring IDs to check against. Query returns `true` if any of equipped rings has effect of one of `RingId`, `false`

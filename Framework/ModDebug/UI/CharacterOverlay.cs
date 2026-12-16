@@ -1,6 +1,5 @@
 using CombatExtended.Framework.Core.Monsters;
 using CombatExtended.Framework.Util;
-using Microsoft.Xna.Framework;
 using StardewModdingAPI.Events;
 using StardewValley;
 using StardewValley.Monsters;
@@ -8,12 +7,14 @@ using StardewValley.Monsters;
 namespace CombatExtended.Framework.ModDebug.UI;
 
 [Registrable]
-public static class MonsterOverlay
+public static class CharacterOverlay
 {
     
-    public static bool SpriteOverlay { get; set; }
+    public static bool PlayerSpriteOverlay { get; set; }
     
-    public static bool BoundingBoxOverlay { get; set; }
+    public static bool MonsterSpriteOverlay { get; set; }
+    
+    public static bool MonsterBoundingBoxOverlay { get; set; }
     
     public static void Register()
     {
@@ -22,16 +23,22 @@ public static class MonsterOverlay
 
     private static void OnRenderedWorld_DrawMonsterOverlay(object? sender, RenderedWorldEventArgs e)
     {
+        if (PlayerSpriteOverlay)
+        {
+            var player = Game1.player;
+            var pos = Game1.GlobalToLocal(player.Position);
+            var rect = new Rectangle((int)pos.X, (int)pos.Y, player.Sprite.SpriteWidth * 4, player.Sprite.SpriteHeight * 4);
+            e.SpriteBatch.Draw(Game1.staminaRect, rect, Color.Red * 0.5f);
+        }
         foreach (var monster in Game1.player.currentLocation.characters.OfType<Monster>())
         {
-            if (SpriteOverlay)
+            if (MonsterSpriteOverlay)
             {
                 var pos = Game1.GlobalToLocal(monster.GetTopLeftCorner());
                 var rect = new Rectangle((int)pos.X, (int)pos.Y, monster.Sprite.SpriteWidth * 4, monster.Sprite.SpriteHeight * 4);
                 e.SpriteBatch.Draw(Game1.staminaRect, rect, Color.Red * 0.5f);
             }
-
-            if (BoundingBoxOverlay)
+            if (MonsterBoundingBoxOverlay)
             {
                 var bb = monster.GetBoundingBox();
                 var (localX, localY) = Game1.GlobalToLocal(new Vector2(bb.X, bb.Y));

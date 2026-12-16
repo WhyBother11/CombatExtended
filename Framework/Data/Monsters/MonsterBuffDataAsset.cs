@@ -13,6 +13,12 @@ public class MonsterBuffData : KeywordDisplayableDataModel
     public bool IsDebuff;
     #nullable restore
 
+    [ContentSerializer(Optional = true)]
+    public string? GlowColor;
+    
+    [ContentSerializer(Optional = true)]
+    public string? OverlayColor;
+
     [ContentSerializer(Optional = true)] 
     public float DoTriggerEverySec = 0;
 

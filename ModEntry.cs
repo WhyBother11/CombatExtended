@@ -1,4 +1,5 @@
 using System.Reflection;
+using CombatExtended.Framework.Core.Projectiles;
 using CombatExtended.Framework.Managers;
 using CombatExtended.Framework.Managers.EffectAreas;
 using CombatExtended.Framework.Managers.MonsterBuffs;
@@ -34,6 +35,8 @@ public class ModEntry : Mod
     
     public ModLog Log { get; private set; }
     
+    public Harmony Harmony { get; private set; }
+    
     public IMonsterBuffManager MonsterBuffManager { get; private set; }
     
     public MonsterStatusManager MonsterStatusManager { get; private set; }
@@ -50,6 +53,7 @@ public class ModEntry : Mod
         Config = helper.ReadConfig<ModConfig>();
         Log = new ModLog(Monitor);
         Harmony harmony = new(ModManifest.UniqueID);
+        Harmony = harmony;
         harmony.PatchAll();
         
         var annotatedMethods = Assembly.GetExecutingAssembly().GetTypes()
@@ -148,6 +152,8 @@ public class ModEntry : Mod
                         args.Add("sequenceOrchestrator");
                     if (parameterInfo.ParameterType == typeof(Monster))
                         args.Add("monster");
+                    if (parameterInfo.ParameterType == typeof(CustomProjectile))
+                        args.Add("projectile");
                 }
                 ContextAwareTriggerActionArgumentsOrders[actionName] = args;
             }
@@ -179,6 +185,10 @@ public class ModEntry : Mod
                         var monster = ctx.TriggerArgs?.FirstOrDefault(obj => obj is Monster);
                         arguments.Add(monster);
                         break;
+                    case "projectile":
+                        var projectile = ctx.TriggerArgs?.FirstOrDefault(obj => obj is CustomProjectile);
+                        arguments.Add(projectile);
+                        break;
                 }
             });
             var argArray = arguments.ToArray();
@@ -190,7 +200,8 @@ public class ModEntry : Mod
 
     private static void RegisterTokenizableString(MethodInfo method)
     {
-        if (!method.IsDefined(typeof(MonsterContextAware)) && !method.IsDefined(typeof(DamageContextAware)))
+        if (!method.IsDefined(typeof(MonsterContextAware)) && !method.IsDefined(typeof(DamageContextAware)) &&
+            !method.IsDefined(typeof(ProjectileContextAware)))
         {
             TokenParser.RegisterParser(method.Name.PrependId(), method.CreateDelegate<TokenParserDelegate>());
             TokenParser.RegisterParser(method.Name.Prepend("WB11.CE_"), method.CreateDelegate<TokenParserDelegate>());
@@ -214,6 +225,8 @@ public class ModEntry : Mod
                         args.Add("monster");
                     if (parameterInfo.ParameterType == typeof(DamageWrapper)) 
                         args.Add("damage");
+                    if (parameterInfo.ParameterType == typeof(CustomProjectile))
+                        args.Add("projectile");
                 }
                 ContextAwareTokenizableStringArgumentsOrders[method.Name.PrependId()] = args;
                 ContextAwareTokenizableStringArgumentsOrders[method.Name.Prepend("WB11.CE_")] = args;
@@ -246,6 +259,10 @@ public class ModEntry : Mod
                     case "damage":
                         var damageWrapper = tokenContext?.TriggerArgs?.FirstOrDefault(obj => obj is DamageWrapper);
                         arguments.Add(damageWrapper);
+                        break;
+                    case "projectile":
+                        var projectile = tokenContext?.TriggerArgs?.FirstOrDefault(obj => obj is CustomProjectile);
+                        arguments.Add(projectile);
                         break;
                 }
             });

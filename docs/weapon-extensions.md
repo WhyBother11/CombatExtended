@@ -135,9 +135,7 @@ Required arguments are surrounded with `<>`, while optional with `[]`. If option
 only under certain conditions. If argument has `+` after it, then it can be added multiple times, and if argument is required,
 it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
 
-### `WhyBother11.CombatExtended_SetWeaponState`
-
-Format: `WhyBother11.CombatExtended_SetWeaponState <WeaponId> <StateId>`
+### `WhyBother11.CombatExtended_SetWeaponState <WeaponId> <StateId>`
 
 Used to change current weapon state. `WeaponId` corresponds to *unqualified* ID of weapon whose state should be changed. 
 If `StateId` is `_default`, the weapon is reverted to default state, as defined in `Data/Weapons`. Otherwise, if `StateId` 
@@ -151,24 +149,18 @@ only under certain conditions. If argument has `+` after it, then it can be adde
 it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
 Every game state query can be alternatively prefixed with `WB11.CE_` instead of `WhyBother11.CombatExtended_`.
 
-### `WhyBother11.CombatExtended_CURRENT_WEAPON`
-
-Format: `WhyBother11.CombatExtended_CURRENT_WEAPON <WeaponId>+`
+### `WhyBother11.CombatExtended_CURRENT_WEAPON <WeaponId>+`
 
 Used to check player's current weapon. `WeaponId` corresponds to multiple possible *unqualified* weapon IDs to check against. 
 Query returns `true` if any `WeaponId` is equal to ID of currently held weapon, `false` otherwise.
 
-### `WhyBother11.CombatExtended_CURRENT_WEAPON_TYPE`
-
-Format: `WhyBother11.CombatExtended_CURRENT_WEAPON_TYPE <WeaponType>+`
+### `WhyBother11.CombatExtended_CURRENT_WEAPON_TYPE <WeaponType>+`
 
 Used to check player's current weapon type. `WeaponType` corresponds to multiple possible weapon types to check against.
 `WeaponType` can be one of `sword`, `dagger` and `club`, each corresponding to the respective weapon type. Query returns 
 `true` if any `WeaponType` is equal to type of currently held weapon, `false` otherwise.
 
-### `WhyBother11.CombatExtended_WEAPON_STATE`
-
-Format: `WhyBother11.CombatExtended_WEAPON_STATE <WeaponId> <StateId>`
+### `WhyBother11.CombatExtended_WEAPON_STATE <WeaponId> <StateId>`
 
 Used to check weapon's current state. `WeaponId` corresponds to a weapon whose state should be checked. `StateId` is ID of
 state to check, including `_default` to check that weapon has no active state. Query returns `true` if given weapon has 

@@ -9,8 +9,6 @@ multiple weapons, but the stability of doing so is not guaranteed.
 
 ## AbilityData
 
-The following table describes shared fields for ability with `Default` type and any other types.
-
 | Field                        | Type                    | Description                                                                                                                                                                                               |
 |------------------------------|-------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `Type`                       | `string`                | The type of this ability. Can be `Default`, `Continuous`, `Throw` or `Toggleable`.                                                                                                                        |
@@ -120,47 +118,36 @@ Required arguments are surrounded with `<>`, while optional with `[]`. If option
 only under certain conditions. If argument has `+` after it, then it can be added multiple times, and if argument is required,
 it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
 
-### `WhyBother11.CombatExtended_AddWeaponAbility`
+### `WhyBother11.CombatExtended_AddAbility <AbilityId> [WeaponId]`
 
-Format: `WhyBother11.CombatExtended_AddWeaponAbility <AbilityId> <WeaponId>`
-
-Used to manually add ability tied to a weapon. `AbilityId` corresponds to ability that should be added. `WeaponId` corresponds
-to weapon to which this ability should be tied. Added ability will behave as if it was added in 
+Used to manually add ability. `AbilityId` corresponds to ability that should be added. If `WeaponId` is omitted, the ability
+will be considered as player ability and remain until the end of the day. If `WeaponId` is present, it corresponds to weapon
+to which this ability should be tied. Added ability will behave as if it was added in 
 [weapon extension data](https://github.com/WhyBother11/CombatExtended/blob/master/docs/weapon-extensions.md#weaponextensiondata).
 
-### `WhyBother11.CombatExtended_RemoveWeaponAbility`
+### `WhyBother11.CombatExtended_RemoveWeaponAbility <AbilityId> [WeaponId]`
 
-Format: `WhyBother11.CombatExtended_RemoveWeaponAbility <AbilityId> <WeaponId>`
+Used to manually remove ability. `AbilityId` corresponds to ability that should be removed. If `WeaponId` is omitted, the
+ability will be removed from player abilities. If `WeaponId` is present, it corresponds to weapon from which this ability
+should be removed. Stability of removing ability defined in [weapon extension data](https://github.com/WhyBother11/CombatExtended/blob/master/docs/weapon-extensions.md#weaponextensiondata)
+is not guaranteed.
 
-Used to manually remove ability tied to a weapon. Stability of removing ability defined in
-[weapon extension data](https://github.com/WhyBother11/CombatExtended/blob/master/docs/weapon-extensions.md#weaponextensiondata)
-is not guaranteed. `AbilityId` corresponds to ability that should be removed. `WeaponId` corresponds to weapon from 
-which this ability will be removed.
-
-### `WhyBother11.CombatExtended_SetAbilityCooldown`
-
-Format: `WhyBother11.CombatExtended_SetAbilityCooldown <AbilityId> <%Cooldown>`
+### `WhyBother11.CombatExtended_SetAbilityCooldown <AbilityId> <%Cooldown>`
 
 Used to override cooldown of ability. `AbilityId` corresponds to ability whose cooldown should be overriden. `Cooldown` is
 overriding amount of seconds for cooldown. Cooldown cannot be negative.
 
-### `WhyBother11.CombatExtended_RestoreAbilityCooldown`
-
-Format: `WhyBother11.CombatExtended_RestoreAbilityCooldown <AbilityId>`
+### `WhyBother11.CombatExtended_RestoreAbilityCooldown <AbilityId>`
 
 Used to restore cooldown of ability back to the defined `Cooldown` in ability data. `AbilityId` corresponds to ability 
 whose cooldown should be restored.
 
-### `WhyBother11.CombatExtended_SetAbilityDuration`
-
-Format: `WhyBother11.CombatExtended_SetAbilityDuration <AbilityId> <%Duration>`
+### `WhyBother11.CombatExtended_SetAbilityDuration <AbilityId> <%Duration>`
 
 Used to override duration of `Continuous` ability. `AbilityId` corresponds to ability whose duration should be overriden. 
 `Duration` is overriding amount of seconds for duration. Duration cannot be negative.
 
-### `WhyBother11.CombatExtended_RestoreAbilityDuration`
-
-Format: `WhyBother11.CombatExtended_RestoreAbilityDuration <AbilityId>`
+### `WhyBother11.CombatExtended_RestoreAbilityDuration <AbilityId>`
 
 Used to restore duration of `Continuous` ability back to the defined `Duration` in ability data. `AbilityId` corresponds 
 to ability whose duration should be restored.
@@ -172,33 +159,25 @@ only under certain conditions. If argument has `+` after it, then it can be adde
 it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
 Every game state query can be alternatively prefixed with `WB11.CE_` instead of `WhyBother11.CombatExtended_`.
 
-### `WhyBother11.CombatExtended_ABILITY_ID`
-
-Format: `WhyBother11.CombatExtended_ABILITY_ID <AbilityId>+`
+### `WhyBother11.CombatExtended_ABILITY_ID <AbilityId>+`
 
 Can be used only in `Ability context`. Used to check ID of the context ability. `AbilityId` corresponds to multiple possible 
 ability IDs to check against. Query returns `true` if any `AbilityId` is equal to ID of context ability, `false` otherwise.
 
-### `WhyBother11.CombatExtended_ABILITY_CONTEXT_TAG`
-
-Format: `WhyBother11.CombatExtended_ABILITY_CONTEXT_TAG <ContextTag>+`
+### `WhyBother11.CombatExtended_ABILITY_CONTEXT_TAG <ContextTag>+`
 
 Can be used only in `Ability context`. Used to check context tags of the context ability. `ContextTag` corresponds to 
 multiple possible context tags to check against. Query returns `true` if any `ContextTag` is equal to one of context tag 
 of context ability, `false` otherwise.
 
-### `WhyBother11.CombatExtended_ABILITY_ACTIVE`
-
-Format: `WhyBother11.CombatExtended_ABILITY_ACTIVE <AbilityId>+`
+### `WhyBother11.CombatExtended_ABILITY_ACTIVE <AbilityId>+`
 
 Used to check currently active `Continuous` abilities. `AbilityId` corresponds to multiple possible ability IDs to check 
 against. Ability is checked across all abilities, which includes current weapon ability, previous weapons' abilities if 
 they are not tied to them, and player abilities. Query returns `true` if any continuous ability with ID equal to `AbilityId`
 is currently active, `false` otherwise.
 
-### `WhyBother11.CombatExtended_ABILITY_ENABLED`
-
-Format: `WhyBother11.CombatExtended_ABILITY_ENABLED <AbilityId>+`
+### `WhyBother11.CombatExtended_ABILITY_ENABLED <AbilityId>+`
 
 Used to check enabled status of `Toggleable` abilities. `AbilityId` corresponds to multiple possible ability IDs to check
 against. Ability is checked across all abilities, which includes current weapon ability, previous weapons' abilities if

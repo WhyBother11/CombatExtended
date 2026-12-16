@@ -116,11 +116,8 @@ public static class MonsterStats
         var result = Game1.random.NextDouble() < hitMissRate;
         if (result)
         {
-            var debrisOrigin = new Vector2(
-                player.Position.X - Game1.viewport.X, player.Position.Y - Game1.viewport.Y
-            );
-            // TODO: replace MISS with actual i18n string (and test if it even works)
-            Game1.player.currentLocation.debris.Add(new Debris("MISS!!!", 1, debrisOrigin, Color.LightGray, 1f, 0.0f));
+            Game1.player.currentLocation.debris.Add(new Debris(Helper.Translation.Get("string.player.dodged"), 
+                1, player.Position, Color.LightGray, 1f, 0.0f));
         }
         return result;
     }

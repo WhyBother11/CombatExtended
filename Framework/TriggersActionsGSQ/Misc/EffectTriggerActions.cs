@@ -1,8 +1,8 @@
 using CombatExtended.Framework.Core.Areas.Ranges;
 using CombatExtended.Framework.Core.Misc.Animations;
+using CombatExtended.Framework.Core.Projectiles;
 using CombatExtended.Framework.Data.Areas;
 using CombatExtended.Framework.Data.Effects;
-using CombatExtended.Framework.Data.Player;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using CombatExtended.Framework.Util;
 using StardewValley;
@@ -18,7 +18,9 @@ public static class EffectTriggerActions
 
     [TriggerAction]
     [MonsterContextAware]
-    private static bool LightningStrike(string[] args, TriggerActionContext ctx, Monster? monster, out string error)
+    [ProjectileContextAware]
+    private static bool LightningStrike(string[] args, TriggerActionContext ctx, Monster? monster, 
+        CustomProjectile? projectile, out string error)
     {
         if (ArgUtility.TryGet(args, 1, out var rangeId, out error))
         {
@@ -32,7 +34,7 @@ public static class EffectTriggerActions
                 playerHandler = DrawLightningBoltForCharacter;
             if (entity is "all" or "monster")
                 monsterHandler = DrawLightningBoltForCharacter;
-            return TryHandleRange(rangeId, null, player, out error, monsterHandler, playerHandler);
+            return TryHandleRange(rangeId, monster, projectile, player, out error, monsterHandler, playerHandler);
         }
         if (!RequireContext(monster, out error)) return false;
         SUtility.drawLightningBolt(new Vector2(monster.Position.X, monster.Position.Y - monster.Sprite.SpriteHeight / 2f), 
@@ -50,7 +52,9 @@ public static class EffectTriggerActions
 
     [TriggerAction]
     [MonsterContextAware]
-    private static bool StartAnimatedSprite(string[] args, TriggerActionContext ctx, Monster? monster, out string error)
+    [ProjectileContextAware]
+    private static bool StartAnimatedSprite(string[] args, TriggerActionContext ctx, Monster? monster, 
+        CustomProjectile? projectile, out string error)
     {
         if (!ArgUtility.TryGet(args, 1, out var spriteId, out error))
             return false;
@@ -72,7 +76,7 @@ public static class EffectTriggerActions
             var playerTile = Game1.player.Tile;
             var cursorTile = Helper.Input.GetCursorPosition().Tile;
             var tiles = RangeUtil.GetTilesFromRelative(
-                RangeBuilder.BuildRange(rangeId, rangeData), cursorTile, playerTile, monster?.Tile);
+                RangeBuilder.BuildRange(rangeId, rangeData), cursorTile, playerTile, monster?.Tile, projectile?.Tile);
             if (spawnArea is "tiles")
                 positions.AddRange(tiles.Select(t => (t * 64f, (Character?)null)));
             else

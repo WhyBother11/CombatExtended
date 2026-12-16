@@ -253,7 +253,6 @@ public static class DamageFormulaPatch
                 new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(DamageFormulaPatch), nameof(CleanUp))),
                 new CodeInstruction(OpCodes.Stloc_S, 9)
             );
-            matcher.FileIL();
             return matcher.InstructionEnumeration();
         } catch(Exception e)
         {

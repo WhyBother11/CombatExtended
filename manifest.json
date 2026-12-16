@@ -5,5 +5,5 @@
     "UniqueId": "WhyBother11.CombatExtended",
     "Description": "Extends Stardew Valley combat with new mechanics.",
     "EntryDll": "CombatExtended.dll",
-    "MinimumApiVersion": "4.5.2"
+    "MinimumApiVersion": "4.3.0"
 }

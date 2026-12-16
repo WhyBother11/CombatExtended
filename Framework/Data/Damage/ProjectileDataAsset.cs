@@ -3,7 +3,6 @@ using Microsoft.Xna.Framework.Content;
 
 namespace CombatExtended.Framework.Data.Damage;
 
-// todo: doEffect on projectiles
 #pragma warning disable CS8618
 public class ProjectileData
 {
@@ -52,6 +51,9 @@ public class ProjectileData
 
     [ContentSerializer(Optional = true)] 
     public bool DestroyOnWarp = false;
+
+    [ContentSerializer(Optional = true)]
+    public float DoTriggerEverySec = 0;
 }
 
 [DataAsset("Projectiles")]

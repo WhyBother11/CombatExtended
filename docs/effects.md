@@ -68,9 +68,7 @@ Required arguments are surrounded with `<>`, while optional with `[]`. If option
 only under certain conditions. If argument has `+` after it, then it can be added multiple times, and if argument is required,
 it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
 
-### `WhyBother11.CombatExtended_LightningStrike`
-
-Format: `WhyBother11.CombatExtended_LightningStrike [RangeId]* [Target]*`
+### `WhyBother11.CombatExtended_LightningStrike [RangeId]* [Target]*`
 
 Used to draw a lightning bolt. `RangeId` corresponds to [range](https://github.com/WhyBother11/CombatExtended/blob/master/docs/ranges.md)
 which contains characters on top of which lightning strike should be drawn. `Target` specifies type of those characters:

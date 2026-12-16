@@ -20,6 +20,7 @@ public static class Triggers
     public static readonly string MonsterBuffTriggered = "MonsterBuffTriggered".PrependId();
     
     public static readonly string ProjectileHitMonster = "ProjectileHitMonster".PrependId();
+    public static readonly string ProjectileTriggered = "ProjectileTriggered".PrependId();
     
     public static readonly string MonsterDied = "MonsterDied".PrependId();
     

@@ -38,7 +38,7 @@ public class AbilityManager
     /// </summary>
     public readonly Dictionary<string, Dictionary<string, Ability>> PreviousWeaponAbilities = new();
     
-    public Dictionary<string, Ability> FarmerAbilities = new();
+    public Dictionary<string, Ability> PlayerAbilities = new();
     
     /// <summary>
     /// Current weapon, if any.
@@ -78,14 +78,9 @@ public class AbilityManager
             WeaponAbilities[ability.Id] = ability;
         else if (PreviousWeaponAbilities.TryGetValue(weaponId, out var prevAbilities))
             prevAbilities[ability.Id] = ability;
+        SetAbilityOverrideFields(ability);
         AbilityHotbar.Hotbar().NotifyAbilitiesUpdated();
-        if (_cooldownTicksOverrides.TryGetValue(abilityId, out var cooldownTicks))
-            ability.CooldownTicks = cooldownTicks;
-        if (ability is ContinuousAbility continuousAbility)
-        {
-            if (_durationTicksOverrides.TryGetValue(continuousAbility.Id, out var durationTicks))
-                continuousAbility.DurationTicks = durationTicks;
-        }
+        
     }
 
     /// <summary>
@@ -99,6 +94,28 @@ public class AbilityManager
             WeaponAbilities.Remove(abilityId);
         else if (PreviousWeaponAbilities.TryGetValue(weaponId, out var prevAbilities))
             prevAbilities.Remove(abilityId);
+        AbilityHotbar.Hotbar().NotifyAbilitiesUpdated();
+    }
+
+    /// <summary>
+    /// Add ability with given <paramref name="abilityId"/> to <see cref="PlayerAbilities"/>.
+    /// </summary>
+    /// <param name="abilityId">The ID of ability to add.</param>
+    public void AddPlayerAbility(string abilityId)
+    {
+        var ability = Ability.Create(abilityId);
+        PlayerAbilities[abilityId] = ability;
+        SetAbilityOverrideFields(ability);
+        AbilityHotbar.Hotbar().NotifyAbilitiesUpdated();
+    }
+
+    /// <summary>
+    /// Remove ability with given <paramref name="abilityId"/> from <see cref="PlayerAbilities"/>.
+    /// </summary>
+    /// <param name="abilityId">The ID of ability to remove.</param>
+    public void RemovePlayerAbility(string abilityId)
+    {
+        PlayerAbilities.Remove(abilityId);
         AbilityHotbar.Hotbar().NotifyAbilitiesUpdated();
     }
     
@@ -184,7 +201,7 @@ public class AbilityManager
             if (PreviousWeaponAbilities[weaponId].TryGetValue(abilityId, out ability))
                 if (predicate(ability)) return true;
         }
-        if (FarmerAbilities.TryGetValue(abilityId, out var playerAbility))
+        if (PlayerAbilities.TryGetValue(abilityId, out var playerAbility))
             if (predicate(playerAbility)) return true;
         return false;
     }
@@ -202,9 +219,20 @@ public class AbilityManager
                 action(ability);
             }
         }
-        foreach (var (_, ability) in FarmerAbilities)
+        foreach (var (_, ability) in PlayerAbilities)
         {
             action(ability);
+        }
+    }
+
+    private void SetAbilityOverrideFields(Ability ability)
+    {
+        if (_cooldownTicksOverrides.TryGetValue(ability.Id, out var cooldownTicks))
+            ability.CooldownTicks = cooldownTicks;
+        if (ability is ContinuousAbility continuousAbility)
+        {
+            if (_durationTicksOverrides.TryGetValue(continuousAbility.Id, out var durationTicks))
+                continuousAbility.DurationTicks = durationTicks;
         }
     }
 
@@ -217,7 +245,7 @@ public class AbilityManager
             if (prevWeaponAbilities.TryGetValue(abilityId, out var prevWeaponAbility))
                 prevWeaponAbility.CooldownTicks = cooldownTicks;
         }
-        if (FarmerAbilities.TryGetValue(abilityId, out var farmerAbility))
+        if (PlayerAbilities.TryGetValue(abilityId, out var farmerAbility))
             farmerAbility.CooldownTicks = cooldownTicks;
     }
     
@@ -232,7 +260,7 @@ public class AbilityManager
                 prevWeaponAbility is ContinuousAbility prevWeaponContinuousAbility)
                 prevWeaponContinuousAbility.DurationTicks = durationTicks;
         }
-        if (FarmerAbilities.TryGetValue(abilityId, out var farmerAbility) &&
+        if (PlayerAbilities.TryGetValue(abilityId, out var farmerAbility) &&
             farmerAbility is ContinuousAbility farmerContinuousAbility)
             farmerContinuousAbility.DurationTicks = durationTicks;
     }

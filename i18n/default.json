@@ -12,6 +12,7 @@
     "config.option.show-mi-menu-key.tooltip": "Button(s) to show menu with detailed information on monster stats, damage resistances and tags.",
     // strings //
     "string.buff.armor-class.description": "+{0} Armor Class",
+    "string.player.dodged": "Dodged!",
     /// monster info menu ///
     "string.mi-menu.stats.attack": "Attack: {0}",
     "string.mi-menu.stats.resilience": "Defense: {0}",

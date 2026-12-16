@@ -9,6 +9,7 @@ global using Event = CombatExtended.Framework.Events.Events;
 using CombatExtended.Framework.Managers;
 using CombatExtended.Framework.Managers.EffectAreas;
 using CombatExtended.Framework.Managers.MonsterBuffs;
+using HarmonyLib;
 using StardewModdingAPI;
 
 namespace CombatExtended;
@@ -22,6 +23,8 @@ public static class ModBindings
     public static ModLog Log => ModEntry.Instance.Log;
     
     public static ModConfig Config => ModEntry.Instance.Config;
+    
+    public static Harmony Harmony => ModEntry.Instance.Harmony;
     
     public static IMonsterBuffManager MonsterBuffManager => ModEntry.Instance.MonsterBuffManager;
     

@@ -57,8 +57,8 @@ This is a dictionary with key being modifier ID and value being data model descr
 |--------------|----------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `Id`         | `string` | The unique ID of this entry within the list.                                                                                                                                                                                                                                                                                                                                                                  |
 | `Stage`      | `string` | The damage calculation stage at which damage modifier should be applied. Supported values and changes to damage calculation are described below in the `Damage calculation` section                                                                                                                                                                                                                           |
-| `MinValue`   | `float`  | The minimum value that should be added to the damage or by which damage should be multiplied. This field supports tokenizable string and context tokens (in this case `MonsterContext` is available), the result value must be of numerical type.                                                                                                                                                             |
-| `MaxValue`   | `float`  | *(Optional)* The maximum value that should be added to the damage or by which damage should be multiplied. If not present, defaults to value equal to `MinValue`. This field supports tokenizable string and context tokens (in this case `MonsterContext` is available), the result value must be of numerical type.                                                                                         |
+| `MinValue`   | `float`  | The minimum value that should be added to the damage or by which damage should be multiplied. This field supports tokenizable strings (with `MonsterContext` available), the result value must be of numerical type.                                                                                                                                                                                          |
+| `MaxValue`   | `float`  | *(Optional)* The maximum value that should be added to the damage or by which damage should be multiplied. If not present, defaults to value equal to `MinValue`. This field supports tokenizable strings (with `MonsterContext` available), the result value must be of numerical type.                                                                                                                      |
 | `DamageType` | `string` | *(Optional)* The damage type from `Mods/WhyBother11.CombatExtended/DamageTypes` for damage type that should be targeted by this modifier. For *multiplicative* stages can be set to `_all` which would multiply all damage types that were *previously* added.                                                                                                                                                |
 | `Group`      | `string` | *(Optional)* The group ID that allows for *multiplicative* modifiers within the same group to add together (i.e if 1.1 and 1.5 modifiers are in the same group, the result multiplier is 1.1 + 1.5 = 1.6 instead of 1.1 * 1.5 = 1.65). As such, ignored on `damageRoll` and `additiveModifier` stages. The default group is `_default`, which is a default value if `Group` is not present in the data model. |
 
@@ -174,9 +174,7 @@ Required arguments are surrounded with `<>`, while optional with `[]`. If option
 only under certain conditions. If argument has `+` after it, then it can be added multiple times, and if argument is required, 
 it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
 
-### `WhyBother11.CombatExtended_DamageMonster`
-
-Format: `WhyBother11.CombatExtended_DamageMonster <DamageTypeId> <#Min> [#Max] [RangeId]*`
+### `WhyBother11.CombatExtended_DamageMonster <DamageTypeId> <#Min> [#Max] [RangeId]*`
 
 Used to deal damage to monster. `DamageTypeId` corresponds to the type of damage to be dealt. `Min` and `Max` (defaults to `Min`)
 specify minimum and maximum amount of damage, respectively. `RangeId` specifies [range](https://github.com/WhyBother11/CombatExtended/blob/master/docs/ranges.md)
@@ -184,9 +182,7 @@ in which monsters should be damaged.
 
 If this action is used in `Monster context`, `RangeId` may be omitted, in which case damage is dealt only to context monster.
 
-### `WhyBother11.CombatExtended_AddPlayerHealth`
-
-Format: `WhyBother11.CombatExtended_AddPlayerHealth <#Min> [#Max] [?Show]`
+### `WhyBother11.CombatExtended_AddPlayerHealth <#Min> [#Max] [?Show]`
 
 Used to add to or subtract from player's health. `Min` and `Max` (defaults to `Min`) specify minimum and maximum amount 
 of health to add/subtract. `Show` (defaults to `false`) specifies if damage numbers (as when fairy trinket heals) should be shown.
@@ -198,25 +194,19 @@ only under certain conditions. If argument has `+` after it, then it can be adde
 it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
 Every game state query can be alternatively prefixed with `WB11.CE_` instead of `WhyBother11.CombatExtended_`.
 
-### `WhyBother11.CombatExtended_DAMAGE_RESULT`
-
-Format: `WhyBother11.CombatExtended_DAMAGE_RESULT <#Min> [#Max]`
+### `WhyBother11.CombatExtended_DAMAGE_RESULT <#Min> [#Max]`
 
 Can be used only in `Damage context`. Used to check resulting damage dealt to monster. `Min` and `Max` (defaults to `int`
 max value) specify minimum and maximum amount of possible damage. Query returns `true` if resulting damage is between `Min`
 and `Max` inclusively, `false` otherwise.
 
-### `WhyBother11.CombatExtended_DAMAGE_BY_TYPE`
-
-Format: `WhyBother11.CombatExtended_DAMAGE_BY_TYPE <DamageTypeId> <#Min> [#Max]`
+### `WhyBother11.CombatExtended_DAMAGE_BY_TYPE <DamageTypeId> <#Min> [#Max]`
 
 Can be used only in `Damage context`. Used to check damage dealt to monster with type specified by `DamageTypeId`. `Min` and
 `Max` (defaults to `int` max value) specify minimum and maximum amount of possible damage. Query returns `true` if damage
 value of specified damage type is between `Min` and `Max` inclusively, `false` otherwise.
 
 ### `WhyBother11.CombatExtended_DAMAGE_IS_CRIT`
-
-Format: `WhyBother11.CombatExtended_DAMAGE_IS_CRIT`
 
 Can be used only in `Damage context`. Used to check if weapon attack resulted in critical hit. Query returns `true` if 
 attack resulted in critical hit, `false` otherwise.
@@ -230,22 +220,16 @@ Every tokenizable string can be alternatively prefixed with `WB11.CE_` instead o
 
 ### `WhyBother11.CombatExtended_DamageResult`
 
-Format: `WhyBother11.CombatExtended_DamageResult`
-
 Can be used only in `Damage context`. This tokenizable string will substitute in the value of total damage dealt by weapon
 attack to the monster.
 
-### `WhyBother11.CombatExtended_DamageByType`
-
-Format: `WhyBother11.CombatExtended_DamageByType <DamageTypeId>`
+### `WhyBother11.CombatExtended_DamageByType <DamageTypeId>`
 
 Can be used only in `Damage context`. This tokenizable string will substitute in the value of damage amount of given type,
 as specified by `DamageTypeId`, that was dealt to the monster. If damage with given type was not dealt, tokenizable string
 will substitute in `0`.
 
-### `WhyBother11.CombatExtended_LocalizedDamageType`
-
-Format: `WhyBother11.CombatExtended_LocalizedDamageType <DamageTypeKey>`
+### `WhyBother11.CombatExtended_LocalizedDamageType <DamageTypeKey>`
 
 This tokenizable string will substitute in localized damage type by given `DamageTypeKey`. This is mostly intended for use with
 default damage types, in which case the values for key are following: `physical` (`Physical` damage type), `ice` (`Ice` damage

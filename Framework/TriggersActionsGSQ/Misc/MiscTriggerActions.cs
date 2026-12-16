@@ -1,5 +1,6 @@
 using CombatExtended.Framework.Core.Misc.MonsterDisplacement;
 using CombatExtended.Framework.Core.Monsters;
+using CombatExtended.Framework.Core.Projectiles;
 using CombatExtended.Framework.TriggersActionsGSQ.Sequence;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using CombatExtended.Framework.Util;
@@ -78,8 +79,9 @@ public static class MiscTriggerActions
     [TriggerAction]
     [SequenceAware]
     [MonsterContextAware]
+    [ProjectileContextAware]
     private static bool DragMonster(string[] args, TriggerActionContext ctx, SequenceOrchestrator? orchestrator,
-        Monster? monster, out string error)
+        Monster? monster, CustomProjectile? projectile, out string error)
     {
         if (!ArgUtility.TryGet(args, 1, out var direction, out error) ||
             !ArgUtility.TryGetFloat(args, 2, out var power, out error))
@@ -89,7 +91,7 @@ public static class MiscTriggerActions
         ArgUtility.TryGetOptionalBool(args, 4, out var ignoreWeight, out _, true);
         if (ArgUtility.TryGet(args, 5, out var rangeId, out _))
         {
-            return TryHandleRange(rangeId, null, Game1.player, out error,
+            return TryHandleRange(rangeId, monster, projectile, Game1.player, out error,
                 monsterHandler: HandleMonster);
         }
         if (!RequireContext(monster, out error)) return false;

@@ -1,4 +1,5 @@
 using CombatExtended.Framework.Core.Monsters;
+using CombatExtended.Framework.Core.Projectiles;
 using CombatExtended.Framework.Data.Monsters;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using CombatExtended.Framework.Util;
@@ -14,17 +15,19 @@ public static class MonsterBuffTriggerActions
 {
     
     /// <summary>
-    /// Trigger action to apply provided monster buff to monster if present in <paramref name="ctx"/>'s trigger args, or
-    /// to monsters in ability's range if it is provided.
+    /// Apply provided monster buff to monsters in provided range, or to context monster if range was not provided.
     /// </summary>
     /// <param name="args">The trigger action args.</param>
     /// <param name="ctx"><see cref="TriggerActionContext"/>.</param>
     /// <param name="monster">The context monster, if any.</param>
+    /// <param name="projectile">The context projectile, if any.</param>
     /// <param name="error">The error if ran unsuccessfully.</param>
     /// <returns>Whether trigger action was ran successfully.</returns>
     [TriggerAction]
     [MonsterContextAware]
-    private static bool ApplyMonsterBuff(string[] args, TriggerActionContext ctx, Monster? monster, out string error)
+    [ProjectileContextAware]
+    private static bool ApplyMonsterBuff(string[] args, TriggerActionContext ctx, Monster? monster, 
+        CustomProjectile? projectile, out string error)
     {
         if (!ArgUtility.TryGet(args, 1, out var monsterBuffId, out error)) 
             return false;
@@ -40,7 +43,7 @@ public static class MonsterBuffTriggerActions
 
         if (ArgUtility.TryGet(args, 3, out var rangeId, out _))
         {
-            return TryHandleRange(rangeId, monster, player, out error,
+            return TryHandleRange(rangeId, monster, projectile, player, out error,
                 monsterHandler: m =>
                 {
                     if (Game1.random.NextDouble() < chance) 
@@ -58,9 +61,20 @@ public static class MonsterBuffTriggerActions
         return true;
     }
 
+    /// <summary>
+    /// Remove provided monster buff from monsters in provided range, or from context monster if range was not provided.
+    /// </summary>
+    /// <param name="args">The trigger action args.</param>
+    /// <param name="ctx"><see cref="TriggerActionContext"/>.</param>
+    /// <param name="monster">The context monster, if any.</param>
+    /// <param name="projectile">The context projectile, if any.</param>
+    /// <param name="error">The error if ran unsuccessfully.</param>
+    /// <returns>Whether trigger action was ran successfully.</returns>
     [TriggerAction]
     [MonsterContextAware]
-    private static bool RemoveMonsterBuff(string[] args, TriggerActionContext ctx, Monster? monster, out string error)
+    [ProjectileContextAware]
+    private static bool RemoveMonsterBuff(string[] args, TriggerActionContext ctx, Monster? monster, 
+        CustomProjectile? projectile, out string error)
     {
         if (!ArgUtility.TryGet(args, 1, out var monsterBuffId, out error)) 
             return false;
@@ -75,7 +89,7 @@ public static class MonsterBuffTriggerActions
 
         if (ArgUtility.TryGet(args, 3, out var rangeId, out _))
         {
-            return TryHandleRange(rangeId, monster, player, out error,
+            return TryHandleRange(rangeId, monster, projectile, player, out error,
                 monsterHandler: m =>
                 {
                     if (Game1.random.NextDouble() < chance)

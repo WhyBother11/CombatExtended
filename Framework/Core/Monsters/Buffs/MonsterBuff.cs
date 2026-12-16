@@ -61,6 +61,8 @@ public class MonsterBuff
     /// </summary>
     public bool IsDebuff { get; set; }
     
+    public Color? GlowColor { get; set; }
+    
     /// <summary>
     /// The elapsed amount of ticks while applied.
     /// </summary>
@@ -146,6 +148,7 @@ public class MonsterBuff
         Texture = Helper.GameContent.Load<Texture2D>(data.Texture);
         SpriteIndex = data.SpriteIndex;
         IsDebuff = data.IsDebuff;
+        GlowColor = SUtility.StringToColor(data.GlowColor);
 
         Attributes = data.Attributes is not null
             ? MonsterBuffAttributes.Create(data.Attributes) : MonsterBuffAttributes.CreateEmpty();
@@ -178,8 +181,12 @@ public class MonsterBuff
                     monster.currentLocation.temporarySprites.Add(spawned);
                     TasList.Add(spawned);
                 }
-                else Log.Warn($"Unknown temporary animated sprite {tas}.");
+                else Log.Warn($"Unknown temporary animated sprite ID: '{tas}'.");
             }
+        }
+        if (GlowColor is not null)
+        {
+            monster.startGlowing(GlowColor.Value, false, 1f);
         }
         AddBuffToMonster(monster);
     }
@@ -256,6 +263,8 @@ public class MonsterBuff
             temporaryAnimatedSprite.timer = 0;
             location.temporarySprites.Remove(temporaryAnimatedSprite);
         }
+        if (monster.glowingColor == GlowColor)
+            monster.stopGlowing();
     }
 
     /// <summary>

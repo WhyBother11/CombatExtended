@@ -12,7 +12,7 @@ public static class WeaponTriggerActions
 {
     
     /// <summary>
-    /// Trigger action to change weapon state for provided weapon ID to provided value, or restore default if <c>_default</c> was provided.
+    /// Change weapon state for provided weapon to provided state, or restore default state if <c>_default</c> was provided.
     /// </summary>
     /// <param name="args">Trigger actions args.</param>
     /// <param name="ctx"><see cref="TriggerActionContext"/>.</param>

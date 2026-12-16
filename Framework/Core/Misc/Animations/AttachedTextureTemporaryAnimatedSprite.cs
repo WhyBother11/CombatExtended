@@ -45,8 +45,8 @@ public class AttachedTextureTemporaryAnimatedSprite : TextureTemporaryAnimatedSp
         var attachedDeltaX = _attached.Position.X - _prevAttachedPosition.X;
         var attachedDeltaY = _attached.Position.Y - _prevAttachedPosition.Y;
         Position = new Vector2(
-            Position.X + attachedCharacter.yJumpOffset + attachedDeltaX,
-            Position.Y + attachedCharacter.yJumpOffset + attachedDeltaY
+            Position.X + _attached.yJumpOffset + attachedDeltaX,
+            Position.Y + _attached.yJumpOffset + attachedDeltaY
         );
         _prevAttachedPosition = _attached.Position;
         return base.update(time);

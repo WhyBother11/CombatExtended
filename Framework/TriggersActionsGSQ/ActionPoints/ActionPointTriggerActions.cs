@@ -9,6 +9,13 @@ namespace CombatExtended.Framework.TriggersActionsGSQ.ActionPoints;
 public class ActionPointTriggerActions
 {
 
+    /// <summary>
+    /// Add provided amount of action points to the provided actin point.
+    /// </summary>
+    /// <param name="args">The trigger action args.</param>
+    /// <param name="ctx"><see cref="TriggerActionContext"/>.</param>
+    /// <param name="error">The error if ran unsuccessfully.</param>
+    /// <returns>Whether trigger action was ran successfully.</returns>
     [TriggerAction]
     private static bool AddActionPoints(string[] args, TriggerActionContext ctx, out string error)
     {
@@ -17,13 +24,14 @@ public class ActionPointTriggerActions
         {
             return false;
         }
+        ArgUtility.TryGetOptionalBool(args, 3, out var capped, out _, true);
 
         if (!ActionPointDataAsset.Exists(actionPointId))
         {
             error = $"Unknown action point ID: '{actionPointId}'.";
             return false;
         }
-        ActionPointManager.AddActionPoint(actionPointId, amount);
+        ActionPointManager.AddActionPoint(actionPointId, amount, capped);
         return true;
     }
 

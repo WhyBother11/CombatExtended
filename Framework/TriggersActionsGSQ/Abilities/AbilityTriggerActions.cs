@@ -9,38 +9,37 @@ namespace CombatExtended.Framework.TriggersActionsGSQ.Abilities;
 public static class AbilityTriggerActions
 {
     [TriggerAction]
-    private static bool AddWeaponAbility(string[] args, TriggerActionContext ctx, out string error)
+    private static bool AddAbility(string[] args, TriggerActionContext ctx, out string error)
     {
-        if (!ArgUtility.TryGet(args, 1, out var abilityId, out error) ||
-            !ArgUtility.TryGet(args, 2, out var weaponId, out error))
-        {
+        if (!ArgUtility.TryGet(args, 1, out var abilityId, out error)) 
             return false;
-        }
+        ArgUtility.TryGetOptional(args, 2, out var weaponId, out _);
 
         if (!AbilityDataAsset.Exists(abilityId))
         {
             error = $"Unknown ability ID: '{abilityId}'.";
             return false;
         }
-
-        AbilityManager.AddWeaponAbility(weaponId, abilityId);
+        if (weaponId is not null) 
+            AbilityManager.AddWeaponAbility(weaponId, abilityId);
+        else AbilityManager.AddPlayerAbility(abilityId);
         return true;
     }
 
     [TriggerAction]
-    private static bool RemoveWeaponAbility(string[] args, TriggerActionContext ctx, out string error)
+    private static bool RemoveAbility(string[] args, TriggerActionContext ctx, out string error)
     {
-        if (!ArgUtility.TryGet(args, 1, out var abilityId, out error) ||
-            !ArgUtility.TryGet(args, 2, out var weaponId, out error))
-        {
+        if (!ArgUtility.TryGet(args, 1, out var abilityId, out error)) 
             return false;
-        }
+        ArgUtility.TryGetOptional(args, 2, out var weaponId, out _);
         if (!AbilityDataAsset.Exists(abilityId))
         {
             error = $"Unknown ability ID: '{abilityId}'.";
             return false;
         }
-        AbilityManager.RemoveWeaponAbility(weaponId, abilityId);
+        if (weaponId is not null) 
+            AbilityManager.RemoveWeaponAbility(weaponId, abilityId);
+        else AbilityManager.RemovePlayerAbility(abilityId);
         return true;
     }
 

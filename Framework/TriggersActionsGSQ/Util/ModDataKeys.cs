@@ -16,4 +16,8 @@ public static class ModDataKeys
     public static readonly string MonsterStatusesItemKey = "Monster_Statuses".PrependId();
     public static readonly string MonsterResistancesItemKey = "Monster_Resistances".PrependId();
     public static string MonsterStatItemKeyFactory(MonsterStatType statType) => $"Monster_Stat_{statType}".PrependId();
+
+    public static readonly string ProjectileIdItemKey = "Projectile_Id".PrependId();
+    public static readonly string ProjectilePiercesItemKey = "Projectile_Pierces".PrependId();
+    public static readonly string ProjectileBouncesItemKey = "Projectile_Bounces".PrependId();
 }

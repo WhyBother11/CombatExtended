@@ -1,5 +1,6 @@
 using static CombatExtended.Framework.TriggersActionsGSQ.Util.TriggerActionGSQTokenUtils;
 using CombatExtended.Framework.Core.Monsters.Stats;
+using CombatExtended.Framework.Data.Monsters;
 using CombatExtended.Framework.TriggersActionsGSQ.Tokenizables;
 using CombatExtended.Framework.TriggersActionsGSQ.Util;
 using CombatExtended.Framework.Util;
@@ -12,6 +13,15 @@ namespace CombatExtended.Framework.TriggersActionsGSQ.Monsters;
 [TriggerActionGSQToken_Holder]
 public class MonsterTokenizableStrings
 {
+    /// <summary>
+    /// Substitute in the value for the provided monster stat.
+    /// </summary>
+    /// <param name="query">The tokenizable string.</param>
+    /// <param name="replacement">The replacement for given tokenizable string.</param>
+    /// <param name="random">The random to use.</param>
+    /// <param name="player">The player for which to parse tokenizable string.</param>
+    /// <param name="monster">The context monster, if any.</param>
+    /// <returns>Whether tokenizable string was parsed successfully.</returns>
     [TokenizableString]
     [MonsterContextAware]
     private static bool MonsterStat(string[] query, out string replacement, Random random, Farmer player, 
@@ -42,6 +52,15 @@ public class MonsterTokenizableStrings
         return true;
     }
 
+    /// <summary>
+    /// Substitute in the amount of monster buff stacks for the provided ID, applied on the context monster.
+    /// </summary>
+    /// <param name="query">The tokenizable string.</param>
+    /// <param name="replacement">The replacement for given tokenizable string.</param>
+    /// <param name="random">The random to use.</param>
+    /// <param name="player">The player for which to parse tokenizable string.</param>
+    /// <param name="monster">The context monster, if any.</param>
+    /// <returns>Whether tokenizable string was parsed successfully.</returns>
     [TokenizableString]
     [MonsterContextAware]
     private static bool MonsterBuffStacks(string[] query, out string replacement, Random random, Farmer player, 
@@ -83,13 +102,32 @@ public class MonsterTokenizableStrings
         return true;
     }
     
+    /// <summary>
+    /// Substitute in the localized name of provided monster tag.
+    /// </summary>
+    /// <param name="query">The tokenizable string.</param>
+    /// <param name="replacement">The replacement for given tokenizable string.</param>
+    /// <param name="random">The random to use.</param>
+    /// <param name="player">The player for which to parse tokenizable string.</param>
+    /// <returns>Whether tokenizable string was parsed successfully.</returns>
     [TokenizableString]
-    private static bool LocalizedMonsterTag(string[] query, out string replacement, Random random, Farmer player)
+    private static bool LocalizedMonsterTag(string[] query, out string? replacement, Random random, Farmer player)
     {
         if (!ArgUtility.TryGet(query, 1, out var value, out var error))
             return TokenParser.LogTokenError(query, error, out replacement);
         var key = $"string.tag.{value}";
-        replacement = Helper.Translation.Get(key);
+        var translation = Helper.Translation.Get(key);
+        if (!translation.HasValue())
+        {
+            if (!RequireDataAssetEntry(TagDataAsset.Data, value, "monster tag", out error, out var data))
+            {
+                replacement = null;
+                return false;
+            }
+            replacement = data.DisplayName;
+            return true;
+        }
+        replacement = translation;
         return true;
     }
 }

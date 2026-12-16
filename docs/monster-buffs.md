@@ -6,25 +6,27 @@ dictionary with key being monster buff ID and value being data model described b
 
 ## MonsterBuffData
 
-| Field                               | Type                        | Description                                                                                                                                                                                    |
-|-------------------------------------|-----------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `Type`                              | `string`                    | The type of this monster buff. Can be `Default` or `Stackable`.                                                                                                                                |
-| `DisplayName`                       | `string`                    | The tokenizable text for in-game display name of this monster buff.                                                                                                                            |
-| `Description`                       | `string`                    | The tokenizable text for in-game description name of this monster buff.                                                                                                                        |
-| `Duration`                          | `float`                     | The time (in seconds) for monster buff to be considered active and available to be triggered.                                                                                                  |
-| `Texture`                           | `string`                    | The asset name containing icon for this monster buff. The icon should be 16x16.                                                                                                                |
-| `SpriteIndex`                       | `float`                     | The index within `Texture` of icon for this monster buff.                                                                                                                                      |
-| `IsDebuff`                          | `bool`                      | Whether this monster buff should be considered as debuff.                                                                                                                                      |
-| `DoTriggerEverySec`                 | `float`                     | *(Optional)* The time (in seconds) for monster buff to be triggered. If set to `0`, monster buff is not triggered. Defaults to `0`.                                                            |
-| `DoAnimationEverySec`               | `float`                     | *(Optional)* The time (in seconds) for monster buff animation sprite to be displayed. If set to `0`, no animation sprites are shown. Defaults to `0`.                                          |
-| `TemporaryAnimatedSprites`          | `List<string>`              | *(Optional)* The list of temporary animated sprites, as defined in `Mods/WhyBother11.CombatExtended/CombatTemporaryAnimatedSprites`, to be displayed when monster buff *is applied*.           |
-| `AnimationTemporaryAnimatedSprites` | `List<string>`              | *(Optional)* The list of temporary animated sprites, as defined in `Mods/WhyBother11.CombatExtended/CombatTemporaryAnimatedSprites`, to be displayed *accordingly with* `DoAnimationEverySec`. |
-| `ApplyCondition`                    | `string`                    | *(Optional)* The GSQ to check if this monster buff should be applied to the monster. This GSQ receives `Monster context`, so you can use any related queries.                                  |
-| `Attributes`                        | `MonsterBuffAttributesData` | *(Optional)* Describes what monster stats and how much should be altered when monster buff *is applied*. The data model is described below.                                                    |
-| `TriggerAttributes`                 | `MonsterBuffAttributesData` | *(Optional)* Describes what monster stats and how much should be altered *accordingly with* `DoTriggerEverySec`. The data model is described below.                                            |
-| `StackableData`                     | `MonsterBuffStackableData`  | *(Optional)* Describes additional data related to `Stackable` monster buffs and is required for them, otherwise ignored.                                                                       |
-| `ContextTags`                       | `List<string>`              | *(Optional)* The list of monster buff's context tags, similar to item's context tags.                                                                                                          |
-| `Keywords`                          | `List<string>`              | *(Optional)* The list of IDs of monster buff's keywords.                                                                                                                                       |
+| Field                               | Type                        | Description                                                                                                                                                                                                             |
+|-------------------------------------|-----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Type`                              | `string`                    | The type of this monster buff. Can be `Default` or `Stackable`.                                                                                                                                                         |
+| `DisplayName`                       | `string`                    | The tokenizable text for in-game display name of this monster buff.                                                                                                                                                     |
+| `Description`                       | `string`                    | The tokenizable text for in-game description name of this monster buff.                                                                                                                                                 |
+| `Duration`                          | `float`                     | The time (in seconds) for monster buff to be considered active and available to be triggered.                                                                                                                           |
+| `Texture`                           | `string`                    | The asset name containing icon for this monster buff. The icon should be 16x16.                                                                                                                                         |
+| `SpriteIndex`                       | `float`                     | The index within `Texture` of icon for this monster buff.                                                                                                                                                               |
+| `IsDebuff`                          | `bool`                      | Whether this monster buff should be considered as debuff.                                                                                                                                                               |
+| `GlowColor`                         | `Color`                     | *(Optional)* If specified, the color of glow to apply to monster when this monster buff is applied. Available formats are specified [here](https://stardewvalleywiki.com/Modding:Common_data_field_types#Color).        |
+| `OverlayColor`                      | `Color`                     | *(Optional)* If specified, the color to overlay monster with when this monster buff is applied. Available formats are specified [here](https://stardewvalleywiki.com/Modding:Common_data_field_types#Color).            |
+| `DoTriggerEverySec`                 | `float`                     | *(Optional)* The time (in seconds) for monster buff to be triggered. If set to `0`, monster buff is not triggered. Defaults to `0`.                                                                                     |
+| `DoAnimationEverySec`               | `float`                     | *(Optional)* The time (in seconds) for monster buff animation sprite to be displayed. If set to `0`, no animation sprites are shown. Defaults to `0`.                                                                   |
+| `TemporaryAnimatedSprites`          | `List<string>`              | *(Optional)* The list of [temporary animated sprites](https://github.com/WhyBother11/CombatExtended/blob/master/docs/effects.md#temporaryanimatedspritedata), to be displayed when monster buff *is applied*.           |
+| `AnimationTemporaryAnimatedSprites` | `List<string>`              | *(Optional)* The list of [temporary animated sprites](https://github.com/WhyBother11/CombatExtended/blob/master/docs/effects.md#temporaryanimatedspritedata), to be displayed *accordingly with* `DoAnimationEverySec`. |
+| `ApplyCondition`                    | `string`                    | *(Optional)* The GSQ to check if this monster buff should be applied to the monster. This GSQ receives `Monster context`, so you can use any related queries.                                                           |
+| `Attributes`                        | `MonsterBuffAttributesData` | *(Optional)* Describes what monster stats and how much should be altered when monster buff *is applied*. The data model is described below.                                                                             |
+| `TriggerAttributes`                 | `MonsterBuffAttributesData` | *(Optional)* Describes what monster stats and how much should be altered *accordingly with* `DoTriggerEverySec`. The data model is described below.                                                                     |
+| `StackableData`                     | `MonsterBuffStackableData`  | *(Optional)* Describes additional data related to `Stackable` monster buffs and is required for them, otherwise ignored.                                                                                                |
+| `ContextTags`                       | `List<string>`              | *(Optional)* The list of monster buff's context tags, similar to item's context tags.                                                                                                                                   |
+| `Keywords`                          | `List<string>`              | *(Optional)* The list of IDs of monster buff's keywords.                                                                                                                                                                |
 
 ## MonsterBuffStackableData
 
@@ -54,19 +56,19 @@ dictionary with key being monster buff ID and value being data model described b
 
 ## DamageAttributesData
 
-| Field        | Type     | Description                                                                                                                                                                                                                             |
-|--------------|----------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `Id`         | `string` | The unique ID of this entry with the list.                                                                                                                                                                                              |
-| `DamageType` | `string` | The damage type from `Mods/WhyBother11.CombatExtended/DamageTypes` for damage this monster buff should inflict on the monster.                                                                                                          |
-| `Damage`     | `float`  | The amount of damage to deal to the monster. This field supports tokenizable string and context tokens (in this case `MonsterContext` is available), the result value must be of numerical type.                                        |
-| `MaxDamage`  | `float`  | *(Optional)* If set, damage is rolled between `Damage` and `MaxDamage` inclusively. This field supports tokenizable string and context tokens (in this case `MonsterContext` is available), the result value must be of numerical type. |
+| Field        | Type     | Description                                                                                                                                                                                                |
+|--------------|----------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Id`         | `string` | The unique ID of this entry with the list.                                                                                                                                                                 |
+| `DamageType` | `string` | The [damage type](https://github.com/WhyBother11/CombatExtended/blob/master/docs/damage.md#damage-types) for damage this monster buff should inflict on the monster.                                       |
+| `Damage`     | `float`  | The amount of damage to deal to the monster. This field supports tokenizable strings (with `MonsterContext` available), the result value must be of numerical type.                                        |
+| `MaxDamage`  | `float`  | *(Optional)* If set, damage is rolled between `Damage` and `MaxDamage` inclusively. This field supports tokenizable strings (with `MonsterContext` available), the result value must be of numerical type. |
 
 ## ResistanceAttributesData
 
 | Field        | Type     | Description                                                                                                                                                                                                                                                                              |
 |--------------|----------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `Id`         | `string` | The unique ID of this entry with the list.                                                                                                                                                                                                                                               |
-| `DamageType` | `string` | The damage type from `Mods/WhyBother11.CombatExtended/DamageTypes` for which monster's resistance should be altered.                                                                                                                                                                     |
+| `DamageType` | `string` | The [damage type](https://github.com/WhyBother11/CombatExtended/blob/master/docs/damage.md#damage-types) for which monster's resistance should be altered.                                                                                                                               |
 | `Delta`      | `float`  | How much monster's resistance should be increased. From the lowest to highest, it is: `Vulnerable`, `Sensitive`, `Normal`, `Enduring`, `Resistant`, `Immune`, meaning that delta `-2` will change resistance from `Resistant` to `Normal`. Altering `Immune` resistance takes no effect. |
 
 Example for monster buff with `Stackable` type:
@@ -149,9 +151,7 @@ Required arguments are surrounded with `<>`, while optional with `[]`. If option
 only under certain conditions. If argument has `+` after it, then it can be added multiple times, and if argument is required,
 it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
 
-### `WhyBother11.CombatExtended_ApplyMonsterBuff`
-
-Format: `WhyBother11.CombatExtended_ApplyMonsterBuff <MonsterBuffId> [%Chance] [RangeId]*`
+### `WhyBother11.CombatExtended_ApplyMonsterBuff <MonsterBuffId> [%Chance] [RangeId]*`
 
 Used to apply monster buff on monster. `MonsterBuffId` corresponds to the monster buff that should be applied. `Chance`
 (defaults to `1`) specifies chance of buff application (should be in `[0, 1]` range), rolled for every affected monster.
@@ -161,9 +161,7 @@ affected monsters.
 If used in `Monster context`, `RangeId` can be omitted, in which case the monster buff will be applied only to the 
 context monster.
 
-### `WhyBother11.CombatExtended_RemoveMonsterBuff`
-
-Format: `WhyBother11.CombatExtended_RemoveMonsterBuff <MonsterBuffId> [%Chance] [RangeId]*`
+### `WhyBother11.CombatExtended_RemoveMonsterBuff <MonsterBuffId> [%Chance] [RangeId]*`
 
 Used to manually remove monster buff from monster. `MonsterBuffId` corresponds to the monster buff that should be removed.
 `Chance` (defaults to `1`) specifies chance of buff removal (should be in `[0, 1]` range), rolled for every affected monster.
@@ -180,17 +178,13 @@ only under certain conditions. If argument has `+` after it, then it can be adde
 it should be present at least one time. `int` type arguments are prefixed with `#`, `float` with `%`, `bool` with `?`.
 Every game state query can be alternatively prefixed with `WB11.CE_` instead of `WhyBother11.CombatExtended_`.
 
-### `WhyBother11.CombatExtended_MONSTER_BUFF_ID`
-
-Format: `WhyBother11.CombatExtended_MONSTER_BUFF_ID <MonsterBuffId>+`
+### `WhyBother11.CombatExtended_MONSTER_BUFF_ID <MonsterBuffId>+`
 
 Can be used only in `Monster buff context`. Used to check ID of monster buff in context. `MonsterBuffId` corresponds to
 multiple possible monster buff IDs to check against. Query returns `true` if any `MonsterBuffId` is equal to ID of monster
 buff in context, `false` otherwise.
 
-### `WhyBother11.CombatExtended_MONSTER_BUFF_CONTEXT_TAG`
-
-Format: `WhyBother11.CombatExtended_MONSTER_BUFF_CONTEXT_TAG <ContextTag>+`
+### `WhyBother11.CombatExtended_MONSTER_BUFF_CONTEXT_TAG <ContextTag>+`
 
 Can be used only in `Monster buff context`. Used to check context tags of monster buff in context. `ContextTag` corresponds
 to multiple possible context tags to check against. Query returns `true` if any `ContextTag` is equal to one of context tag
